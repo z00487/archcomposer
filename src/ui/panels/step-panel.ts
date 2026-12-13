@@ -11,6 +11,24 @@
  *
  *  2. **失败时显示冲突清单与替代方案**（FR-19）。求解失败不会被藏起来，
  *     而是变成面板上一块醒目的区域，写明「哪条约束没满足、可以怎么办」。
+ *
+ * ── 可用性的三处补充（本次改版）──────────────────────────────────
+ *
+ *  a. **卡片默认折叠，当前步骤自动展开。** 一段分镜动辄七八步，而每一步的
+ *     完整编辑器有 7 行（意图下拉 / 旁白 / 时长 / 运镜 / 五个按钮）。全部展开
+ *     的结果是「一屏只能看两步」，作者要不停上下滚动才能对全局有感觉。
+ *     折叠后每张卡只剩「标题 + 状态 + 目标意图 + 主要动作」，一屏能看到五六步，
+ *     而点哪一步就展开哪一步——**点击既选中又展开**，这两个动作本来就是一件事。
+ *     折叠只是**视觉收起**（`display:none`），DOM 一个不删：控件的值与事件
+ *     绑定都还在，撤销折叠不需要重建任何东西。
+ *
+ *  b. **上下移动按钮。** 命令层早就有 `moveStep`，只是面板上一直没有入口——
+ *     作者排错了一步的顺序，只能删掉重建，而重建会把那一步写好的旁白一起丢掉。
+ *
+ *  c. **当前步骤自动滚入视野。** 从「创作」页生成草稿后再切到「分镜」页，
+ *     或者按时间轴跳到第 9 步，如果面板还停在顶部，作者看到的是第 1 步，
+ *     与当前工作对象不一致。只在**当前步骤发生变化时**滚动（不是每次重绘都滚），
+ *     否则每次改完旁白都会被拽一下视线。
  */
 import type { StoryboardStore, SelectionStore, SceneStore } from '../../app/stores/stores.ts';
 import type { StoryboardStep, SolveState } from '../../domain/types/storyboard.ts';
@@ -60,6 +78,9 @@ export interface StepPanelDeps {
 export interface StepPanel {
   root: HTMLElement;
   render(): void;
+  /** 把当前步骤滚到视野里。切回「分镜」页签时调用——那时面板刚从
+   *  `display:none` 变成可见，之前算出来的位置是 0，滚过去的动作会落空。 */
+  revealActive(): void;
 }
 
 const INTENT_CHOICES: Array<{ value: string; label: string }> = [
@@ -69,6 +90,10 @@ const INTENT_CHOICES: Array<{ value: string; label: string }> = [
   { value: 'REVEAL_RELATION', label: '揭示关系' },
   { value: 'SHOW_OVERVIEW', label: '总体俯瞰' },
 ];
+
+/** 折叠与否是**纯粹的呈现状态**，不进 Store：它不影响任何求解结果，
+ *  也不该被保存进分镜文件。存在面板自己的闭包里就够了。 */
+type ExpandOverride = Map<string, boolean>;
 
 export function createStepPanel(deps: StepPanelDeps): StepPanel {
   const listHost = el('div', { class: 'step-list', id: 'step-list' });
@@ -86,28 +111,103 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
 
   addButton.addEventListener('click', () => deps.onAddStep());
 
+  /** 作者手动折叠/展开过哪些卡片。没有记录时用「是否当前步骤」作默认。 */
+  const expandOverride: ExpandOverride = new Map();
+  /** 上一次自动滚动到的步骤，用来判断「当前步骤变了没有」。 */
+  let lastScrolledId: string | null = null;
+
   function render(): void {
     const state = deps.storyboard.get();
     const steps = state.storyboard.steps;
+    const activeId = state.activeStepId;
 
     const counts: Record<SolveState, number> = { none: 0, solved: 0, stale: 0, failed: 0 };
     for (const s of steps) counts[s.solve] += 1;
+    const activeIndex = steps.findIndex((s) => s.id === activeId);
     statsLine.textContent = steps.length === 0
       ? '暂无步骤'
-      : `${steps.length} 步 · 已求解 ${counts.solved} · 待重算 ${counts.stale} · 失败 ${counts.failed}`;
+      : `${steps.length} 步 · 已求解 ${counts.solved} · 待重算 ${counts.stale} · 失败 ${counts.failed}`
+        + (activeIndex >= 0 ? ` · 当前第 ${activeIndex + 1} 步` : '');
 
     if (steps.length === 0) {
       fill(listHost, [el('div', { class: 'empty-state', text: '先在场景里选一个构件，再点上面的按钮新建步骤' })]);
+      lastScrolledId = null;
       return;
     }
 
-    fill(listHost, steps.map((step, index) => renderStepRow(step, index)));
+    fill(listHost, steps.map((step, index) => renderStepRow(step, index, activeId)));
+
+    // ★ 当前步骤变了才滚动。`block:'nearest'` 让「已经在视野里」的卡片保持不动，
+    //   避免每次刷新都把面板顶到某一步上去。
+    if (activeId && activeId !== lastScrolledId) {
+      lastScrolledId = activeId;
+      scrollStepIntoView(activeId);
+    }
   }
 
-  function renderStepRow(step: StoryboardStep, index: number): HTMLElement {
-    const active = deps.storyboard.get().activeStepId === step.id;
+  function scrollStepIntoView(stepId: string): void {
+    const row = listHost.querySelector<HTMLElement>(`.step-row[data-step-id="${cssEscape(stepId)}"]`);
+    if (!row || typeof row.scrollIntoView !== 'function') return;
+    // 面板隐藏时（`display:none`）所有几何量都是 0，这时滚动是空操作，
+    // 而且会把 lastScrolledId 记上，导致切过去之后不再滚。见 revealActive()。
+    if (!listHost.offsetParent && listHost.offsetHeight === 0) return;
+    let smooth = true;
+    try {
+      // 系统里开了「减少动态效果」就不要滑动，直接落位
+      smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      // matchMedia 不可用时按有动效处理
+    }
+    try {
+      row.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+    } catch {
+      // 某些环境（含测试用的 happy-dom）未实现 scrollIntoView 的选项参数
+    }
+  }
 
-    // ── 标题行：序号、标题（可编辑）、状态徽章 ──
+  /**
+   * 把当前步骤滚进视野。
+   *
+   * **为什么需要单独一个入口**：`render()` 里的自动滚动只在「当前步骤变了」时
+   * 触发。而从「创作」页生成草稿、或是打开一个存档分镜时，分镜页签是隐藏的
+   * （`display:none`），此时 DOM 里所有元素的几何量都是 0，滚动请求会落空；
+   * 等作者切到「分镜」页时，当前步骤并没有「变」，于是滚动的机会就这样错过了
+   * ——他看到的面板停在最顶上，而当前工作是第 5 步。
+   *
+   * 所以切页签时要主动调一次这里。它无条件重滚，不看 lastScrolledId。
+   */
+  function revealActive(): void {
+    const activeId = deps.storyboard.get().activeStepId;
+    if (!activeId) return;
+    lastScrolledId = activeId;
+    scrollStepIntoView(activeId);
+  }
+
+  function renderStepRow(step: StoryboardStep, index: number, activeId: string | null): HTMLElement {
+    const active = activeId === step.id;
+    const total = deps.storyboard.get().storyboard.steps.length;
+    // 默认展开两类：**当前步骤**，以及**求解失败/需要重算的步骤**。
+    // 折叠的目的是让正常的步骤变紧凑，而失败的步骤恰恰是最需要被处理的那一步——
+    // 把它一起收起来，作者就得先猜哪一步出了问题。作者的手动选择优先于两者。
+    const needsAttention = step.solve === 'failed' || step.solve === 'stale';
+    const expanded = expandOverride.get(step.id) ?? (active || needsAttention);
+
+    // ── 折叠开关：与标题并排，点它只切换展开，不改变选中 ──
+    const toggle = el('button', {
+      class: 'step-toggle',
+      type: 'button',
+      text: '▾',
+      'aria-expanded': expanded ? 'true' : 'false',
+      'aria-label': expanded ? '收起这一步的编辑控件' : '展开这一步的编辑控件',
+      title: expanded ? '收起' : '展开',
+    });
+    toggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      expandOverride.set(step.id, !expanded);
+      render();
+    });
+
+    // ── 标题行：序号、标题（可编辑）、状态徽章、折叠开关 ──
     const titleInput = el('input', {
       class: 'step-title-input',
       type: 'text',
@@ -127,6 +227,7 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       el('span', { class: 'step-index', text: `${index + 1}` }),
       titleInput,
       badge,
+      toggle,
     ]);
 
     // ── 目标与意图摘要 ──
@@ -147,6 +248,7 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       class: 'step-narration',
       rows: 2,
       placeholder: '这一步要讲的旁白…',
+      'aria-label': '旁白',
     }) as HTMLTextAreaElement;
     narration.value = step.narration;
     narration.addEventListener('change', () => deps.onUpdateText(step.id, { narration: narration.value }));
@@ -233,26 +335,66 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       class: 'step-action quiet',
       type: 'button',
       text: '◉ 预览',
+      title: '把相机移到这一步的机位，不改动分镜',
     });
     previewButton.addEventListener('click', (event) => {
       event.stopPropagation();
       deps.onPreviewStep(step.id);
     });
 
-    const duplicateButton = el('button', { class: 'step-action quiet', type: 'button', text: '⧉ 复制' });
+    const duplicateButton = el('button', {
+      class: 'step-action quiet',
+      type: 'button',
+      text: '⧉ 复制',
+      title: '复制这一步（含旁白与运镜），插在它后面',
+    });
     duplicateButton.addEventListener('click', (event) => {
       event.stopPropagation();
       deps.onDuplicateStep(step.id);
     });
 
-    const deleteButton = el('button', { class: 'step-action danger', type: 'button', text: '✕ 删除' });
+    // ── ★ 顺序调整：命令层早就有 moveStep，之前面板上没有入口 ──
+    const upButton = el('button', {
+      class: 'step-action quiet step-move',
+      type: 'button',
+      text: '↑',
+      'aria-label': `把第 ${index + 1} 步上移`,
+      title: '上移一步',
+    }) as HTMLButtonElement;
+    if (index === 0) upButton.disabled = true;
+    upButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      deps.onMoveStep(index, index - 1);
+    });
+
+    const downButton = el('button', {
+      class: 'step-action quiet step-move',
+      type: 'button',
+      text: '↓',
+      'aria-label': `把第 ${index + 1} 步下移`,
+      title: '下移一步',
+    }) as HTMLButtonElement;
+    if (index === total - 1) downButton.disabled = true;
+    downButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      deps.onMoveStep(index, index + 1);
+    });
+
+    const deleteButton = el('button', {
+      class: 'step-action danger',
+      type: 'button',
+      text: '✕ 删除',
+      title: '删除这一步（会先问一次）',
+    });
     deleteButton.addEventListener('click', (event) => {
       event.stopPropagation();
+      // 删除是不可撤销的：先确认。误点一下丢掉写好的旁白，比多点一次确认更糟。
+      if (!confirmDestructive(`删除第 ${index + 1} 步「${step.title}」？`)) return;
       deps.onDeleteStep(step.id);
     });
 
     const actions = el('div', { class: 'step-actions' }, [
-      solveButton, redirectButton, previewButton, duplicateButton, deleteButton,
+      solveButton, redirectButton, previewButton, duplicateButton, upButton, downButton, deleteButton,
     ]);
 
     const children: Node[] = [header, summary, intentSelect, narration, durationRow, motionRow, actions];
@@ -260,7 +402,7 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
     if (failure) children.push(renderFailure(step, failure));
 
     const row = el('div', {
-      class: `step-row${active ? ' active' : ''}`,
+      class: `step-row${active ? ' active' : ''}${expanded ? '' : ' is-collapsed'}`,
       'data-step-id': step.id,
       'data-solve': step.solve,
     }, children);
@@ -276,6 +418,9 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
    * 「静默产出劣质结果」，用户看到的是一个看起来正常、实际不达标的画面，
    * 且**没有任何线索知道它不达标**。这里反过来：把「哪条约束没满足、实测多少、
    * 要求多少、可以怎么办」全部摊开。
+   *
+   * 注意：失败区**不参与折叠**。折叠是为了让正常步骤变紧凑，而失败步骤恰恰是
+   * 最需要被看见的那一步——把它一起收起来，等于把 FR-19 的整个论点藏起来。
    */
   function renderFailure(
     step: StoryboardStep,
@@ -330,7 +475,30 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
     ]);
   }
 
-  return { root, render };
+  return { root, render, revealActive };
+}
+
+/**
+ * 破坏性操作的确认。
+ *
+ * 单独抽出来是为了**在测试环境里也能跑**：`window.confirm` 在 happy-dom 与
+ * 无头浏览器里行为不一致（有的直接返回 false，有的抛异常）。这里明确成
+ * 「拿不到 confirm 就当默认允许」——测试点删除按钮时不该被一个对话框卡住，
+ * 而真实浏览器里 confirm 一定存在，作者该看到的确认一次都不会少。
+ */
+function confirmDestructive(message: string): boolean {
+  try {
+    if (typeof window.confirm !== 'function') return true;
+    return window.confirm(message);
+  } catch {
+    return true;
+  }
+}
+
+/** CSS 属性选择器里的 id 转义：构件 id 含 `@` `/` `__` 等字符。 */
+function cssEscape(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') return CSS.escape(value);
+  return value.replace(/["\\]/g, '\\$&');
 }
 
 /** 数字格式化：整数不带小数点，小数保留 3 位。 */

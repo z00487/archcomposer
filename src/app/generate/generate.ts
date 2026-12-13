@@ -45,7 +45,7 @@ export interface GenerateDeps {
 
 export interface GenerateOutcome {
   draft: GenerationDraft;
-  /** 界面上显示的来源标签，如「离线知识表」「大模型 · deepseek-chat」 */
+  /** 界面上显示的来源标签，如「离线知识表」「大模型 · deepseek-flash」 */
   source: string;
   /** 是否用到了大模型 */
   usedLlm: boolean;

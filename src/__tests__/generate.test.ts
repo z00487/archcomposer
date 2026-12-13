@@ -42,6 +42,7 @@ import { diagnoseFeedback } from '../domain/language/feedback.ts';
 import { IntentKind } from '../domain/types/intent.ts';
 import { generateDraft } from '../app/generate/generate.ts';
 import { normalizeLlmSettings, loadLlmSettings, saveLlmSettings } from '../app/llm/settings-store.ts';
+import { MODEL_PRESETS, DEFAULT_LLM_SETTINGS } from '../app/llm/client.ts';
 import { LlmStoryboardGenerator } from '../domain/generator/llm-generator.ts';
 import type { ComponentId } from '../domain/types/component.ts';
 
@@ -189,7 +190,7 @@ describe('把生成草稿落成分镜', () => {
 describe('生成通道的选择与降级', () => {
   const deps = () => ({
     scene: () => SCENE,
-    settings: () => normalizeLlmSettings({ model: 'deepseek-chat' }),
+    settings: () => normalizeLlmSettings({ model: 'deepseek-flash' }),
   });
 
   it('没勾大模型时走离线知识表，且标注来源', async () => {
@@ -265,7 +266,51 @@ describe('生成通道的选择与降级', () => {
   });
 
   it('即使模型标识为空也退回默认模型名（不发出 model: ""）', () => {
-    expect(normalizeLlmSettings({ model: '   ' }).model).toBe('deepseek-chat');
+    // 默认值 2026-11-23 由 deepseek-chat 改为 deepseek-flash：
+    // DeepSeek 官方更新日志（2026-04-24 条目）写明 deepseek-chat / deepseek-reasoner
+    // 于 2026-07-24 下线。留旧名不会触发降级——它是一次成功的 HTTP 请求，
+    // 只是上游不认这个名字——所以必须在这里钉住，否则悄悄退回旧名没人会发现。
+    expect(normalizeLlmSettings({ model: '   ' }).model).toBe('deepseek-flash');
+  });
+});
+
+// ── 模型预设（设置面板的输入提示）──────────────────────────────
+//
+// 这组测试守的不是「预设里有哪些模型」——那会随版本过期，钉死了反而变成负担。
+// 守的是**这份表被当成枚举**这件事不会发生：
+//   · 每一项必须有 upstream，否则作者按它换厂商时会漏改服务端；
+//   · 预设名必须原样通过 `normalizeLlmSettings`，证明它只是普通字符串，
+//     没有在设置层被任何白名单拦下；
+//   · 默认模型名必须在预设表里出现，否则「默认值」和「下拉提示」互相打架。
+
+describe('模型预设表', () => {
+  it('每个厂商都给出了对应的 upstream（换厂商必须同时改服务端）', () => {
+    expect(MODEL_PRESETS.length).toBeGreaterThan(1);
+    for (const preset of MODEL_PRESETS) {
+      expect(preset.provider.length).toBeGreaterThan(0);
+      expect(preset.upstream).toMatch(/^https:\/\//);
+      expect(preset.models.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('预设的模型名只是普通字符串——设置层不做白名单校验', () => {
+    // 若哪天有人给设置层加了「只接受已知模型名」的校验，这条会失败。
+    // 那是个错误的方向：模型名每周都在变，白名单只会变成过期的枚举。
+    for (const preset of MODEL_PRESETS) {
+      for (const name of preset.models) {
+        expect(normalizeLlmSettings({ model: name }).model).toBe(name);
+      }
+    }
+  });
+
+  it('表里没有的模型名同样能存下来（自由输入不被拒绝）', () => {
+    expect(normalizeLlmSettings({ model: 'some-model-released-tomorrow' }).model)
+      .toBe('some-model-released-tomorrow');
+  });
+
+  it('默认模型名出现在预设表里（默认值与下拉提示不能互相打架）', () => {
+    const all = MODEL_PRESETS.flatMap((p) => p.models);
+    expect(all).toContain(DEFAULT_LLM_SETTINGS.model);
   });
 });
 
@@ -476,13 +521,13 @@ describe('大模型设置的持久化', () => {
 
   it('存下来的设置能原样读回', () => {
     const storage = fakeStorage();
-    saveLlmSettings(normalizeLlmSettings({ model: 'deepseek-reasoner', endpoint: '/api/llm' }), storage);
-    expect(loadLlmSettings(storage).model).toBe('deepseek-reasoner');
+    saveLlmSettings(normalizeLlmSettings({ model: 'kimi-k3.1-pro', endpoint: '/api/llm' }), storage);
+    expect(loadLlmSettings(storage).model).toBe('kimi-k3.1-pro');
   });
 
   it('本地存储里是坏 JSON 时静默退回默认值，不让应用启动失败', () => {
     const storage = fakeStorage({ 'archcomposer.llm.v1': '{不是 JSON' });
-    expect(loadLlmSettings(storage).model).toBe('deepseek-chat');
+    expect(loadLlmSettings(storage).model).toBe('deepseek-flash');
   });
 
   it('没有本地存储（隐私模式）时读写都不崩', () => {
@@ -530,8 +575,8 @@ describe('建筑知识表的行为', () => {
   });
 
   it('LLM 生成器的名字带模型标识，便于论文里区分版本', async () => {
-    const g = new LlmStoryboardGenerator(async () => ({ ok: false, text: '', error: 'x' }), 'deepseek-chat');
-    expect(g.name).toBe('llm:deepseek-chat');
+    const g = new LlmStoryboardGenerator(async () => ({ ok: false, text: '', error: 'x' }), 'deepseek-flash');
+    expect(g.name).toBe('llm:deepseek-flash');
     expect(g.requiresNetwork).toBe(true);
   });
 });

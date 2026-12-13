@@ -28,12 +28,12 @@ import type { Complete, CompletionRequest, CompletionResult } from '../../domain
 export interface LlmSettings {
   /** 代理地址。默认同源 /api/llm（由 vite 的 dev 中间件提供） */
   endpoint: string;
-  /** 模型名，如 deepseek-chat */
+  /** 模型名。只经代理转发的字符串，不校验——换厂商/换版本都改这里 */
   model: string;
   /**
    * API key。
    *
-   * ⚠️ 默认**留空**：留空时客户端请代理层用它自己的环境变量（`DEEPSEEK_API_KEY`），
+   * ⚠️ 默认**留空**：留空时客户端请代理层用它自己的环境变量（`LLM_API_KEY`），
    * 这是推荐做法——key 不进浏览器。只有在「没有代理、直连厂商」这种特殊情形下，
    * 才需要在这里填 key，那时它会被放在请求头里。
    */
@@ -46,11 +46,59 @@ export interface LlmSettings {
 
 export const DEFAULT_LLM_SETTINGS: LlmSettings = {
   endpoint: '/api/llm',
-  model: 'deepseek-chat',
+  model: 'deepseek-flash',
   apiKey: '',
   temperature: 0.4,
   timeoutMs: 60000,
 };
+
+/**
+ * 常用模型预设。**只是输入提示，不参与任何校验。**
+ *
+ * **本系统不绑定厂商**：它说的是 OpenAI 兼容的 Chat Completions 协议，模型名不过是
+ * 请求体里的一个字符串，由代理原样转发。真正决定请求打到哪家的是代理的
+ * `LLM_UPSTREAM` 环境变量（见 `scripts/llm-proxy.mjs` 与 `.env.example`）。
+ *
+ * 所以这份表的作用只有两个：省掉「打开设置面板不知道该填什么」这一步；以及把
+ * 每家对应的 upstream 摆出来，让作者知道换厂商时**同时**要改哪里。
+ *
+ * ⚠️ 只改模型名、不改 upstream 是不会自动换厂的——请求会带着别家的模型名打到
+ * DeepSeek，拿到的是「模型不存在」。界面上专门写了一句提示说明这件事。
+ *
+ * 版本号会过期（这里是 2026-11-23 的值）。过期只影响提示，不影响功能：
+ * 模型名是自由输入框，填表里没有的名字照样能用。
+ */
+export interface ModelPreset {
+  /** 厂商名，仅用于界面展示 */
+  provider: string;
+  /** 该厂商的 Chat Completions 端点，写进 LLM_UPSTREAM */
+  upstream: string;
+  /** 该厂商的常用模型名（第一个作为该厂商的推荐项） */
+  models: string[];
+}
+
+export const MODEL_PRESETS: ModelPreset[] = [
+  {
+    provider: 'DeepSeek（默认）',
+    upstream: 'https://api.deepseek.com/v1/chat/completions',
+    models: ['deepseek-flash', 'deepseek-v4-pro'],
+  },
+  {
+    provider: '月之暗面 Kimi',
+    upstream: 'https://api.moonshot.cn/v1/chat/completions',
+    models: ['kimi-k3.1-pro', 'kimi-k3'],
+  },
+  {
+    provider: '智谱 GLM',
+    upstream: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+    models: ['glm-5.3', 'glm-5.2'],
+  },
+  {
+    provider: '阿里云百炼 · 千问',
+    upstream: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+    models: ['qwen4-max', 'qwen3.7-plus'],
+  },
+];
 
 /** 代理层返回的 JSON 形状（成功与失败共用）。 */
 interface ProxyResponse {
@@ -60,6 +108,10 @@ interface ProxyResponse {
   error?: string;
   /** 代理层告诉我们它有没有自己的 key——用于「未配置」时的友好提示 */
   hasServerKey?: boolean;
+  /** 代理当前转发到哪（已隐去 userinfo 与 query）——用来回答「请求到底打到谁家」 */
+  upstream?: string;
+  /** 代理侧的默认模型名（环境变量 LLM_MODEL） */
+  defaultModel?: string;
 }
 
 /** 把各种失败翻译成**能指导下一步动作**的中文。 */
@@ -69,7 +121,7 @@ function explainFailure(status: number, body: ProxyResponse | null, networkError
   }
   const serverError = body?.error ?? '';
   if (status === 401 || status === 403) {
-    return `鉴权失败（HTTP ${status}）。请在服务端设置 DEEPSEEK_API_KEY 环境变量，或（不推荐）在设置里填入 key。${serverError}`;
+    return `鉴权失败（HTTP ${status}）。请在服务端设置 LLM_API_KEY 环境变量，或（不推荐）在设置里填入 key。${serverError}`;
   }
   if (status === 429) {
     return `请求过于频繁或额度不足（HTTP 429）。稍后重试，或改用离线生成。${serverError}`;
@@ -78,7 +130,7 @@ function explainFailure(status: number, body: ProxyResponse | null, networkError
     return `代理地址不存在（HTTP 404）。请检查设置里的地址（默认 /api/llm）是否为后端所提供。`;
   }
   if (status === 501) {
-    return `本地代理未配置（HTTP 501）：服务端没有找到 API key。请设置环境变量 DEEPSEEK_API_KEY 后重启 dev 服务器。${serverError}`;
+    return `本地代理未配置（HTTP 501）：服务端没有找到 API key。请设置环境变量 LLM_API_KEY 后重启 dev 服务器。${serverError}`;
   }
   if (status >= 500) {
     return `上游或代理报错（HTTP ${status}）。${serverError}`;
@@ -159,20 +211,40 @@ export function createLlmComplete(settings: () => LlmSettings): Complete {
  * 怎么配**，而不是让作者等 60 秒超时再看一句报错。这个方法让界面在打开设置面板
  * 时就能显示「代理已就绪 / 代理未配置 key」。
  */
-export async function probeLlmProxy(endpoint: string): Promise<{ reachable: boolean; hasServerKey: boolean; note: string }> {
+/** 探活的结果。比「通不通」多带了「打通了会去哪一家」。 */
+export interface ProxyProbeResult {
+  reachable: boolean;
+  hasServerKey: boolean;
+  note: string;
+  /** 代理当前的上游地址（userinfo 与 query 已隐去）。空串表示拿不到。 */
+  upstream: string;
+  /** 代理侧的默认模型名 */
+  defaultModel: string;
+}
+
+export async function probeLlmProxy(endpoint: string): Promise<ProxyProbeResult> {
+  const empty = { upstream: '', defaultModel: '' };
   try {
     const response = await fetch(endpoint, { method: 'GET' });
     if (!response.ok) {
-      return { reachable: response.status !== 404, hasServerKey: false, note: `代理返回 HTTP ${response.status}` };
+      return {
+        ...empty,
+        reachable: response.status !== 404,
+        hasServerKey: false,
+        note: `代理返回 HTTP ${response.status}`,
+      };
     }
     const body = (await response.json()) as ProxyResponse;
     return {
       reachable: true,
       hasServerKey: Boolean(body.hasServerKey),
       note: body.hasServerKey ? '代理已就绪，服务端已配置 API key' : '代理可达，但服务端没有配置 API key',
+      upstream: typeof body.upstream === 'string' ? body.upstream : '',
+      defaultModel: typeof body.defaultModel === 'string' ? body.defaultModel : '',
     };
   } catch (err) {
     return {
+      ...empty,
       reachable: false,
       hasServerKey: false,
       note: `连不上代理：${err instanceof Error ? err.message : String(err)}`,

@@ -13,45 +13,34 @@
  *
  * 产出规模（默认参数）：台基 1 + 柱 8 + 柱础 8 + 斗拱 8 + 梁 6 + 檩 18
  *   + 椽 32 + 正脊 1 + 屋面 2 + 山墙 2 = **86 个构件**，落在规范 §2.3 的 80~140 内。
+ *
+ * ── 与 `generate-pavilion.ts`（重檐歇山楼阁）的分工 ───────────────────
+ *
+ * 形状规格、材质键与「形状 → 包围盒」的算法**不在这里**，它们唯一地定义在
+ * `component-spec.ts` 里——两个形制共用同一套。本文件只做「厅堂该有哪些构件、
+ * 各自摆在哪」这一件事。若哪天需要第三个形制，请照此办理。
  */
-import type { Aabb, Vec3 } from '../types/geometry.ts';
-import type { ComponentId, ComponentSemantics } from '../types/component.ts';
-import { deriveComponentId, deriveSemantics } from '../naming/naming.ts';
-
-/** 圆柱轴向（运行时据此设旋转；领域层不碰 three） */
-export type Axis = 'x' | 'y' | 'z';
-
-/** 几何形状描述（纯数据，由运行时层翻译成 THREE.Mesh） */
-export type ShapeSpec =
-  | { form: 'box'; size: Vec3 }
-  | { form: 'cylinder'; radius: number; height: number; radialSegments: number; axis: Axis }
-  /** 三角柱：底面沿 Z 展开、高沿 Y、厚度沿 X。用于悬山山墙 */
-  | { form: 'prism'; base: number; height: number; thickness: number };
-
-export type MaterialKey = 'stone' | 'wood' | 'woodDark' | 'roofTile' | 'wall' | 'ridge';
-
-/** 一个生成出来的构件 */
-export interface GeneratedComponent {
-  id: ComponentId;
-  /** 节点名，与规范 §3 一致 */
-  nodeName: string;
-  semantics: ComponentSemantics;
-  shape: ShapeSpec;
-  /** 中心位置（世界坐标） */
-  position: Vec3;
-  /**
-   * 绕 X 轴的旋转（弧度）。坡屋面与椽靠它倾斜。
-   *
-   * **在领域层算好、由运行时原样施加**，而不是让运行时自己推——否则预览脚本、
-   * 测试脚本、渲染器各自算一遍，三处一旦不一致就会出现「测试通过但画面是错的」
-   * 这类最难查的问题。这正是 §8.4 约束 2「不依赖渲染」的应有之义。
-   */
-  rotX: number;
-  /** 构件的世界包围盒（已计入 rotX），供求解器做遮挡判断 */
-  aabb: Aabb;
-  /** 材质键，运行时映射到具体材质 */
-  materialKey: MaterialKey;
-}
+import type { Vec3 } from '../types/geometry.ts';
+import {
+  boundsOf,
+  finalizeComponents,
+  pushComponent,
+  type GeneratedComponent,
+  type GeneratedModelBase,
+  type MakeComponentInput,
+  type ShapeSpec,
+} from './component-spec.ts';
+// 形状 / 材质 / 构件的类型与算法都在 component-spec.ts，这里原样转出，
+// 使既有调用方（generated-model.ts、scripts/*、测试）的 import 路径一字不改。
+export type {
+  Axis,
+  GeneratedComponent,
+  GeneratedModelBase,
+  MakeComponentInput,
+  MaterialKey,
+  ShapeSpec,
+} from './component-spec.ts';
+export { aabbOf, halfExtents } from './component-spec.ts';
 
 /** 生成参数（规范 §8.2） */
 export interface HallParams {
@@ -121,19 +110,7 @@ const PURLIN_LAYERS = [1, 2, 3] as const;
 /** 各层在坡面上的位置，0 = 檐口，1 = 正脊 */
 const PURLIN_T: Record<number, number> = { 1: 0, 2: 0.5, 3: 1 };
 
-export interface GeneratedModel {
-  prefix: string;
-  /**
-   * 模型文件名。
-   *
-   * 注意：产物是**几何 JSON** 而不是 .glb —— 规范 §8.4 约束 2 要求生成器不依赖渲染，
-   * 而 GLB 导出需要 GLTFExporter（要 DOM/WebGL）。JSON 让整条链在 Node 下可跑、
-   * 可被测试脚本直接读取。语义文件的 `model` 字段与本字段一致（规范 §6.3）。
-   */
-  fileName: string;
-  params: HallParams;
-  components: GeneratedComponent[];
-  bounds: Aabb;
+export interface GeneratedModel extends GeneratedModelBase<HallParams> {
   /** 沿面阔方向的柱列 X 坐标，自西向东 */
   columnXs: number[];
   eaveZs: { front: number; back: number };
@@ -370,7 +347,7 @@ export function generateHall(
     });
   }
 
-  const components = out.map((c) => ({ ...c, aabb: aabbOf(c) }));
+  const components = finalizeComponents(out);
   return {
     prefix,
     fileName: `${prefix}.geometry.json`,
@@ -392,12 +369,12 @@ type CornerWord = 'se' | 'sw' | 'ne' | 'nw';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-interface MakeInput {
-  shape: ShapeSpec;
-  position: Vec3;
-  materialKey: MaterialKey;
-  rotX?: number;
-}
+/**
+ * 本形制内部的构件入列助手。**它只是 `pushComponent()` 的薄壳**，保留这个名字
+ * 是为了让下面几十处调用点读起来更短（`push(out, prefix, ...)`），而不是因为
+ * 这里还有别的逻辑——逻辑只有一份，在 `component-spec.ts` 里。
+ */
+type MakeInput = MakeComponentInput;
 
 function push(
   sink: GeneratedComponent[],
@@ -405,16 +382,7 @@ function push(
   nodeName: string,
   input: MakeInput,
 ): void {
-  sink.push({
-    id: deriveComponentId(prefix, nodeName),
-    nodeName,
-    semantics: deriveSemantics(nodeName),
-    shape: input.shape,
-    position: input.position,
-    rotX: input.rotX ?? 0,
-    aabb: { min: [0, 0, 0], max: [0, 0, 0] }, // 稍后由 aabbOf 覆盖
-    materialKey: input.materialKey,
-  });
+  pushComponent(sink, prefix, nodeName, input);
 }
 
 /**
@@ -448,60 +416,15 @@ function sideSegmentX(side: SideWord, columnXs: number[]): [number, number] | nu
   return [columnXs[1], columnXs[last - 1]];
 }
 
-/** 开间对应的侧向词（用于梁的命名） */
+/**
+ * 开间对应的侧向词（用于梁的命名）。
+ *
+ * 三开间时 `center = 1`，于是 `b=0 → 'w'`、`b=1 → 'c'`、`b=2 → 'e'`——明间居中，
+ * 与 `baySideWord` 在厅堂上的既有产出完全一致。
+ */
 function baySideWord(bayIndex: number, totalBays: number): SideWord {
   const center = (totalBays - 1) / 2;
   if (bayIndex < center) return 'w';
   if (bayIndex > center) return 'e';
   return 'c';
-}
-
-/** 由形状、位置与倾角推出包围盒（含 rotX，供求解器做遮挡判断） */
-function aabbOf(c: GeneratedComponent): Aabb {
-  const h = halfExtents(c.shape);
-  const [cx, cy, cz] = c.position;
-  if (c.rotX === 0) {
-    return { min: [cx - h[0], cy - h[1], cz - h[2]], max: [cx + h[0], cy + h[1], cz + h[2]] };
-  }
-  // 绕 X 旋转：只需在 (y, z) 平面里取旋转后矩形的最小/最大
-  const cos = Math.cos(c.rotX);
-  const sin = Math.sin(c.rotX);
-  const yz: Array<[number, number]> = [
-    [-h[1], -h[2]],
-    [-h[1], h[2]],
-    [h[1], -h[2]],
-    [h[1], h[2]],
-  ].map(([y, z]) => [y * cos - z * sin, y * sin + z * cos]);
-  const ys = yz.map((p) => p[0]);
-  const zs = yz.map((p) => p[1]);
-  return {
-    min: [cx - h[0], cy + Math.min(...ys), cz + Math.min(...zs)],
-    max: [cx + h[0], cy + Math.max(...ys), cz + Math.max(...zs)],
-  };
-}
-
-function halfExtents(shape: ShapeSpec): Vec3 {
-  switch (shape.form) {
-    case 'box':
-      return [shape.size[0] / 2, shape.size[1] / 2, shape.size[2] / 2];
-    case 'cylinder':
-      // 圆柱按轴向上展开求包围盒
-      if (shape.axis === 'y') return [shape.radius, shape.height / 2, shape.radius];
-      if (shape.axis === 'x') return [shape.height / 2, shape.radius, shape.radius];
-      return [shape.radius, shape.radius, shape.height / 2];
-    case 'prism':
-      return [shape.thickness / 2, shape.height / 2, shape.base / 2];
-  }
-}
-
-function boundsOf(components: GeneratedComponent[]): Aabb {
-  const min: Vec3 = [Infinity, Infinity, Infinity];
-  const max: Vec3 = [-Infinity, -Infinity, -Infinity];
-  for (const c of components) {
-    for (let i = 0; i < 3; i++) {
-      min[i] = Math.min(min[i], c.aabb.min[i]);
-      max[i] = Math.max(max[i], c.aabb.max[i]);
-    }
-  }
-  return { min, max };
 }

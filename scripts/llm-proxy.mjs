@@ -20,12 +20,21 @@
  *     「任何人都能用我们的 key 打任意地址」的 SSRF 跳板。
  */
 
-/** 从环境变量读配置。每次调用都重读，便于改 .env 后重启即生效。 */
+/** 从环境变量读配置。每次调用都重读，便于改 .env 后重启即生效。
+ *
+ * **这个代理不绑定任何厂商**。它说的是 OpenAI 兼容的 Chat Completions 协议，
+ * DeepSeek 只是**默认值**：换厂商只改 `LLM_UPSTREAM`（如 Kimi 的
+ * `https://api.moonshot.cn/v1/chat/completions`），代码一行都不用动。
+ * 模型名由请求体透传，也不在这里校验。
+ */
 export function readProxyConfig(env = process.env) {
   return {
-    apiKey: env.DEEPSEEK_API_KEY || env.LLM_API_KEY || '',
+    // LLM_API_KEY 是通用名，优先；DEEPSEEK_API_KEY 作为兼容别名保留。
+    // 通用名优先是有意的：若同时存在（如换了厂商却留着旧变量），
+    // 应该是作者新配的那个生效，而不是残留的旧 key。
+    apiKey: env.LLM_API_KEY || env.DEEPSEEK_API_KEY || '',
     upstream: env.LLM_UPSTREAM || 'https://api.deepseek.com/v1/chat/completions',
-    defaultModel: env.LLM_MODEL || 'deepseek-chat',
+    defaultModel: env.LLM_MODEL || 'deepseek-flash',
     timeoutMs: Number(env.LLM_TIMEOUT_MS || 60000),
   };
 }
@@ -47,6 +56,34 @@ function readBody(req, limitBytes = 1024 * 512) {
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
+}
+
+/**
+ * 把上游地址脱敏后再回给前端。
+ *
+ * **为什么不能原样回**：`LLM_UPSTREAM` 允许写成 `https://user:pass@host/v1/...`
+ * 这种带凭据的形式（有些自建网关这么用）。原样回就把凭据送到了浏览器，
+ * 而探活是个谁都能打的 GET。
+ *
+ * **为什么不能像之前那样整体替换成 `//***`**：那样把主机名也一起抹掉了，
+ * 而主机名恰恰是作者最需要看到的信息——「我把模型名改成了 kimi，可上游还写着
+ * api.deepseek.com」这种错配，看得见才能发现。所以这里只摘掉三样：
+ * userinfo、query、以及 fragment，主机名与路径保留。
+ */
+export function maskUpstream(raw) {
+  try {
+    const u = new URL(raw);
+    if (u.username || u.password) {
+      u.username = '';
+      u.password = '';
+    }
+    u.search = '';
+    u.hash = '';
+    return u.toString();
+  } catch {
+    // 不是合法 URL（环境变量写错了）时不做猜测，只截断长度
+    return String(raw).slice(0, 120);
+  }
 }
 
 function sendJson(res, status, payload) {
@@ -85,7 +122,7 @@ export async function handleLlmRequest(req, res, pathname) {
     sendJson(res, 200, {
       ok: true,
       hasServerKey: Boolean(config.apiKey),
-      upstream: config.upstream.replace(/\/\/[^/]+/, '//***'), // 隐去主机名里的潜在凭据
+      upstream: maskUpstream(config.upstream), // 摘掉 userinfo/query，但**保留主机名**
       defaultModel: config.defaultModel,
     });
     return true;
@@ -112,7 +149,7 @@ export async function handleLlmRequest(req, res, pathname) {
   if (!apiKey) {
     sendJson(res, 501, {
       ok: false,
-      error: '服务端没有配置 API key：请设置环境变量 DEEPSEEK_API_KEY（见 .env.example）后重启',
+      error: '服务端没有配置 API key：请设置环境变量 LLM_API_KEY（或 DEEPSEEK_API_KEY，见 .env.example）后重启',
       hasServerKey: false,
     });
     return true;
@@ -216,7 +253,7 @@ export function llmProxyPlugin() {
       server.config.logger.info(
         config.apiKey
           ? '  ➜  LLM 代理：/api/llm → 已配置 API key（服务端环境变量）'
-          : '  ➜  LLM 代理：/api/llm → 未配置 API key，前端将回退到离线生成（设置 DEEPSEEK_API_KEY 可启用大模型）',
+          : '  ➜  LLM 代理：/api/llm → 未配置 API key，前端将回退到离线生成（设置 LLM_API_KEY 可启用大模型）',
       );
     },
   };

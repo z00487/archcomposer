@@ -18,11 +18,16 @@ import {
   KNOWN_KINDS,
   ComponentKind,
   PURLIN_LAYER_LABELS,
+  RAILING_TOP,
+  RAILING_TOP_LABEL,
   SIDE_LABELS,
+  TIER_LABELS,
+  railingBayLabel,
   type Corner,
   type Eave,
   type PurlinLayer,
   type Side,
+  type Tier,
 } from '../types/vocabulary.ts';
 import type { ComponentId, ComponentSemantics } from '../types/component.ts';
 
@@ -90,7 +95,7 @@ export function parseNodeName(nodeName: string): ParsedNodeName {
   for (const word of rawLocators) {
     if (!allowed.has(word)) {
       warnings.push(
-        `定位词「${word}」不在类型「${kindWord}」的允许集合内（§4.11 速查表），已原样保留`,
+        `定位词「${word}」不在类型「${kindWord}」的允许集合内（§4.12 速查表），已原样保留`,
       );
     }
     locators.push(word);
@@ -124,27 +129,47 @@ export function normalizePart(locators: string[]): string {
 /**
  * §7.2 label 生成：定位中文名 + 类型中文名拼接。
  *
- * 特例：檩的层号中文名已自带「檩」字（檐檩/金檩/脊檩），此时不再追加类型名，
- * 避免拼出「檐檩檩」。
+ * 两类特例，都源于「同一个词在不同类型下读法不同」：
+ *
+ *  1. **檩的层号**：中文名已自带「檩」字（檐檩/金檩/脊檩），此时不再追加类型名，
+ *     避免拼出「檐檩檩」。
+ *  2. **栏杆**：`1`/`2`/`3` 在檩名里是层号，在栏杆名里却是**间号**（§5.2.6），
+ *     而 `top` 是扶手。两者都只能按 `kind` 分派——否则 `railing_c_front_1_top`
+ *     会读成「中央前檐檐檩top栏杆」，把层号读错、`top` 干脆没读出来。
+ *
+ * 定位词的中文名按 §5.2 逐段查表：侧向 → 檐面 → 转角 → 檐层 → 层号。
+ * **檐层（`lower`/`upper`）插在层号之前**，因此檩名的最后一段仍是层号，
+ * 上面第 1 条特例判断不受影响——`purlin_e_front_lower_1` 读作
+ * 「东侧前檐下檐檐檩」，不是一个缺字的名字。
  */
 export function buildLabel(kind: ComponentKind, locators: string[]): string {
   const parts: string[] = [];
   let lastWasPurlinLayer = false;
 
   for (const word of locators) {
-    const layer = PURLIN_LAYER_LABELS[Number(word) as PurlinLayer];
-    lastWasPurlinLayer = layer !== undefined;
+    const purlinLayer = PURLIN_LAYER_LABELS[Number(word) as PurlinLayer];
+    lastWasPurlinLayer = kind === ComponentKind.Purlin && purlinLayer !== undefined;
+    const railingWord =
+      kind === ComponentKind.Railing
+        ? word === RAILING_TOP
+          ? RAILING_TOP_LABEL
+          : /^[0-9]+$/.test(word)
+            ? railingBayLabel(word)
+            : undefined
+        : undefined;
     parts.push(
-      SIDE_LABELS[word as Side] ??
+      railingWord ??
+        SIDE_LABELS[word as Side] ??
         EAVE_LABELS[word as Eave] ??
         CORNER_LABELS[word as Corner] ??
-        layer ??
+        TIER_LABELS[word as Tier] ??
+        purlinLayer ??
         word, // 未识别则原样输出
     );
   }
 
   const head = parts.join('');
-  return kind === ComponentKind.Purlin && lastWasPurlinLayer ? head : head + KIND_LABELS[kind];
+  return lastWasPurlinLayer ? head : head + KIND_LABELS[kind];
 }
 
 /** 模型前缀的规范化（规范 §7.1 步骤 2） */
@@ -242,6 +267,62 @@ export function validateNames(modelPrefix: string, nodeNames: string[]): NameRep
 
   const warnings = entries.flatMap((e) => e.warnings);
   return { entries, duplicates, warnings };
+}
+
+/**
+ * 把加载报告压成「人一眼能看完」的几句话。
+ *
+ * **为什么需要这一步**：外部 GLB 的告警条数是**构件数的倍数**——一个 200 构件的
+ * 模型能报出上千条，而它们说的其实是同一件事：「这批名字不在词表内」。
+ * 界面上的「语义告警 26」既吓人又无用：它既没说是 26 种问题，也没说该怎么办。
+ *
+ * 这里做三件事：把重复到只剩一条、把「类型词不在词表内」这类原因归并成一个词表、
+ * 并给出一句结论。这样界面能说「5 个构件名都不在词表内（词表外的类型词：castle）」
+ * ——**精确、可行动、不带恐吓**。
+ *
+ * 注意 `distinctWarnings` 保持了首次出现的顺序，不做排序：告警的先后反映了
+ * 「哪个问题更普遍」的线索（先解析语法、再解析类型词、最后逐段查定位词）。
+ */
+export interface NameReportSummary {
+  headline: string;
+  /** 词表外的类型词（去重，保持首次出现顺序） */
+  unknownKindWords: string[];
+  /** 不符合 §3.1 语法的名字数量 */
+  malformedCount: number;
+  /** 去重后的告警文本 */
+  distinctWarnings: string[];
+}
+
+export function summarizeNameReport(report: NameReport): NameReportSummary {
+  const distinctWarnings = [...new Set(report.warnings)];
+
+  const unknownKindWords: string[] = [];
+  let malformedCount = 0;
+  for (const entry of report.entries) {
+    for (const warning of entry.warnings) {
+      const malformed = /不符合 §3\.1 语法/.exec(warning);
+      if (malformed) {
+        malformedCount += 1;
+        continue;
+      }
+      const kindWord = /类型词「(.+?)」不在 §5\.1 词表内/.exec(warning);
+      if (kindWord && !unknownKindWords.includes(kindWord[1])) unknownKindWords.push(kindWord[1]);
+    }
+  }
+
+  const total = report.entries.length;
+  let headline: string;
+  if (report.warnings.length === 0) {
+    headline = `${total} 个构件名全部符合命名规范`;
+  } else if (malformedCount === total && total > 0) {
+    headline = `${total} 个构件名都不符合命名规范`;
+  } else if (malformedCount > 0) {
+    headline = `${total} 个构件中 ${malformedCount} 个名字不符合命名规范`;
+  } else {
+    headline = `${total} 个构件名都不在词表内`;
+  }
+
+  return { headline, unknownKindWords, malformedCount, distinctWarnings };
 }
 
 /**

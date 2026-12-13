@@ -22,8 +22,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { el, fill, byId, solveStateClass, solveStateBadge, escapeHtml } from '../ui/components/dom.ts';
 import { createComponentPanel, createSemanticsView } from '../ui/panels/component-panel.ts';
+import { createInspectorPanel, type ImportView } from '../ui/panels/inspector-panel.ts';
 import { createIntentDialog } from '../ui/intent/intent-dialog.ts';
 import { createSelectionStore, createStoryboardStore, createSceneStore } from '../app/stores/stores.ts';
+import { BUILTIN_MODELS, type BuiltinModelId } from '../runtime/model/builtin.ts';
 import type { RegisteredComponent } from '../runtime/model/registry.ts';
 import type { PredictionBundle } from '../domain/types/storyboard.ts';
 import { IntentKind, defaultPredicatesFor } from '../domain/types/intent.ts';
@@ -479,6 +481,87 @@ describe('失败区的「可换的同类构件」候选', () => {
 
 // ── 求解状态在界面上的四种呈现 ──────────────────────────────────
 
+describe('大模型设置面板', () => {
+  it('模型名是「输入提示」而非枚举：datalist 里的名字能自由改，且不限于表内', async () => {
+    const { createSettingsPanel } = await import('../ui/panels/settings-panel.ts');
+    const { createSettingsStore } = await import('../app/stores/stores.ts');
+    const { MODEL_PRESETS } = await import('../app/llm/client.ts');
+
+    const settings = createSettingsStore();
+    const saves: Array<{ model?: string }> = [];
+    const panel = createSettingsPanel({
+      settings,
+      onSave: (patch) => saves.push(patch),
+      onProbe: () => {},
+    });
+    document.body.append(panel.root);
+    panel.render();
+
+    // ① 后端是 `<datalist>` 而不是 `<select>`——**这是这条测试的重点**。
+    //    用 select 会隐含「只能选这些」的错误承诺：模型名每周都在变，
+    //    写死成枚举就等于给自己排好了下一次过期。
+    const modelInput = panel.root.querySelector<HTMLInputElement>('#set-model')!;
+    expect(modelInput.tagName).toBe('INPUT');
+    expect(modelInput.getAttribute('list')).toBe('set-model-presets');
+    expect(panel.root.querySelector('select#set-model')).toBeNull();
+
+    // ② 预设确实填进了对应的 datalist。
+    //
+    //    ★ 这里**专门断言不是 optgroup**：`<datalist>` 的内容模型只有 option，
+    //      放进 optgroup 是违规的，Chrome 会忽略分组，而 happy-dom 照单全收。
+    //      第一版就是那么写的——单测全绿，真浏览器里分组没出现。
+    //      这条断言就是那次教训留下的：它保证「两个环境行为一致」。
+    const list = panel.root.querySelector('#set-model-presets')!;
+    expect(list.querySelectorAll('optgroup').length).toBe(0);
+
+    const options = [...list.querySelectorAll('option')];
+    const expected = MODEL_PRESETS.flatMap((p) => p.models);
+    expect(options.map((o) => o.getAttribute('value'))).toEqual(expected);
+    // 厂商名写在 label 上，补回分组信息
+    expect(options[0].getAttribute('label')).toContain(MODEL_PRESETS[0].provider);
+
+    // ③ 自由输入的名字能原样保存——不被预设表拦下
+    modelInput.value = '某个表里没有的模型名';
+    panel.root.querySelector<HTMLButtonElement>('#set-save')!.click();
+    expect(saves.at(-1)?.model).toBe('某个表里没有的模型名');
+
+    // ④ 留空时才退回默认值
+    modelInput.value = '   ';
+    panel.root.querySelector<HTMLButtonElement>('#set-save')!.click();
+    expect(saves.at(-1)?.model).toBe(MODEL_PRESETS[0].models[0]);
+  });
+
+  it('探活后把「上游是谁」显示出来（换模型不改 upstream 时能当场看出错配）', async () => {
+    const { createSettingsPanel } = await import('../ui/panels/settings-panel.ts');
+    const { createSettingsStore } = await import('../app/stores/stores.ts');
+
+    const settings = createSettingsStore();
+    settings.set((s) => ({
+      ...s,
+      llm: { ...s.llm, model: 'kimi-k3.1-pro' },
+      proxyReachable: true,
+      proxyHasKey: true,
+      proxyNote: '代理已就绪，服务端已配置 API key',
+      proxyUpstream: 'https://api.deepseek.com/v1/chat/completions',
+      proxyDefaultModel: 'deepseek-flash',
+    }));
+
+    const panel = createSettingsPanel({ settings, onSave: () => {}, onProbe: () => {} });
+    document.body.append(panel.root);
+    panel.render();
+
+    const status = panel.root.querySelector('#set-status')!.textContent ?? '';
+    expect(status).toContain('api.deepseek.com');
+    expect(status).toContain('deepseek-flash');
+
+    // 上游没探到时（reachable 但 upstream 为空）不显示空行——避免出现
+    // 一句「上游：」后面什么都没有的残缺提示
+    settings.set((s) => ({ ...s, proxyUpstream: '' }));
+    panel.render();
+    expect(panel.root.querySelector('#set-status')!.textContent ?? '').not.toContain('上游：');
+  });
+});
+
 describe('求解状态的界面呈现（I-ST-5 的可视化）', () => {
   it('★ 四种状态的文案两两不同 —— 「待重算」不会被显示成「已求解」', () => {
     const labels = (['none', 'solved', 'stale', 'failed'] as const).map(solveStateBadge);
@@ -488,5 +571,300 @@ describe('求解状态的界面呈现（I-ST-5 的可视化）', () => {
     expect(solveStateBadge('solved')).toContain('已求解');
     // 「待重算」与「已求解」必须能分辨——这正是 I-ST-5 要让用户看到的东西
     expect(solveStateBadge('stale')).not.toBe(solveStateBadge('solved'));
+  });
+});
+
+// ── 模型导入区（这一版重写的重点）────────────────────────────────
+
+/**
+ * 这一组测的是「导入失败之后界面上留着什么」。
+ *
+ * 第一版的失败表现是：弹一句「模型加载失败，请检查文件格式」，2.6 秒后消失，
+ * `console.error` 里那段真正的原因作者看不到、也不会去看。于是**他能做的只有再试一次**。
+ *
+ * 现在失败原因与「该怎么办」留在面板里。这是一条纯界面契约，算法测试抓不到，
+ * 因此必须在这里钉住。
+ */
+function inspectorWithImportState(state: ImportView) {
+  const panel = createInspectorPanel({
+    selection: createSelectionStore(),
+    labelOf: (id) => id,
+    idOf: (id) => id,
+    semanticsOf: () => null,
+    onOpacity: () => {},
+    onToggleHighlight: () => {},
+    onToggleVisible: () => {},
+    onRestore: () => {},
+    isRecording: () => false,
+    onStartDemo: () => {},
+    onFinishDemo: () => {},
+    demoNarration: () => '',
+    onDemoNarration: () => {},
+    onPickModel: () => {},
+    onSelectBuiltin: () => {},
+    currentBuiltin: () => null,
+    onCommitToStep: () => {},
+    onSaveStoryboard: () => {},
+    onOpenStoryboard: () => {},
+    onLoadExample: () => {},
+    saveInfo: () => ({ detail: '', blocked: [] }),
+    importState: () => state,
+  });
+  document.body.append(panel.root);
+  panel.render();
+  return panel;
+}
+
+describe('模型导入区', () => {
+  it('★ 导入失败时把「结论」与「该怎么办」两句都留在面板上', () => {
+    const panel = inspectorWithImportState({
+      kind: 'failure',
+      failure: {
+        message: '这是旧版 glTF 二进制格式（第 1 版）。',
+        hint: '请用较新的导出工具重新导出为 glTF 2.0。',
+      },
+    });
+    const host = panel.root.querySelector('#import-report')!;
+    expect(host.textContent).toContain('旧版 glTF');
+    // ★ 只留结论等于让作者去搜索引擎——「该怎么办」必须也在
+    expect(host.textContent).toContain('重新导出');
+    expect(host.querySelector('.import-note-fail')).not.toBeNull();
+  });
+
+  it('读取中显示进度文案，且不带结论框', () => {
+    const panel = inspectorWithImportState({ kind: 'working', text: '正在读取 castle.glb… 42%' });
+    const host = panel.root.querySelector('#import-report')!;
+    expect(host.textContent).toContain('42%');
+    expect(host.querySelector('.import-note-fail')).toBeNull();
+    expect(host.querySelector('.import-note-ok')).toBeNull();
+  });
+
+  it('★ 导入成功后交代「原尺寸 → 缩放后」——否则作者会以为模型本来就那么小', () => {
+    const panel = inspectorWithImportState({
+      kind: 'success',
+      report: {
+        fileName: 'castle.glb',
+        fileSize: 2_919_956,
+        originalMaxDimension: 33.45,
+        scale: 0.3587,
+        targetMaxDimension: 12,
+        nameHeadline: '5 个构件名都不在词表内',
+        unknownKindWords: ['castle'],
+        distinctWarningCount: 4,
+        elapsedMs: 180,
+      },
+    });
+    const host = panel.root.querySelector('#import-report')!;
+    const text = host.textContent ?? '';
+    expect(text).toContain('castle.glb');
+    // 原始尺寸与缩放后的尺寸必须都出现——只说「已缩放」等于没说
+    expect(text).toMatch(/原始最长边 33\.\d m/);
+    expect(text).toContain('缩放到 12 m');
+    // 表外词清单要列出来——这是作者能据以改导出设置的唯一线索
+    expect(text).toContain('castle');
+    expect(text).toContain('5 个构件名都不在词表内');
+    // 显示的是**去重后**的条数，不是压死人的原始 26 条
+    expect(text).toContain('去重后 4 条');
+  });
+
+  it('尺寸本来合适时不提「已缩放」（避免说一件没发生的事）', () => {
+    const panel = inspectorWithImportState({
+      kind: 'success',
+      report: {
+        fileName: 'hall.glb',
+        fileSize: 1024,
+        originalMaxDimension: 12.1,
+        scale: 0.99,
+        targetMaxDimension: 12,
+        nameHeadline: '3 个构件名全部符合命名规范',
+        unknownKindWords: [],
+        distinctWarningCount: 0,
+        elapsedMs: 40,
+      },
+    });
+    const text = panel.root.querySelector('#import-report')!.textContent ?? '';
+    expect(text).toContain('未做缩放');
+    expect(text).not.toContain('已按比例缩放');
+  });
+
+  it('初始状态不显示任何导入框（不占位置）', () => {
+    const panel = inspectorWithImportState({ kind: 'idle' });
+    expect(panel.root.querySelector('#import-report')!.children.length).toBe(0);
+  });
+
+  it('上传控件的 accept 与代码里接受的扩展名一致', () => {
+    const panel = inspectorWithImportState({ kind: 'idle' });
+    const input = panel.root.querySelector<HTMLInputElement>('#model-file')!;
+    const accept = input.getAttribute('accept') ?? '';
+    // 文件框放行、代码拒绝（或反过来）会让作者以为「换个格式就好了」
+    expect(accept).toContain('.glb');
+    expect(accept).toContain('.gltf');
+    expect(accept).not.toContain('.obj');
+    expect(accept).not.toContain('.fbx');
+  });
+});
+
+// ── 右侧面板的信息分层（这一版版式调整的重点）────────────────────
+
+/**
+ * 第一版被反馈「右侧 UI 用起来很糟糕」，主因是**说明文字常驻**：
+ * 三个功能块各挂一段 80 字的设计理由，读起来像产品文档。
+ *
+ * 这一版把它们收进 `<details class="hint">`：一行摘要常驻，理由按需展开。
+ * 下面两条断言锁住这个契约——**理由不能被删掉**（那是设计意图的证据），
+ * 只是默认不展开。
+ */
+describe('创作面板的信息分层', () => {
+  async function studioPanel() {
+    const { createStudioPanel } = await import('../ui/panels/studio-panel.ts');
+    const { createGenerationStore, createLanguageStore } = await import('../app/stores/stores.ts');
+    const panel = createStudioPanel({
+      generation: createGenerationStore(),
+      language: createLanguageStore(),
+      onGenerate: () => {},
+      onAdoptDraft: () => {},
+      onDiscardDraft: () => {},
+      onParseInstruction: () => {},
+      onApplyParsed: () => {},
+      onClearParsed: () => {},
+      onFeedback: () => {},
+      onApplyDiagnosis: () => {},
+      onQuickOrbit: () => {},
+    });
+    document.body.append(panel.root);
+    panel.render();
+    return panel;
+  }
+
+  it('★ 长说明收进 details 且默认折叠——不再是一面常驻的文字墙', async () => {
+    await studioPanel();
+    const hints = [...document.body.querySelectorAll<HTMLDetailsElement>('details.hint')];
+    expect(hints.length).toBeGreaterThanOrEqual(3);
+    for (const node of hints) {
+      expect(node.open).toBe(false);
+      // 摘要必须是一句问得出口的话，而不是「说明」两个字
+      expect((node.querySelector('summary')!.textContent ?? '').length).toBeGreaterThan(6);
+    }
+  });
+
+  it('★ 理由没有被删掉：展开后能读到完整的设计意图', async () => {
+    await studioPanel();
+    const first = document.body.querySelector<HTMLDetailsElement>('details.hint')!;
+    const full = first.textContent ?? '';
+    // 「不会覆盖你已经编好的内容」是这一块最需要说清的一句话，不能因为折叠就消失
+    expect(full).toContain('不会覆盖');
+    expect(full).toContain('追加在现有分镜之后');
+  });
+
+  it('每个功能块有独立标题与序号，作者能一眼看出「这一步做什么」', async () => {
+    await studioPanel();
+    const blocks = [...document.body.querySelectorAll('.studio-block')];
+    expect(blocks.length).toBe(3);
+    for (const block of blocks) {
+      expect(block.querySelector('.studio-block-title .step-index')).not.toBeNull();
+      expect((block.querySelector('.studio-block-title')!.textContent ?? '').length).toBeGreaterThan(3);
+    }
+  });
+
+  it('交互控件仍然齐全（折叠说明不该顺手删掉功能）', async () => {
+    await studioPanel();
+    for (const id of ['gen-goal', 'gen-audience', 'gen-minutes', 'gen-use-llm', 'gen-run', 'lang-instruction', 'lang-parse', 'lang-feedback', 'lang-feedback-run']) {
+      expect(document.body.querySelector(`#${id}`), `缺少 #${id}`).not.toBeNull();
+    }
+  });
+});
+
+// ── 内置形制切换区（第二个形制接进界面）──────────────────────────
+//
+// **这一组守的是「切换形制的界面契约」**，它有三个容易出错的地方，算法测试全抓不到：
+//
+//  1. 载入外部模型之后，两个内置按钮**都不该高亮**——若上一个形制继续亮着，
+//     作者会以为「现在场上还是厅堂 + 我刚导入的东西」，而实际只剩导入的那个；
+//  2. 点按钮必须**带上形制标识**回调，不能只说「点了」（否则主程序不知道载谁）；
+//  3. 形制清单是**唯一来源**——按钮数量必须等于清单长度，加第三个形制时
+//     界面自动跟上，不需要改这里。
+//
+// 这三个都是「一改就可能悄悄坏、而不会让任何编译或算法测试变红」的地方。
+
+function inspectorWithBuiltin(active: BuiltinModelId | null) {
+  const picked: BuiltinModelId[] = [];
+  const panel = createInspectorPanel({
+    selection: createSelectionStore(),
+    labelOf: (id) => id,
+    idOf: (id) => id,
+    semanticsOf: () => null,
+    onOpacity: () => {},
+    onToggleHighlight: () => {},
+    onToggleVisible: () => {},
+    onRestore: () => {},
+    isRecording: () => false,
+    onStartDemo: () => {},
+    onFinishDemo: () => {},
+    demoNarration: () => '',
+    onDemoNarration: () => {},
+    onPickModel: () => {},
+    onSelectBuiltin: (id) => picked.push(id),
+    currentBuiltin: () => active,
+    onCommitToStep: () => {},
+    onSaveStoryboard: () => {},
+    onOpenStoryboard: () => {},
+    onLoadExample: () => {},
+    saveInfo: () => ({ detail: '', blocked: [] }),
+    importState: () => ({ kind: 'idle' }),
+  });
+  document.body.append(panel.root);
+  panel.render();
+  return { panel, picked };
+}
+
+describe('内置形制切换区', () => {
+  it('★ 按钮数量等于清单长度（清单是唯一来源，加形制不用改界面）', () => {
+    const { panel } = inspectorWithBuiltin(null);
+    const buttons = [...panel.root.querySelectorAll('.builtin-button')];
+    expect(buttons.length).toBe(BUILTIN_MODELS.length);
+    for (const model of BUILTIN_MODELS) {
+      expect(panel.root.querySelector(`[data-builtin="${model.id}"]`)).not.toBeNull();
+    }
+  });
+
+  it('点某个形制时回调**带上它的标识**（否则主程序不知道该载谁）', () => {
+    const { panel, picked } = inspectorWithBuiltin(null);
+    (panel.root.querySelector('[data-builtin="pavilion"]') as HTMLButtonElement).click();
+    expect(picked).toEqual(['pavilion']);
+  });
+
+  it('当前形制高亮，其余不高亮', () => {
+    const { panel } = inspectorWithBuiltin('pavilion');
+    const active = panel.root.querySelector('.builtin-button.is-active')!;
+    expect(active.getAttribute('data-builtin')).toBe('pavilion');
+    expect(panel.root.querySelectorAll('.builtin-button.is-active').length).toBe(1);
+    // 高亮态也要反映在无障碍属性上：只靠颜色区分，色觉障碍的人读不出来
+    expect(active.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('★ 载入外部模型时两个内置按钮都不高亮（场上已不是任何内置形制）', () => {
+    const { panel } = inspectorWithBuiltin(null);
+    expect(panel.root.querySelectorAll('.builtin-button.is-active').length).toBe(0);
+  });
+
+  it('切换区排在「导入自定义模型」之前（零风险的入口放在不可逆的之前）', () => {
+    const { panel } = inspectorWithBuiltin(null);
+    const order = [...panel.root.querySelectorAll('.builtin-host, #model-file')];
+    expect(order[0].classList.contains('builtin-host')).toBe(true);
+  });
+
+  it('每个按钮都写清「这个形制是什么」（只有形制名，作者不知道点它看什么）', () => {
+    const { panel } = inspectorWithBuiltin(null);
+    for (const button of panel.root.querySelectorAll('.builtin-button')) {
+      expect((button.querySelector('.builtin-blurb')?.textContent ?? '').length).toBeGreaterThan(10);
+    }
+  });
+
+  it('★ 形制说明里声明了「简化示意形制」（不能只剩下好听的形制名）', () => {
+    // 规范 §8.3：这两个模型都是程序化生成的简化示意，不是测绘成果。
+    // 标签会进分镜文件、也会上答辩屏幕，因此必须在界面上就能看到这一点。
+    for (const model of BUILTIN_MODELS) {
+      expect(model.formName).toContain('简化示意形制');
+    }
   });
 });

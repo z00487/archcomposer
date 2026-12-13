@@ -1,0 +1,9173 @@
+{
+  "schemaVersion": 1,
+  "prefix": "pavilion",
+  "unit": "m",
+  "params": {
+    "bayCount": 3,
+    "centerBayWidth": 4.2,
+    "sideBayWidth": 3.2,
+    "lowerDepth": 6.4,
+    "upperScaleX": 0.72,
+    "upperScaleZ": 0.7,
+    "plinthHeight": 0.85,
+    "plinthMargin": 0.95,
+    "stepsRun": 1.5,
+    "stepsWidth": 3.4,
+    "lowerColumnHeight": 3.6,
+    "upperColumnHeight": 2.9,
+    "columnRadius": 0.22,
+    "columnBaseRadius": 0.32,
+    "columnBaseHeight": 0.16,
+    "mezzanineHeight": 1.15,
+    "dougongHeight": 0.62,
+    "dougongWidth": 0.62,
+    "dougongDepth": 0.62,
+    "beamWidth": 0.24,
+    "beamHeight": 0.36,
+    "purlinRadius": 0.12,
+    "rafterCountPerSide": 6,
+    "rafterWidth": 0.11,
+    "rafterHeight": 0.14,
+    "lowerEaveOverhang": 1.4,
+    "upperEaveOverhang": 1.5,
+    "roofThickness": 0.24,
+    "lowerRise": 1.35,
+    "upperRise": 2.25,
+    "riseProfile": 0.7,
+    "upturnRise": 0.42,
+    "ridgeHeight": 0.34,
+    "ridgeWidth": 0.4,
+    "finialRadius": 0.34,
+    "finialHeight": 0.92,
+    "platformThickness": 0.28,
+    "platformMargin": 0.75,
+    "railingHeight": 0.56,
+    "railingThickness": 0.12
+  },
+  "bounds": {
+    "min": [
+      -7.011448126151382,
+      -0.85,
+      -5.87
+    ],
+    "max": [
+      7.011448126151382,
+      13.430399999999999,
+      5.87
+    ]
+  },
+  "components": [
+    {
+      "id": "pavilion@1/plinth",
+      "nodeName": "plinth",
+      "semantics": {
+        "kind": "plinth",
+        "part": "",
+        "label": "台基"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          12.940000000000001,
+          0.85,
+          8.74
+        ]
+      },
+      "position": [
+        0,
+        -0.425,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.470000000000001,
+          -0.85,
+          -4.37
+        ],
+        "max": [
+          6.470000000000001,
+          0,
+          4.37
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/steps_front__01",
+      "nodeName": "steps_front__01",
+      "semantics": {
+        "kind": "steps",
+        "part": "front",
+        "label": "前檐踏道"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.4,
+          0.2833333333333333,
+          0.5
+        ]
+      },
+      "position": [
+        0,
+        -0.7083333333333333,
+        5.62
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.7,
+          -0.8499999999999999,
+          5.37
+        ],
+        "max": [
+          1.7,
+          -0.5666666666666667,
+          5.87
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/steps_front__02",
+      "nodeName": "steps_front__02",
+      "semantics": {
+        "kind": "steps",
+        "part": "front",
+        "label": "前檐踏道"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.4,
+          0.5666666666666667,
+          0.5
+        ]
+      },
+      "position": [
+        0,
+        -0.5666666666666667,
+        5.12
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.7,
+          -0.85,
+          4.87
+        ],
+        "max": [
+          1.7,
+          -0.2833333333333333,
+          5.37
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/steps_front__03",
+      "nodeName": "steps_front__03",
+      "semantics": {
+        "kind": "steps",
+        "part": "front",
+        "label": "前檐踏道"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.4,
+          0.85,
+          0.5
+        ]
+      },
+      "position": [
+        0,
+        -0.425,
+        4.62
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.7,
+          -0.85,
+          4.37
+        ],
+        "max": [
+          1.7,
+          0,
+          4.87
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/steps_back__01",
+      "nodeName": "steps_back__01",
+      "semantics": {
+        "kind": "steps",
+        "part": "back",
+        "label": "后檐踏道"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.4,
+          0.2833333333333333,
+          0.5
+        ]
+      },
+      "position": [
+        0,
+        -0.7083333333333333,
+        -5.62
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.7,
+          -0.8499999999999999,
+          -5.87
+        ],
+        "max": [
+          1.7,
+          -0.5666666666666667,
+          -5.37
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/steps_back__02",
+      "nodeName": "steps_back__02",
+      "semantics": {
+        "kind": "steps",
+        "part": "back",
+        "label": "后檐踏道"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.4,
+          0.5666666666666667,
+          0.5
+        ]
+      },
+      "position": [
+        0,
+        -0.5666666666666667,
+        -5.12
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.7,
+          -0.85,
+          -5.37
+        ],
+        "max": [
+          1.7,
+          -0.2833333333333333,
+          -4.87
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/steps_back__03",
+      "nodeName": "steps_back__03",
+      "semantics": {
+        "kind": "steps",
+        "part": "back",
+        "label": "后檐踏道"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.4,
+          0.85,
+          0.5
+        ]
+      },
+      "position": [
+        0,
+        -0.425,
+        -4.62
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.7,
+          -0.85,
+          -4.87
+        ],
+        "max": [
+          1.7,
+          0,
+          -4.37
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_e_lower__01",
+      "nodeName": "column_e_lower__01",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        5.300000000000001,
+        1.8,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          5.080000000000001,
+          0,
+          2.98
+        ],
+        "max": [
+          5.5200000000000005,
+          3.6,
+          3.4200000000000004
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_e_lower__01",
+      "nodeName": "columnbase_e_lower__01",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "e-lower",
+        "label": "东侧下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        5.300000000000001,
+        0.08,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.98,
+          0,
+          2.8800000000000003
+        ],
+        "max": [
+          5.620000000000001,
+          0.16,
+          3.52
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_e_lower__02",
+      "nodeName": "column_e_lower__02",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        5.300000000000001,
+        1.8,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          5.080000000000001,
+          0,
+          -3.4200000000000004
+        ],
+        "max": [
+          5.5200000000000005,
+          3.6,
+          -2.98
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_e_lower__02",
+      "nodeName": "columnbase_e_lower__02",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "e-lower",
+        "label": "东侧下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        5.300000000000001,
+        0.08,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.98,
+          0,
+          -3.52
+        ],
+        "max": [
+          5.620000000000001,
+          0.16,
+          -2.8800000000000003
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_lower__01",
+      "nodeName": "column_c_lower__01",
+      "semantics": {
+        "kind": "column",
+        "part": "c-lower",
+        "label": "中央下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        2.1,
+        1.8,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.8800000000000001,
+          0,
+          2.98
+        ],
+        "max": [
+          2.3200000000000003,
+          3.6,
+          3.4200000000000004
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_lower__01",
+      "nodeName": "columnbase_c_lower__01",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-lower",
+        "label": "中央下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        2.1,
+        0.08,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.78,
+          0,
+          2.8800000000000003
+        ],
+        "max": [
+          2.42,
+          0.16,
+          3.52
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_lower__02",
+      "nodeName": "column_c_lower__02",
+      "semantics": {
+        "kind": "column",
+        "part": "c-lower",
+        "label": "中央下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        2.1,
+        1.8,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.8800000000000001,
+          0,
+          -3.4200000000000004
+        ],
+        "max": [
+          2.3200000000000003,
+          3.6,
+          -2.98
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_lower__02",
+      "nodeName": "columnbase_c_lower__02",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-lower",
+        "label": "中央下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        2.1,
+        0.08,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.78,
+          0,
+          -3.52
+        ],
+        "max": [
+          2.42,
+          0.16,
+          -2.8800000000000003
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_lower__03",
+      "nodeName": "column_c_lower__03",
+      "semantics": {
+        "kind": "column",
+        "part": "c-lower",
+        "label": "中央下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -2.1,
+        1.8,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.3200000000000003,
+          0,
+          2.98
+        ],
+        "max": [
+          -1.8800000000000001,
+          3.6,
+          3.4200000000000004
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_lower__03",
+      "nodeName": "columnbase_c_lower__03",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-lower",
+        "label": "中央下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -2.1,
+        0.08,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.42,
+          0,
+          2.8800000000000003
+        ],
+        "max": [
+          -1.78,
+          0.16,
+          3.52
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_lower__04",
+      "nodeName": "column_c_lower__04",
+      "semantics": {
+        "kind": "column",
+        "part": "c-lower",
+        "label": "中央下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -2.1,
+        1.8,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.3200000000000003,
+          0,
+          -3.4200000000000004
+        ],
+        "max": [
+          -1.8800000000000001,
+          3.6,
+          -2.98
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_lower__04",
+      "nodeName": "columnbase_c_lower__04",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-lower",
+        "label": "中央下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -2.1,
+        0.08,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.42,
+          0,
+          -3.52
+        ],
+        "max": [
+          -1.78,
+          0.16,
+          -2.8800000000000003
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_w_lower__01",
+      "nodeName": "column_w_lower__01",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -5.300000000000001,
+        1.8,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5200000000000005,
+          0,
+          2.98
+        ],
+        "max": [
+          -5.080000000000001,
+          3.6,
+          3.4200000000000004
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_w_lower__01",
+      "nodeName": "columnbase_w_lower__01",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "w-lower",
+        "label": "西侧下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -5.300000000000001,
+        0.08,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.620000000000001,
+          0,
+          2.8800000000000003
+        ],
+        "max": [
+          -4.98,
+          0.16,
+          3.52
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_w_lower__02",
+      "nodeName": "column_w_lower__02",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 3.6,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -5.300000000000001,
+        1.8,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5200000000000005,
+          0,
+          -3.4200000000000004
+        ],
+        "max": [
+          -5.080000000000001,
+          3.6,
+          -2.98
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_w_lower__02",
+      "nodeName": "columnbase_w_lower__02",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "w-lower",
+        "label": "西侧下檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -5.300000000000001,
+        0.08,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.620000000000001,
+          0,
+          -3.52
+        ],
+        "max": [
+          -4.98,
+          0.16,
+          -2.8800000000000003
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/window_w_front_lower__01",
+      "nodeName": "window_w_front_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.6000000000000003,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        -3.7,
+        0.8270000000000001,
+        3.1500000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.5,
+          0.16000000000000003,
+          3.0800000000000005
+        ],
+        "max": [
+          -2.9,
+          1.4940000000000002,
+          3.22
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_w_back_lower__01",
+      "nodeName": "window_w_back_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.6000000000000003,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        -3.7,
+        0.8270000000000001,
+        -3.1500000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.5,
+          0.16000000000000003,
+          -3.22
+        ],
+        "max": [
+          -2.9,
+          1.4940000000000002,
+          -3.0800000000000005
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/door_c_front_lower__01",
+      "nodeName": "door_c_front_lower__01",
+      "semantics": {
+        "kind": "door",
+        "part": "c-front-lower",
+        "label": "中央前檐下檐门"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          2.604,
+          2.3760000000000003,
+          0.14
+        ]
+      },
+      "position": [
+        0,
+        1.348,
+        3.1500000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.302,
+          0.15999999999999992,
+          3.0800000000000005
+        ],
+        "max": [
+          1.302,
+          2.5360000000000005,
+          3.22
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/door_c_back_lower__01",
+      "nodeName": "door_c_back_lower__01",
+      "semantics": {
+        "kind": "door",
+        "part": "c-back-lower",
+        "label": "中央后檐下檐门"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          2.604,
+          2.3760000000000003,
+          0.14
+        ]
+      },
+      "position": [
+        0,
+        1.348,
+        -3.1500000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.302,
+          0.15999999999999992,
+          -3.22
+        ],
+        "max": [
+          1.302,
+          2.5360000000000005,
+          -3.0800000000000005
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/window_e_front_lower__01",
+      "nodeName": "window_e_front_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.6000000000000003,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        3.7,
+        0.8270000000000001,
+        3.1500000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.9,
+          0.16000000000000003,
+          3.0800000000000005
+        ],
+        "max": [
+          4.5,
+          1.4940000000000002,
+          3.22
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_e_back_lower__01",
+      "nodeName": "window_e_back_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.6000000000000003,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        3.7,
+        0.8270000000000001,
+        -3.1500000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.9,
+          0.16000000000000003,
+          -3.22
+        ],
+        "max": [
+          4.5,
+          1.4940000000000002,
+          -3.0800000000000005
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/dougong_se_lower__01",
+      "nodeName": "dougong_se_lower__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "se-lower",
+        "label": "前檐东转角下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        5.300000000000001,
+        3.91,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.990000000000001,
+          3.6,
+          2.89
+        ],
+        "max": [
+          5.61,
+          4.22,
+          3.5100000000000002
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_sw_lower__01",
+      "nodeName": "dougong_sw_lower__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "sw-lower",
+        "label": "前檐西转角下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -5.300000000000001,
+        3.91,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.61,
+          3.6,
+          2.89
+        ],
+        "max": [
+          -4.990000000000001,
+          4.22,
+          3.5100000000000002
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_ne_lower__01",
+      "nodeName": "dougong_ne_lower__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "ne-lower",
+        "label": "后檐东转角下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        5.300000000000001,
+        3.91,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.990000000000001,
+          3.6,
+          -3.5100000000000002
+        ],
+        "max": [
+          5.61,
+          4.22,
+          -2.89
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_nw_lower__01",
+      "nodeName": "dougong_nw_lower__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "nw-lower",
+        "label": "后檐西转角下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -5.300000000000001,
+        3.91,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.61,
+          3.6,
+          -3.5100000000000002
+        ],
+        "max": [
+          -4.990000000000001,
+          4.22,
+          -2.89
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_front_lower__01",
+      "nodeName": "dougong_c_front_lower__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-front-lower",
+        "label": "中央前檐下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        2.1,
+        3.91,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.79,
+          3.6,
+          2.89
+        ],
+        "max": [
+          2.41,
+          4.22,
+          3.5100000000000002
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_front_lower__02",
+      "nodeName": "dougong_c_front_lower__02",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-front-lower",
+        "label": "中央前檐下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -2.1,
+        3.91,
+        3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.41,
+          3.6,
+          2.89
+        ],
+        "max": [
+          -1.79,
+          4.22,
+          3.5100000000000002
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_back_lower__01",
+      "nodeName": "dougong_c_back_lower__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-back-lower",
+        "label": "中央后檐下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        2.1,
+        3.91,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.79,
+          3.6,
+          -3.5100000000000002
+        ],
+        "max": [
+          2.41,
+          4.22,
+          -2.89
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_back_lower__02",
+      "nodeName": "dougong_c_back_lower__02",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-back-lower",
+        "label": "中央后檐下檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -2.1,
+        3.91,
+        -3.2
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.41,
+          3.6,
+          -3.5100000000000002
+        ],
+        "max": [
+          -1.79,
+          4.22,
+          -2.89
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/beam_w_lower__01",
+      "nodeName": "beam_w_lower__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "w-lower",
+        "label": "西侧下檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          3.2
+        ]
+      },
+      "position": [
+        -3.7,
+        4.35,
+        1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.8200000000000003,
+          4.17,
+          0
+        ],
+        "max": [
+          -3.58,
+          4.529999999999999,
+          3.2
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_w_lower__02",
+      "nodeName": "beam_w_lower__02",
+      "semantics": {
+        "kind": "beam",
+        "part": "w-lower",
+        "label": "西侧下檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          3.2
+        ]
+      },
+      "position": [
+        -3.7,
+        4.35,
+        -1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.8200000000000003,
+          4.17,
+          -3.2
+        ],
+        "max": [
+          -3.58,
+          4.529999999999999,
+          0
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_c_lower__01",
+      "nodeName": "beam_c_lower__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "c-lower",
+        "label": "中央下檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          3.2
+        ]
+      },
+      "position": [
+        0,
+        4.35,
+        1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.12,
+          4.17,
+          0
+        ],
+        "max": [
+          0.12,
+          4.529999999999999,
+          3.2
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_c_lower__02",
+      "nodeName": "beam_c_lower__02",
+      "semantics": {
+        "kind": "beam",
+        "part": "c-lower",
+        "label": "中央下檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          3.2
+        ]
+      },
+      "position": [
+        0,
+        4.35,
+        -1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.12,
+          4.17,
+          -3.2
+        ],
+        "max": [
+          0.12,
+          4.529999999999999,
+          0
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_e_lower__01",
+      "nodeName": "beam_e_lower__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "e-lower",
+        "label": "东侧下檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          3.2
+        ]
+      },
+      "position": [
+        3.7,
+        4.35,
+        1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.58,
+          4.17,
+          0
+        ],
+        "max": [
+          3.8200000000000003,
+          4.529999999999999,
+          3.2
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_e_lower__02",
+      "nodeName": "beam_e_lower__02",
+      "semantics": {
+        "kind": "beam",
+        "part": "e-lower",
+        "label": "东侧下檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          3.2
+        ]
+      },
+      "position": [
+        3.7,
+        4.35,
+        -1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.58,
+          4.17,
+          -3.2
+        ],
+        "max": [
+          3.8200000000000003,
+          4.529999999999999,
+          0
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_e_front_lower_1",
+      "nodeName": "purlin_e_front_lower_1",
+      "semantics": {
+        "kind": "purlin",
+        "part": "e-front-lower-1",
+        "label": "东侧前檐下檐檐檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        3.7,
+        4.4264,
+        4.82
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.0999999999999996,
+          4.3064,
+          4.7
+        ],
+        "max": [
+          5.300000000000001,
+          4.5464,
+          4.94
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_e_front_lower_2",
+      "nodeName": "purlin_e_front_lower_2",
+      "semantics": {
+        "kind": "purlin",
+        "part": "e-front-lower-2",
+        "label": "东侧前檐下檐金檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        3.7,
+        4.9453775209921815,
+        2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.0999999999999996,
+          4.825377520992181,
+          2.29
+        ],
+        "max": [
+          5.300000000000001,
+          5.065377520992182,
+          2.5300000000000002
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_e_front_lower_3",
+      "nodeName": "purlin_e_front_lower_3",
+      "semantics": {
+        "kind": "purlin",
+        "part": "e-front-lower-3",
+        "label": "东侧前檐下檐脊檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        3.7,
+        5.7764,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.0999999999999996,
+          5.6564,
+          -0.12
+        ],
+        "max": [
+          5.300000000000001,
+          5.8964,
+          0.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_e_back_lower_1",
+      "nodeName": "purlin_e_back_lower_1",
+      "semantics": {
+        "kind": "purlin",
+        "part": "e-back-lower-1",
+        "label": "东侧后檐下檐檐檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        3.7,
+        4.4264,
+        -4.82
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.0999999999999996,
+          4.3064,
+          -4.94
+        ],
+        "max": [
+          5.300000000000001,
+          4.5464,
+          -4.7
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_e_back_lower_2",
+      "nodeName": "purlin_e_back_lower_2",
+      "semantics": {
+        "kind": "purlin",
+        "part": "e-back-lower-2",
+        "label": "东侧后檐下檐金檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        3.7,
+        4.9453775209921815,
+        -2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.0999999999999996,
+          4.825377520992181,
+          -2.5300000000000002
+        ],
+        "max": [
+          5.300000000000001,
+          5.065377520992182,
+          -2.29
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_e_back_lower_3",
+      "nodeName": "purlin_e_back_lower_3",
+      "semantics": {
+        "kind": "purlin",
+        "part": "e-back-lower-3",
+        "label": "东侧后檐下檐脊檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        3.7,
+        5.7764,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.0999999999999996,
+          5.6564,
+          -0.12
+        ],
+        "max": [
+          5.300000000000001,
+          5.8964,
+          0.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_c_front_lower_1",
+      "nodeName": "purlin_c_front_lower_1",
+      "semantics": {
+        "kind": "purlin",
+        "part": "c-front-lower-1",
+        "label": "中央前檐下檐檐檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 4.2,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        0,
+        4.4264,
+        4.82
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          4.3064,
+          4.7
+        ],
+        "max": [
+          2.1,
+          4.5464,
+          4.94
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_c_front_lower_2",
+      "nodeName": "purlin_c_front_lower_2",
+      "semantics": {
+        "kind": "purlin",
+        "part": "c-front-lower-2",
+        "label": "中央前檐下檐金檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 4.2,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        0,
+        4.9453775209921815,
+        2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          4.825377520992181,
+          2.29
+        ],
+        "max": [
+          2.1,
+          5.065377520992182,
+          2.5300000000000002
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_c_front_lower_3",
+      "nodeName": "purlin_c_front_lower_3",
+      "semantics": {
+        "kind": "purlin",
+        "part": "c-front-lower-3",
+        "label": "中央前檐下檐脊檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 4.2,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        0,
+        5.7764,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          5.6564,
+          -0.12
+        ],
+        "max": [
+          2.1,
+          5.8964,
+          0.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_c_back_lower_1",
+      "nodeName": "purlin_c_back_lower_1",
+      "semantics": {
+        "kind": "purlin",
+        "part": "c-back-lower-1",
+        "label": "中央后檐下檐檐檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 4.2,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        0,
+        4.4264,
+        -4.82
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          4.3064,
+          -4.94
+        ],
+        "max": [
+          2.1,
+          4.5464,
+          -4.7
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_c_back_lower_2",
+      "nodeName": "purlin_c_back_lower_2",
+      "semantics": {
+        "kind": "purlin",
+        "part": "c-back-lower-2",
+        "label": "中央后檐下檐金檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 4.2,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        0,
+        4.9453775209921815,
+        -2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          4.825377520992181,
+          -2.5300000000000002
+        ],
+        "max": [
+          2.1,
+          5.065377520992182,
+          -2.29
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_c_back_lower_3",
+      "nodeName": "purlin_c_back_lower_3",
+      "semantics": {
+        "kind": "purlin",
+        "part": "c-back-lower-3",
+        "label": "中央后檐下檐脊檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 4.2,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        0,
+        5.7764,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          5.6564,
+          -0.12
+        ],
+        "max": [
+          2.1,
+          5.8964,
+          0.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_w_front_lower_1",
+      "nodeName": "purlin_w_front_lower_1",
+      "semantics": {
+        "kind": "purlin",
+        "part": "w-front-lower-1",
+        "label": "西侧前檐下檐檐檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        -3.7,
+        4.4264,
+        4.82
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.300000000000001,
+          4.3064,
+          4.7
+        ],
+        "max": [
+          -2.0999999999999996,
+          4.5464,
+          4.94
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_w_front_lower_2",
+      "nodeName": "purlin_w_front_lower_2",
+      "semantics": {
+        "kind": "purlin",
+        "part": "w-front-lower-2",
+        "label": "西侧前檐下檐金檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        -3.7,
+        4.9453775209921815,
+        2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.300000000000001,
+          4.825377520992181,
+          2.29
+        ],
+        "max": [
+          -2.0999999999999996,
+          5.065377520992182,
+          2.5300000000000002
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_w_front_lower_3",
+      "nodeName": "purlin_w_front_lower_3",
+      "semantics": {
+        "kind": "purlin",
+        "part": "w-front-lower-3",
+        "label": "西侧前檐下檐脊檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        -3.7,
+        5.7764,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.300000000000001,
+          5.6564,
+          -0.12
+        ],
+        "max": [
+          -2.0999999999999996,
+          5.8964,
+          0.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_w_back_lower_1",
+      "nodeName": "purlin_w_back_lower_1",
+      "semantics": {
+        "kind": "purlin",
+        "part": "w-back-lower-1",
+        "label": "西侧后檐下檐檐檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        -3.7,
+        4.4264,
+        -4.82
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.300000000000001,
+          4.3064,
+          -4.94
+        ],
+        "max": [
+          -2.0999999999999996,
+          4.5464,
+          -4.7
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_w_back_lower_2",
+      "nodeName": "purlin_w_back_lower_2",
+      "semantics": {
+        "kind": "purlin",
+        "part": "w-back-lower-2",
+        "label": "西侧后檐下檐金檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        -3.7,
+        4.9453775209921815,
+        -2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.300000000000001,
+          4.825377520992181,
+          -2.5300000000000002
+        ],
+        "max": [
+          -2.0999999999999996,
+          5.065377520992182,
+          -2.29
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/purlin_w_back_lower_3",
+      "nodeName": "purlin_w_back_lower_3",
+      "semantics": {
+        "kind": "purlin",
+        "part": "w-back-lower-3",
+        "label": "西侧后檐下檐脊檩"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.12,
+        "height": 3.2000000000000006,
+        "radialSegments": 12,
+        "axis": "x"
+      },
+      "position": [
+        -3.7,
+        5.7764,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.300000000000001,
+          5.6564,
+          -0.12
+        ],
+        "max": [
+          -2.0999999999999996,
+          5.8964,
+          0.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_front_lower__01",
+      "nodeName": "rafter_e_front_lower__01",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        2.3666666666666667,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          2.3116666666666665,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          2.421666666666667,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_front_lower__02",
+      "nodeName": "rafter_e_front_lower__02",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        2.9000000000000004,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          2.845,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          2.9550000000000005,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_front_lower__03",
+      "nodeName": "rafter_e_front_lower__03",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        3.4333333333333336,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          3.3783333333333334,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          3.4883333333333337,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_front_lower__04",
+      "nodeName": "rafter_e_front_lower__04",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        3.9666666666666672,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          3.911666666666667,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          4.021666666666667,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_front_lower__05",
+      "nodeName": "rafter_e_front_lower__05",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        4.5,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          4.445,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          4.555,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_front_lower__06",
+      "nodeName": "rafter_e_front_lower__06",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        5.033333333333333,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          4.9783333333333335,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          5.088333333333333,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_front_lower__01",
+      "nodeName": "rafter_w_front_lower__01",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -5.033333333333334,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          -5.088333333333334,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          -4.978333333333334,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_front_lower__02",
+      "nodeName": "rafter_w_front_lower__02",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -4.500000000000001,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          -4.555000000000001,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          -4.445000000000001,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_front_lower__03",
+      "nodeName": "rafter_w_front_lower__03",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -3.966666666666667,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          -4.0216666666666665,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          -3.9116666666666666,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_front_lower__04",
+      "nodeName": "rafter_w_front_lower__04",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -3.4333333333333336,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          -3.4883333333333337,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          -3.3783333333333334,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_front_lower__05",
+      "nodeName": "rafter_w_front_lower__05",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -2.9000000000000004,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          -2.9550000000000005,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          -2.845,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_front_lower__06",
+      "nodeName": "rafter_w_front_lower__06",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -2.366666666666667,
+        4.705377520992181,
+        2.41
+      ],
+      "rotX": 0.23684546692784644,
+      "aabb": {
+        "min": [
+          -2.4216666666666673,
+          4.07185574446955,
+          0.050855401463874905
+        ],
+        "max": [
+          -2.311666666666667,
+          5.338899297514812,
+          4.769144598536125
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_back_lower__01",
+      "nodeName": "rafter_e_back_lower__01",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        2.3666666666666667,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          2.3116666666666665,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          2.421666666666667,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_back_lower__02",
+      "nodeName": "rafter_e_back_lower__02",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        2.9000000000000004,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          2.845,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          2.9550000000000005,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_back_lower__03",
+      "nodeName": "rafter_e_back_lower__03",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        3.4333333333333336,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          3.3783333333333334,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          3.4883333333333337,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_back_lower__04",
+      "nodeName": "rafter_e_back_lower__04",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        3.9666666666666672,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          3.911666666666667,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          4.021666666666667,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_back_lower__05",
+      "nodeName": "rafter_e_back_lower__05",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        4.5,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          4.445,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          4.555,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_e_back_lower__06",
+      "nodeName": "rafter_e_back_lower__06",
+      "semantics": {
+        "kind": "rafter",
+        "part": "e-back-lower",
+        "label": "东侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        5.033333333333333,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          4.9783333333333335,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          5.088333333333333,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_back_lower__01",
+      "nodeName": "rafter_w_back_lower__01",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -5.033333333333334,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          -5.088333333333334,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          -4.978333333333334,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_back_lower__02",
+      "nodeName": "rafter_w_back_lower__02",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -4.500000000000001,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          -4.555000000000001,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          -4.445000000000001,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_back_lower__03",
+      "nodeName": "rafter_w_back_lower__03",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -3.966666666666667,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          -4.0216666666666665,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          -3.9116666666666666,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_back_lower__04",
+      "nodeName": "rafter_w_back_lower__04",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -3.4333333333333336,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          -3.4883333333333337,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          -3.3783333333333334,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_back_lower__05",
+      "nodeName": "rafter_w_back_lower__05",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -2.9000000000000004,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          -2.9550000000000005,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          -2.845,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/rafter_w_back_lower__06",
+      "nodeName": "rafter_w_back_lower__06",
+      "semantics": {
+        "kind": "rafter",
+        "part": "w-back-lower",
+        "label": "西侧后檐下檐椽"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.11,
+          0.14,
+          4.82
+        ]
+      },
+      "position": [
+        -2.366666666666667,
+        4.705377520992181,
+        -2.41
+      ],
+      "rotX": -0.23684546692784644,
+      "aabb": {
+        "min": [
+          -2.4216666666666673,
+          4.07185574446955,
+          -4.769144598536125
+        ],
+        "max": [
+          -2.311666666666667,
+          5.338899297514812,
+          -0.050855401463874905
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/roof_front_lower__01",
+      "nodeName": "roof_front_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-lower",
+        "label": "前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -2.5150000000000006,
+            0.308948674432191,
+            -0.8033333333333333
+          ],
+          [
+            -3.0550000000000006,
+            -0.3011708966544129,
+            0.8033333333333333
+          ],
+          [
+            2.785,
+            -0.3167264522099682,
+            0.8033333333333333
+          ],
+          [
+            2.785,
+            0.308948674432191,
+            -0.8033333333333333
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -2.785,
+        5.087451325567809,
+        0.8033333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.840000000000001,
+          4.650724873357841,
+          0
+        ],
+        "max": [
+          0.27000000000000046,
+          5.524177777777777,
+          1.6066666666666667
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_lower__02",
+      "nodeName": "roof_front_lower__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-lower",
+        "label": "前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -2.785,
+            0.308948674432191,
+            -0.8033333333333333
+          ],
+          [
+            -2.785,
+            -0.3167264522099682,
+            0.8033333333333333
+          ],
+          [
+            3.0550000000000006,
+            -0.3011708966544129,
+            0.8033333333333333
+          ],
+          [
+            2.5150000000000006,
+            0.308948674432191,
+            -0.8033333333333333
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        2.785,
+        5.087451325567809,
+        0.8033333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.27000000000000046,
+          4.650724873357841,
+          0
+        ],
+        "max": [
+          5.840000000000001,
+          5.524177777777777,
+          1.6066666666666667
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_lower__03",
+      "nodeName": "roof_front_lower__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-lower",
+        "label": "前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -2.7850000000000006,
+            0.17592411319006107,
+            -0.8033333333333335
+          ],
+          [
+            -3.3249999999999997,
+            -0.1059241131900599,
+            0.8033333333333332
+          ],
+          [
+            3.055,
+            -0.23036855763450426,
+            0.8033333333333332
+          ],
+          [
+            3.055,
+            0.16036855763450575,
+            -0.8033333333333335
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.055,
+        4.610356315723335,
+        2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.38,
+          4.259987758088831,
+          1.6066666666666667
+        ],
+        "max": [
+          0.2699999999999996,
+          4.960724873357839,
+          3.213333333333334
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_lower__04",
+      "nodeName": "roof_front_lower__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-lower",
+        "label": "前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -3.055,
+            0.16036855763450486,
+            -0.8033333333333335
+          ],
+          [
+            -3.055,
+            -0.23036855763450514,
+            0.8033333333333332
+          ],
+          [
+            3.3249999999999997,
+            -0.10592411319006079,
+            0.8033333333333332
+          ],
+          [
+            2.7850000000000006,
+            0.17592411319006018,
+            -0.8033333333333335
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.055,
+        4.610356315723336,
+        2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.2699999999999996,
+          4.259987758088831,
+          1.6066666666666667
+        ],
+        "max": [
+          6.38,
+          4.960724873357841,
+          3.213333333333334
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_lower__05",
+      "nodeName": "roof_front_lower__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-lower",
+        "label": "前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -3.0549999999999997,
+            0.1551272123777485,
+            -0.8033333333333332
+          ],
+          [
+            -3.5949999999999998,
+            0.11709500984447363,
+            0.8033333333333337
+          ],
+          [
+            3.325,
+            -0.3029049901555263,
+            0.8033333333333337
+          ],
+          [
+            3.325,
+            0.030682767933304156,
+            -0.8033333333333332
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.325,
+        4.3493049901555265,
+        4.016666666666667
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.92,
+          3.9264,
+          3.213333333333333
+        ],
+        "max": [
+          0.2699999999999996,
+          4.772209980311053,
+          4.82
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_lower__06",
+      "nodeName": "roof_front_lower__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-lower",
+        "label": "前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -3.325,
+            0.030682767933304156,
+            -0.8033333333333332
+          ],
+          [
+            -3.325,
+            -0.3029049901555263,
+            0.8033333333333337
+          ],
+          [
+            3.5949999999999998,
+            0.11709500984447363,
+            0.8033333333333337
+          ],
+          [
+            3.0549999999999997,
+            0.1551272123777485,
+            -0.8033333333333332
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.325,
+        4.3493049901555265,
+        4.016666666666667
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.2699999999999996,
+          3.9264,
+          3.213333333333333
+        ],
+        "max": [
+          6.92,
+          4.772209980311053,
+          4.82
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_lower__01",
+      "nodeName": "roof_back_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-lower",
+        "label": "后檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            2.785,
+            0.308948674432191,
+            0.8033333333333333
+          ],
+          [
+            2.785,
+            -0.3167264522099682,
+            -0.8033333333333333
+          ],
+          [
+            -3.0550000000000006,
+            -0.3011708966544129,
+            -0.8033333333333333
+          ],
+          [
+            -2.5150000000000006,
+            0.308948674432191,
+            0.8033333333333333
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -2.785,
+        5.087451325567809,
+        -0.8033333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.840000000000001,
+          4.650724873357841,
+          -1.6066666666666667
+        ],
+        "max": [
+          0.27000000000000046,
+          5.524177777777777,
+          0
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_lower__02",
+      "nodeName": "roof_back_lower__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-lower",
+        "label": "后檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            2.5150000000000006,
+            0.308948674432191,
+            0.8033333333333333
+          ],
+          [
+            3.0550000000000006,
+            -0.3011708966544129,
+            -0.8033333333333333
+          ],
+          [
+            -2.785,
+            -0.3167264522099682,
+            -0.8033333333333333
+          ],
+          [
+            -2.785,
+            0.308948674432191,
+            0.8033333333333333
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        2.785,
+        5.087451325567809,
+        -0.8033333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.27000000000000046,
+          4.650724873357841,
+          -1.6066666666666667
+        ],
+        "max": [
+          5.840000000000001,
+          5.524177777777777,
+          0
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_lower__03",
+      "nodeName": "roof_back_lower__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-lower",
+        "label": "后檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            3.055,
+            0.16036855763450575,
+            0.8033333333333335
+          ],
+          [
+            3.055,
+            -0.23036855763450426,
+            -0.8033333333333332
+          ],
+          [
+            -3.3249999999999997,
+            -0.1059241131900599,
+            -0.8033333333333332
+          ],
+          [
+            -2.7850000000000006,
+            0.17592411319006107,
+            0.8033333333333335
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.055,
+        4.610356315723335,
+        -2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.38,
+          4.259987758088831,
+          -3.213333333333334
+        ],
+        "max": [
+          0.2699999999999996,
+          4.960724873357839,
+          -1.6066666666666667
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_lower__04",
+      "nodeName": "roof_back_lower__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-lower",
+        "label": "后檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            2.7850000000000006,
+            0.17592411319006018,
+            0.8033333333333335
+          ],
+          [
+            3.3249999999999997,
+            -0.10592411319006079,
+            -0.8033333333333332
+          ],
+          [
+            -3.055,
+            -0.23036855763450514,
+            -0.8033333333333332
+          ],
+          [
+            -3.055,
+            0.16036855763450486,
+            0.8033333333333335
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.055,
+        4.610356315723336,
+        -2.41
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.2699999999999996,
+          4.259987758088831,
+          -3.213333333333334
+        ],
+        "max": [
+          6.38,
+          4.960724873357841,
+          -1.6066666666666667
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_lower__05",
+      "nodeName": "roof_back_lower__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-lower",
+        "label": "后檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            3.325,
+            0.030682767933304156,
+            0.8033333333333332
+          ],
+          [
+            3.325,
+            -0.3029049901555263,
+            -0.8033333333333337
+          ],
+          [
+            -3.5949999999999998,
+            0.11709500984447363,
+            -0.8033333333333337
+          ],
+          [
+            -3.0549999999999997,
+            0.1551272123777485,
+            0.8033333333333332
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.325,
+        4.3493049901555265,
+        -4.016666666666667
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.92,
+          3.9264,
+          -4.82
+        ],
+        "max": [
+          0.2699999999999996,
+          4.772209980311053,
+          -3.213333333333333
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_lower__06",
+      "nodeName": "roof_back_lower__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-lower",
+        "label": "后檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            3.0549999999999997,
+            0.1551272123777485,
+            0.8033333333333332
+          ],
+          [
+            3.5949999999999998,
+            0.11709500984447363,
+            -0.8033333333333337
+          ],
+          [
+            -3.325,
+            -0.3029049901555263,
+            -0.8033333333333337
+          ],
+          [
+            -3.325,
+            0.030682767933304156,
+            0.8033333333333332
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.325,
+        4.3493049901555265,
+        -4.016666666666667
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.2699999999999996,
+          3.9264,
+          -4.82
+        ],
+        "max": [
+          6.92,
+          4.772209980311053,
+          -3.213333333333333
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_lower__01",
+      "nodeName": "roof_e_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-lower",
+        "label": "东侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1533333333333333,
+            0.308948674432191,
+            2.6100000000000003
+          ],
+          [
+            1.1533333333333333,
+            -0.3167264522099682,
+            2.6100000000000003
+          ],
+          [
+            1.1533333333333333,
+            -0.3011708966544129,
+            -2.5300000000000002
+          ],
+          [
+            -1.1533333333333333,
+            0.308948674432191,
+            -2.6900000000000004
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.1533333333333333,
+        5.087451325567809,
+        -2.6100000000000003
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0,
+          4.650724873357841,
+          -5.300000000000001
+        ],
+        "max": [
+          2.3066666666666666,
+          5.524177777777777,
+          0.08000000000000007
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_lower__02",
+      "nodeName": "roof_e_lower__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-lower",
+        "label": "东侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1533333333333333,
+            0.308948674432191,
+            2.6900000000000004
+          ],
+          [
+            1.1533333333333333,
+            -0.3011708966544129,
+            2.5300000000000002
+          ],
+          [
+            1.1533333333333333,
+            -0.3167264522099682,
+            -2.6100000000000003
+          ],
+          [
+            -1.1533333333333333,
+            0.308948674432191,
+            -2.6100000000000003
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.1533333333333333,
+        5.087451325567809,
+        2.6100000000000003
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0,
+          4.650724873357841,
+          -0.08000000000000007
+        ],
+        "max": [
+          2.3066666666666666,
+          5.524177777777777,
+          5.300000000000001
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_lower__03",
+      "nodeName": "roof_e_lower__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-lower",
+        "label": "东侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1533333333333333,
+            0.16036855763450575,
+            2.5300000000000002
+          ],
+          [
+            1.1533333333333333,
+            -0.23036855763450426,
+            2.5300000000000002
+          ],
+          [
+            1.1533333333333333,
+            -0.1059241131900599,
+            -2.45
+          ],
+          [
+            -1.1533333333333333,
+            0.17592411319006107,
+            -2.6100000000000003
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.46,
+        4.610356315723335,
+        -2.5300000000000002
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.3066666666666666,
+          4.259987758088831,
+          -5.140000000000001
+        ],
+        "max": [
+          4.613333333333333,
+          4.960724873357839,
+          0.08000000000000007
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_lower__04",
+      "nodeName": "roof_e_lower__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-lower",
+        "label": "东侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1533333333333333,
+            0.17592411319006018,
+            2.6100000000000003
+          ],
+          [
+            1.1533333333333333,
+            -0.10592411319006079,
+            2.45
+          ],
+          [
+            1.1533333333333333,
+            -0.23036855763450514,
+            -2.5300000000000002
+          ],
+          [
+            -1.1533333333333333,
+            0.16036855763450486,
+            -2.5300000000000002
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.46,
+        4.610356315723336,
+        2.5300000000000002
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.3066666666666666,
+          4.259987758088831,
+          -0.08000000000000007
+        ],
+        "max": [
+          4.613333333333333,
+          4.960724873357841,
+          5.140000000000001
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_lower__05",
+      "nodeName": "roof_e_lower__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-lower",
+        "label": "东侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1533333333333333,
+            0.030682767933304156,
+            2.45
+          ],
+          [
+            1.1533333333333333,
+            -0.3029049901555263,
+            2.45
+          ],
+          [
+            1.1533333333333333,
+            0.11709500984447363,
+            -2.37
+          ],
+          [
+            -1.1533333333333333,
+            0.1551272123777485,
+            -2.5300000000000002
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        5.766666666666667,
+        4.3493049901555265,
+        -2.45
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.613333333333333,
+          3.9264,
+          -4.98
+        ],
+        "max": [
+          6.92,
+          4.772209980311053,
+          0.08000000000000007
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_lower__06",
+      "nodeName": "roof_e_lower__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-lower",
+        "label": "东侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1533333333333333,
+            0.1551272123777485,
+            2.5300000000000002
+          ],
+          [
+            1.1533333333333333,
+            0.11709500984447363,
+            2.37
+          ],
+          [
+            1.1533333333333333,
+            -0.3029049901555263,
+            -2.45
+          ],
+          [
+            -1.1533333333333333,
+            0.030682767933304156,
+            -2.45
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        5.766666666666667,
+        4.3493049901555265,
+        2.45
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.613333333333333,
+          3.9264,
+          -0.08000000000000007
+        ],
+        "max": [
+          6.92,
+          4.772209980311053,
+          4.98
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_lower__01",
+      "nodeName": "roof_w_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-lower",
+        "label": "西侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1533333333333333,
+            0.308948674432191,
+            -2.6900000000000004
+          ],
+          [
+            -1.1533333333333333,
+            -0.3011708966544129,
+            -2.5300000000000002
+          ],
+          [
+            -1.1533333333333333,
+            -0.3167264522099682,
+            2.6100000000000003
+          ],
+          [
+            1.1533333333333333,
+            0.308948674432191,
+            2.6100000000000003
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.1533333333333333,
+        5.087451325567809,
+        -2.6100000000000003
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.3066666666666666,
+          4.650724873357841,
+          -5.300000000000001
+        ],
+        "max": [
+          0,
+          5.524177777777777,
+          0.08000000000000007
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_lower__02",
+      "nodeName": "roof_w_lower__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-lower",
+        "label": "西侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1533333333333333,
+            0.308948674432191,
+            -2.6100000000000003
+          ],
+          [
+            -1.1533333333333333,
+            -0.3167264522099682,
+            -2.6100000000000003
+          ],
+          [
+            -1.1533333333333333,
+            -0.3011708966544129,
+            2.5300000000000002
+          ],
+          [
+            1.1533333333333333,
+            0.308948674432191,
+            2.6900000000000004
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.1533333333333333,
+        5.087451325567809,
+        2.6100000000000003
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.3066666666666666,
+          4.650724873357841,
+          -0.08000000000000007
+        ],
+        "max": [
+          0,
+          5.524177777777777,
+          5.300000000000001
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_lower__03",
+      "nodeName": "roof_w_lower__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-lower",
+        "label": "西侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1533333333333333,
+            0.17592411319006107,
+            -2.6100000000000003
+          ],
+          [
+            -1.1533333333333333,
+            -0.1059241131900599,
+            -2.45
+          ],
+          [
+            -1.1533333333333333,
+            -0.23036855763450426,
+            2.5300000000000002
+          ],
+          [
+            1.1533333333333333,
+            0.16036855763450575,
+            2.5300000000000002
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.46,
+        4.610356315723335,
+        -2.5300000000000002
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.613333333333333,
+          4.259987758088831,
+          -5.140000000000001
+        ],
+        "max": [
+          -2.3066666666666666,
+          4.960724873357839,
+          0.08000000000000007
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_lower__04",
+      "nodeName": "roof_w_lower__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-lower",
+        "label": "西侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1533333333333333,
+            0.16036855763450486,
+            -2.5300000000000002
+          ],
+          [
+            -1.1533333333333333,
+            -0.23036855763450514,
+            -2.5300000000000002
+          ],
+          [
+            -1.1533333333333333,
+            -0.10592411319006079,
+            2.45
+          ],
+          [
+            1.1533333333333333,
+            0.17592411319006018,
+            2.6100000000000003
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.46,
+        4.610356315723336,
+        2.5300000000000002
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.613333333333333,
+          4.259987758088831,
+          -0.08000000000000007
+        ],
+        "max": [
+          -2.3066666666666666,
+          4.960724873357841,
+          5.140000000000001
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_lower__05",
+      "nodeName": "roof_w_lower__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-lower",
+        "label": "西侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1533333333333333,
+            0.1551272123777485,
+            -2.5300000000000002
+          ],
+          [
+            -1.1533333333333333,
+            0.11709500984447363,
+            -2.37
+          ],
+          [
+            -1.1533333333333333,
+            -0.3029049901555263,
+            2.45
+          ],
+          [
+            1.1533333333333333,
+            0.030682767933304156,
+            2.45
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -5.766666666666667,
+        4.3493049901555265,
+        -2.45
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.92,
+          3.9264,
+          -4.98
+        ],
+        "max": [
+          -4.613333333333333,
+          4.772209980311053,
+          0.08000000000000007
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_lower__06",
+      "nodeName": "roof_w_lower__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-lower",
+        "label": "西侧下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1533333333333333,
+            0.030682767933304156,
+            -2.45
+          ],
+          [
+            -1.1533333333333333,
+            -0.3029049901555263,
+            -2.45
+          ],
+          [
+            -1.1533333333333333,
+            0.11709500984447363,
+            2.37
+          ],
+          [
+            1.1533333333333333,
+            0.1551272123777485,
+            2.5300000000000002
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -5.766666666666667,
+        4.3493049901555265,
+        2.45
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.92,
+          3.9264,
+          -0.08000000000000007
+        ],
+        "max": [
+          -4.613333333333333,
+          4.772209980311053,
+          4.98
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/hipridge_se_lower__01",
+      "nodeName": "hipridge_se_lower__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "se-lower",
+        "label": "前檐东转角下檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -3.5514481261513824,
+            0.46499999999999986,
+            -2.2787093292598417
+          ],
+          [
+            3.3685518738486175,
+            -0.46499999999999986,
+            2.541290670740159
+          ],
+          [
+            3.5514481261513824,
+            -0.46499999999999986,
+            2.2787093292598404
+          ],
+          [
+            -3.3685518738486175,
+            0.46499999999999986,
+            -2.5412906707401595
+          ]
+        ],
+        "thickness": 0.216,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.46,
+        4.9314,
+        2.4100000000000006
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.09144812615138243,
+          4.3584000000000005,
+          -0.13129067074015888
+        ],
+        "max": [
+          7.011448126151382,
+          5.5043999999999995,
+          4.9512906707401605
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_se_lower__01",
+      "nodeName": "upturn_se_lower__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "se-lower",
+        "label": "前檐东转角下檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1271000000000004,
+            -0.038073943111506026,
+            -0.48199999999999976
+          ],
+          [
+            -0.9003000000000005,
+            -0.14927447399219496,
+            0.4820000000000002
+          ],
+          [
+            1.1757,
+            0.09854089254709208,
+            0.4820000000000002
+          ],
+          [
+            0.8517000000000001,
+            0.0888075245566089,
+            -0.48199999999999976
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        5.7443,
+        4.485459107452908,
+        4.388
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.5686,
+          4.276184633460714,
+          3.9059999999999997
+        ],
+        "max": [
+          6.92,
+          4.694733581445103,
+          4.87
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/hipridge_sw_lower__01",
+      "nodeName": "hipridge_sw_lower__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "sw-lower",
+        "label": "前檐西转角下檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            3.3685518738486175,
+            0.46499999999999986,
+            -2.5412906707401586
+          ],
+          [
+            -3.5514481261513824,
+            -0.46499999999999986,
+            2.2787093292598413
+          ],
+          [
+            -3.3685518738486175,
+            -0.46499999999999986,
+            2.54129067074016
+          ],
+          [
+            3.5514481261513824,
+            0.46499999999999986,
+            -2.278709329259841
+          ]
+        ],
+        "thickness": 0.216,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.46,
+        4.9314,
+        2.4099999999999997
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.011448126151382,
+          4.3584000000000005,
+          -0.1312906707401602
+        ],
+        "max": [
+          0.09144812615138243,
+          5.5043999999999995,
+          4.95129067074016
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_sw_lower__01",
+      "nodeName": "upturn_sw_lower__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "sw-lower",
+        "label": "前檐西转角下檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.8517000000000001,
+            0.0888075245566089,
+            -0.48199999999999976
+          ],
+          [
+            -1.1757,
+            0.09854089254709208,
+            0.4820000000000002
+          ],
+          [
+            0.9003000000000005,
+            -0.14927447399219496,
+            0.4820000000000002
+          ],
+          [
+            1.1271000000000004,
+            -0.038073943111506026,
+            -0.48199999999999976
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -5.7443,
+        4.485459107452908,
+        4.388
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.92,
+          4.276184633460714,
+          3.9059999999999997
+        ],
+        "max": [
+          -4.5686,
+          4.694733581445103,
+          4.87
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/hipridge_ne_lower__01",
+      "nodeName": "hipridge_ne_lower__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "ne-lower",
+        "label": "后檐东转角下檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -3.3685518738486175,
+            0.46499999999999986,
+            2.5412906707401586
+          ],
+          [
+            3.5514481261513824,
+            -0.46499999999999986,
+            -2.2787093292598413
+          ],
+          [
+            3.3685518738486175,
+            -0.46499999999999986,
+            -2.54129067074016
+          ],
+          [
+            -3.5514481261513824,
+            0.46499999999999986,
+            2.278709329259841
+          ]
+        ],
+        "thickness": 0.216,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.46,
+        4.9314,
+        -2.4099999999999997
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.09144812615138243,
+          4.3584000000000005,
+          -4.95129067074016
+        ],
+        "max": [
+          7.011448126151382,
+          5.5043999999999995,
+          0.1312906707401602
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_ne_lower__01",
+      "nodeName": "upturn_ne_lower__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "ne-lower",
+        "label": "后檐东转角下檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.8517000000000001,
+            0.0888075245566089,
+            0.48199999999999976
+          ],
+          [
+            1.1757,
+            0.09854089254709208,
+            -0.4820000000000002
+          ],
+          [
+            -0.9003000000000005,
+            -0.14927447399219496,
+            -0.4820000000000002
+          ],
+          [
+            -1.1271000000000004,
+            -0.038073943111506026,
+            0.48199999999999976
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        5.7443,
+        4.485459107452908,
+        -4.388
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.5686,
+          4.276184633460714,
+          -4.87
+        ],
+        "max": [
+          6.92,
+          4.694733581445103,
+          -3.9059999999999997
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/hipridge_nw_lower__01",
+      "nodeName": "hipridge_nw_lower__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "nw-lower",
+        "label": "后檐西转角下檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            3.5514481261513824,
+            0.46499999999999986,
+            2.2787093292598417
+          ],
+          [
+            -3.3685518738486175,
+            -0.46499999999999986,
+            -2.541290670740159
+          ],
+          [
+            -3.5514481261513824,
+            -0.46499999999999986,
+            -2.2787093292598404
+          ],
+          [
+            3.3685518738486175,
+            0.46499999999999986,
+            2.5412906707401595
+          ]
+        ],
+        "thickness": 0.216,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.46,
+        4.9314,
+        -2.4100000000000006
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.011448126151382,
+          4.3584000000000005,
+          -4.9512906707401605
+        ],
+        "max": [
+          0.09144812615138243,
+          5.5043999999999995,
+          0.13129067074015888
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_nw_lower__01",
+      "nodeName": "upturn_nw_lower__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "nw-lower",
+        "label": "后檐西转角下檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1271000000000004,
+            -0.038073943111506026,
+            0.48199999999999976
+          ],
+          [
+            0.9003000000000005,
+            -0.14927447399219496,
+            -0.4820000000000002
+          ],
+          [
+            -1.1757,
+            0.09854089254709208,
+            -0.4820000000000002
+          ],
+          [
+            -0.8517000000000001,
+            0.0888075245566089,
+            0.48199999999999976
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -5.7443,
+        4.485459107452908,
+        -4.388
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.92,
+          4.276184633460714,
+          -4.87
+        ],
+        "max": [
+          -4.5686,
+          4.694733581445103,
+          -3.9059999999999997
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/platform",
+      "nodeName": "platform",
+      "semantics": {
+        "kind": "platform",
+        "part": "",
+        "label": "平座"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          9.132000000000001,
+          0.28,
+          5.9799999999999995
+        ]
+      },
+      "position": [
+        0,
+        6.4064000000000005,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.566000000000001,
+          6.266400000000001,
+          -2.9899999999999998
+        ],
+        "max": [
+          4.566000000000001,
+          6.5464,
+          2.9899999999999998
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_1_top",
+      "nodeName": "railing_c_front_1_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-1-top",
+        "label": "中央前檐第1间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          2.3040000000000003,
+          0.08399999999999999,
+          0.12
+        ]
+      },
+      "position": [
+        -2.664,
+        7.106400000000001,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.8160000000000003,
+          7.064400000000001,
+          2.9299999999999997
+        ],
+        "max": [
+          -1.512,
+          7.1484000000000005,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_1__01",
+      "nodeName": "railing_c_front_1__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-1",
+        "label": "中央前檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -3.8160000000000003,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.8760000000000003,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          -3.7560000000000002,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_1__02",
+      "nodeName": "railing_c_front_1__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-1",
+        "label": "中央前檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -1.512,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.572,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          -1.452,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_2_top",
+      "nodeName": "railing_c_front_2_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-2-top",
+        "label": "中央前檐第2间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.024,
+          0.08399999999999999,
+          0.12
+        ]
+      },
+      "position": [
+        0,
+        7.106400000000001,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.512,
+          7.064400000000001,
+          2.9299999999999997
+        ],
+        "max": [
+          1.512,
+          7.1484000000000005,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_2__01",
+      "nodeName": "railing_c_front_2__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-2",
+        "label": "中央前檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -1.512,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.572,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          -1.452,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_2__02",
+      "nodeName": "railing_c_front_2__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-2",
+        "label": "中央前檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        1.512,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.452,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          1.572,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_3_top",
+      "nodeName": "railing_c_front_3_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-3-top",
+        "label": "中央前檐第3间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          2.3040000000000003,
+          0.08399999999999999,
+          0.12
+        ]
+      },
+      "position": [
+        2.664,
+        7.106400000000001,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.512,
+          7.064400000000001,
+          2.9299999999999997
+        ],
+        "max": [
+          3.8160000000000003,
+          7.1484000000000005,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_3__01",
+      "nodeName": "railing_c_front_3__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-3",
+        "label": "中央前檐第3间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        1.512,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.452,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          1.572,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_front_3__02",
+      "nodeName": "railing_c_front_3__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-front-3",
+        "label": "中央前檐第3间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        3.8160000000000003,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.7560000000000002,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          3.8760000000000003,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_1_top",
+      "nodeName": "railing_c_back_1_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-1-top",
+        "label": "中央后檐第1间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          2.3040000000000003,
+          0.08399999999999999,
+          0.12
+        ]
+      },
+      "position": [
+        -2.664,
+        7.106400000000001,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.8160000000000003,
+          7.064400000000001,
+          -3.05
+        ],
+        "max": [
+          -1.512,
+          7.1484000000000005,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_1__01",
+      "nodeName": "railing_c_back_1__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-1",
+        "label": "中央后檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -3.8160000000000003,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.8760000000000003,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          -3.7560000000000002,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_1__02",
+      "nodeName": "railing_c_back_1__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-1",
+        "label": "中央后檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -1.512,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.572,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          -1.452,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_2_top",
+      "nodeName": "railing_c_back_2_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-2-top",
+        "label": "中央后檐第2间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.024,
+          0.08399999999999999,
+          0.12
+        ]
+      },
+      "position": [
+        0,
+        7.106400000000001,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.512,
+          7.064400000000001,
+          -3.05
+        ],
+        "max": [
+          1.512,
+          7.1484000000000005,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_2__01",
+      "nodeName": "railing_c_back_2__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-2",
+        "label": "中央后檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -1.512,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.572,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          -1.452,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_2__02",
+      "nodeName": "railing_c_back_2__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-2",
+        "label": "中央后檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        1.512,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.452,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          1.572,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_3_top",
+      "nodeName": "railing_c_back_3_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-3-top",
+        "label": "中央后檐第3间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          2.3040000000000003,
+          0.08399999999999999,
+          0.12
+        ]
+      },
+      "position": [
+        2.664,
+        7.106400000000001,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.512,
+          7.064400000000001,
+          -3.05
+        ],
+        "max": [
+          3.8160000000000003,
+          7.1484000000000005,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_3__01",
+      "nodeName": "railing_c_back_3__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-3",
+        "label": "中央后檐第3间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        1.512,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.452,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          1.572,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_c_back_3__02",
+      "nodeName": "railing_c_back_3__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "c-back-3",
+        "label": "中央后檐第3间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        3.8160000000000003,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.7560000000000002,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          3.8760000000000003,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_e_front_1_top",
+      "nodeName": "railing_e_front_1_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "e-front-1-top",
+        "label": "东侧前檐第1间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.08399999999999999,
+          2.9899999999999998
+        ]
+      },
+      "position": [
+        4.566000000000001,
+        7.106400000000001,
+        1.4949999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.506000000000001,
+          7.064400000000001,
+          0
+        ],
+        "max": [
+          4.626,
+          7.1484000000000005,
+          2.9899999999999998
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_e_front_1__01",
+      "nodeName": "railing_e_front_1__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "e-front-1",
+        "label": "东侧前檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        4.566000000000001,
+        6.8264000000000005,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.506000000000001,
+          6.5464,
+          -0.06
+        ],
+        "max": [
+          4.626,
+          7.106400000000001,
+          0.06
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_e_front_1__02",
+      "nodeName": "railing_e_front_1__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "e-front-1",
+        "label": "东侧前檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        4.566000000000001,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.506000000000001,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          4.626,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_e_back_2_top",
+      "nodeName": "railing_e_back_2_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "e-back-2-top",
+        "label": "东侧后檐第2间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.08399999999999999,
+          2.9899999999999998
+        ]
+      },
+      "position": [
+        4.566000000000001,
+        7.106400000000001,
+        -1.4949999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.506000000000001,
+          7.064400000000001,
+          -2.9899999999999998
+        ],
+        "max": [
+          4.626,
+          7.1484000000000005,
+          0
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_e_back_2__01",
+      "nodeName": "railing_e_back_2__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "e-back-2",
+        "label": "东侧后檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        4.566000000000001,
+        6.8264000000000005,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.506000000000001,
+          6.5464,
+          -0.06
+        ],
+        "max": [
+          4.626,
+          7.106400000000001,
+          0.06
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_e_back_2__02",
+      "nodeName": "railing_e_back_2__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "e-back-2",
+        "label": "东侧后檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        4.566000000000001,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.506000000000001,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          4.626,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_w_front_1_top",
+      "nodeName": "railing_w_front_1_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "w-front-1-top",
+        "label": "西侧前檐第1间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.08399999999999999,
+          2.9899999999999998
+        ]
+      },
+      "position": [
+        -4.566000000000001,
+        7.106400000000001,
+        1.4949999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.626,
+          7.064400000000001,
+          0
+        ],
+        "max": [
+          -4.506000000000001,
+          7.1484000000000005,
+          2.9899999999999998
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_w_front_1__01",
+      "nodeName": "railing_w_front_1__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "w-front-1",
+        "label": "西侧前檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -4.566000000000001,
+        6.8264000000000005,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.626,
+          6.5464,
+          -0.06
+        ],
+        "max": [
+          -4.506000000000001,
+          7.106400000000001,
+          0.06
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_w_front_1__02",
+      "nodeName": "railing_w_front_1__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "w-front-1",
+        "label": "西侧前檐第1间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -4.566000000000001,
+        6.8264000000000005,
+        2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.626,
+          6.5464,
+          2.9299999999999997
+        ],
+        "max": [
+          -4.506000000000001,
+          7.106400000000001,
+          3.05
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_w_back_2_top",
+      "nodeName": "railing_w_back_2_top",
+      "semantics": {
+        "kind": "railing",
+        "part": "w-back-2-top",
+        "label": "西侧后檐第2间扶手栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.08399999999999999,
+          2.9899999999999998
+        ]
+      },
+      "position": [
+        -4.566000000000001,
+        7.106400000000001,
+        -1.4949999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.626,
+          7.064400000000001,
+          -2.9899999999999998
+        ],
+        "max": [
+          -4.506000000000001,
+          7.1484000000000005,
+          0
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_w_back_2__01",
+      "nodeName": "railing_w_back_2__01",
+      "semantics": {
+        "kind": "railing",
+        "part": "w-back-2",
+        "label": "西侧后檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -4.566000000000001,
+        6.8264000000000005,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.626,
+          6.5464,
+          -0.06
+        ],
+        "max": [
+          -4.506000000000001,
+          7.106400000000001,
+          0.06
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/railing_w_back_2__02",
+      "nodeName": "railing_w_back_2__02",
+      "semantics": {
+        "kind": "railing",
+        "part": "w-back-2",
+        "label": "西侧后檐第2间栏杆"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.12,
+          0.56,
+          0.12
+        ]
+      },
+      "position": [
+        -4.566000000000001,
+        6.8264000000000005,
+        -2.9899999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.626,
+          6.5464,
+          -3.05
+        ],
+        "max": [
+          -4.506000000000001,
+          7.106400000000001,
+          -2.9299999999999997
+        ]
+      },
+      "materialKey": "lacquer"
+    },
+    {
+      "id": "pavilion@1/column_e_upper__01",
+      "nodeName": "column_e_upper__01",
+      "semantics": {
+        "kind": "column",
+        "part": "e-upper",
+        "label": "东侧上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        3.8160000000000003,
+        7.9964,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.596,
+          6.5464,
+          2.0199999999999996
+        ],
+        "max": [
+          4.0360000000000005,
+          9.4464,
+          2.46
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_e_upper__01",
+      "nodeName": "columnbase_e_upper__01",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "e-upper",
+        "label": "东侧上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        3.8160000000000003,
+        6.6264,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.4960000000000004,
+          6.5464,
+          1.9199999999999997
+        ],
+        "max": [
+          4.136,
+          6.7064,
+          2.5599999999999996
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_e_upper__02",
+      "nodeName": "column_e_upper__02",
+      "semantics": {
+        "kind": "column",
+        "part": "e-upper",
+        "label": "东侧上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        3.8160000000000003,
+        7.9964,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.596,
+          6.5464,
+          -2.46
+        ],
+        "max": [
+          4.0360000000000005,
+          9.4464,
+          -2.0199999999999996
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_e_upper__02",
+      "nodeName": "columnbase_e_upper__02",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "e-upper",
+        "label": "东侧上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        3.8160000000000003,
+        6.6264,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.4960000000000004,
+          6.5464,
+          -2.5599999999999996
+        ],
+        "max": [
+          4.136,
+          6.7064,
+          -1.9199999999999997
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_upper__01",
+      "nodeName": "column_c_upper__01",
+      "semantics": {
+        "kind": "column",
+        "part": "c-upper",
+        "label": "中央上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        1.512,
+        7.9964,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.292,
+          6.5464,
+          2.0199999999999996
+        ],
+        "max": [
+          1.732,
+          9.4464,
+          2.46
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_upper__01",
+      "nodeName": "columnbase_c_upper__01",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-upper",
+        "label": "中央上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        1.512,
+        6.6264,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.192,
+          6.5464,
+          1.9199999999999997
+        ],
+        "max": [
+          1.832,
+          6.7064,
+          2.5599999999999996
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_upper__02",
+      "nodeName": "column_c_upper__02",
+      "semantics": {
+        "kind": "column",
+        "part": "c-upper",
+        "label": "中央上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        1.512,
+        7.9964,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.292,
+          6.5464,
+          -2.46
+        ],
+        "max": [
+          1.732,
+          9.4464,
+          -2.0199999999999996
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_upper__02",
+      "nodeName": "columnbase_c_upper__02",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-upper",
+        "label": "中央上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        1.512,
+        6.6264,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.192,
+          6.5464,
+          -2.5599999999999996
+        ],
+        "max": [
+          1.832,
+          6.7064,
+          -1.9199999999999997
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_upper__03",
+      "nodeName": "column_c_upper__03",
+      "semantics": {
+        "kind": "column",
+        "part": "c-upper",
+        "label": "中央上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -1.512,
+        7.9964,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.732,
+          6.5464,
+          2.0199999999999996
+        ],
+        "max": [
+          -1.292,
+          9.4464,
+          2.46
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_upper__03",
+      "nodeName": "columnbase_c_upper__03",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-upper",
+        "label": "中央上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -1.512,
+        6.6264,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.832,
+          6.5464,
+          1.9199999999999997
+        ],
+        "max": [
+          -1.192,
+          6.7064,
+          2.5599999999999996
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_c_upper__04",
+      "nodeName": "column_c_upper__04",
+      "semantics": {
+        "kind": "column",
+        "part": "c-upper",
+        "label": "中央上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -1.512,
+        7.9964,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.732,
+          6.5464,
+          -2.46
+        ],
+        "max": [
+          -1.292,
+          9.4464,
+          -2.0199999999999996
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_c_upper__04",
+      "nodeName": "columnbase_c_upper__04",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "c-upper",
+        "label": "中央上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -1.512,
+        6.6264,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.832,
+          6.5464,
+          -2.5599999999999996
+        ],
+        "max": [
+          -1.192,
+          6.7064,
+          -1.9199999999999997
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_w_upper__01",
+      "nodeName": "column_w_upper__01",
+      "semantics": {
+        "kind": "column",
+        "part": "w-upper",
+        "label": "西侧上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -3.8160000000000003,
+        7.9964,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.0360000000000005,
+          6.5464,
+          2.0199999999999996
+        ],
+        "max": [
+          -3.596,
+          9.4464,
+          2.46
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_w_upper__01",
+      "nodeName": "columnbase_w_upper__01",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "w-upper",
+        "label": "西侧上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -3.8160000000000003,
+        6.6264,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.136,
+          6.5464,
+          1.9199999999999997
+        ],
+        "max": [
+          -3.4960000000000004,
+          6.7064,
+          2.5599999999999996
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/column_w_upper__02",
+      "nodeName": "column_w_upper__02",
+      "semantics": {
+        "kind": "column",
+        "part": "w-upper",
+        "label": "西侧上檐柱"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.22,
+        "height": 2.9,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -3.8160000000000003,
+        7.9964,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.0360000000000005,
+          6.5464,
+          -2.46
+        ],
+        "max": [
+          -3.596,
+          9.4464,
+          -2.0199999999999996
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/columnbase_w_upper__02",
+      "nodeName": "columnbase_w_upper__02",
+      "semantics": {
+        "kind": "columnbase",
+        "part": "w-upper",
+        "label": "西侧上檐柱础"
+      },
+      "shape": {
+        "form": "cylinder",
+        "radius": 0.32,
+        "height": 0.16,
+        "radialSegments": 16,
+        "axis": "y"
+      },
+      "position": [
+        -3.8160000000000003,
+        6.6264,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.136,
+          6.5464,
+          -2.5599999999999996
+        ],
+        "max": [
+          -3.4960000000000004,
+          6.7064,
+          -1.9199999999999997
+        ]
+      },
+      "materialKey": "stone"
+    },
+    {
+      "id": "pavilion@1/window_w_front_upper__01",
+      "nodeName": "window_w_front_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "w-front-upper",
+        "label": "西侧前檐上檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.1520000000000001,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        -2.664,
+        7.3734,
+        2.19
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.24,
+          6.7064,
+          2.12
+        ],
+        "max": [
+          -2.088,
+          8.0404,
+          2.26
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_w_back_upper__01",
+      "nodeName": "window_w_back_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "w-back-upper",
+        "label": "西侧后檐上檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.1520000000000001,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        -2.664,
+        7.3734,
+        -2.19
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.24,
+          6.7064,
+          -2.26
+        ],
+        "max": [
+          -2.088,
+          8.0404,
+          -2.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_c_front_upper__01",
+      "nodeName": "window_c_front_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "c-front-upper",
+        "label": "中央前檐上檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.512,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        0,
+        7.3734,
+        2.19
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.756,
+          6.7064,
+          2.12
+        ],
+        "max": [
+          0.756,
+          8.0404,
+          2.26
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_c_back_upper__01",
+      "nodeName": "window_c_back_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "c-back-upper",
+        "label": "中央后檐上檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.512,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        0,
+        7.3734,
+        -2.19
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.756,
+          6.7064,
+          -2.26
+        ],
+        "max": [
+          0.756,
+          8.0404,
+          -2.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_e_front_upper__01",
+      "nodeName": "window_e_front_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-front-upper",
+        "label": "东侧前檐上檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.1520000000000001,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        2.664,
+        7.3734,
+        2.19
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.088,
+          6.7064,
+          2.12
+        ],
+        "max": [
+          3.24,
+          8.0404,
+          2.26
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/window_e_back_upper__01",
+      "nodeName": "window_e_back_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-back-upper",
+        "label": "东侧后檐上檐窗"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          1.1520000000000001,
+          1.334,
+          0.14
+        ]
+      },
+      "position": [
+        2.664,
+        7.3734,
+        -2.19
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.088,
+          6.7064,
+          -2.26
+        ],
+        "max": [
+          3.24,
+          8.0404,
+          -2.12
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/dougong_se_upper__01",
+      "nodeName": "dougong_se_upper__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "se-upper",
+        "label": "前檐东转角上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        3.8160000000000003,
+        9.756400000000001,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.5060000000000002,
+          9.4464,
+          1.9299999999999997
+        ],
+        "max": [
+          4.126,
+          10.066400000000002,
+          2.55
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_sw_upper__01",
+      "nodeName": "dougong_sw_upper__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "sw-upper",
+        "label": "前檐西转角上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -3.8160000000000003,
+        9.756400000000001,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.126,
+          9.4464,
+          1.9299999999999997
+        ],
+        "max": [
+          -3.5060000000000002,
+          10.066400000000002,
+          2.55
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_ne_upper__01",
+      "nodeName": "dougong_ne_upper__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "ne-upper",
+        "label": "后檐东转角上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        3.8160000000000003,
+        9.756400000000001,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.5060000000000002,
+          9.4464,
+          -2.55
+        ],
+        "max": [
+          4.126,
+          10.066400000000002,
+          -1.9299999999999997
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_nw_upper__01",
+      "nodeName": "dougong_nw_upper__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "nw-upper",
+        "label": "后檐西转角上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -3.8160000000000003,
+        9.756400000000001,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.126,
+          9.4464,
+          -2.55
+        ],
+        "max": [
+          -3.5060000000000002,
+          10.066400000000002,
+          -1.9299999999999997
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_front_upper__01",
+      "nodeName": "dougong_c_front_upper__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-front-upper",
+        "label": "中央前檐上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        1.512,
+        9.756400000000001,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.202,
+          9.4464,
+          1.9299999999999997
+        ],
+        "max": [
+          1.822,
+          10.066400000000002,
+          2.55
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_front_upper__02",
+      "nodeName": "dougong_c_front_upper__02",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-front-upper",
+        "label": "中央前檐上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -1.512,
+        9.756400000000001,
+        2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.822,
+          9.4464,
+          1.9299999999999997
+        ],
+        "max": [
+          -1.202,
+          10.066400000000002,
+          2.55
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_back_upper__01",
+      "nodeName": "dougong_c_back_upper__01",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-back-upper",
+        "label": "中央后檐上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        1.512,
+        9.756400000000001,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.202,
+          9.4464,
+          -2.55
+        ],
+        "max": [
+          1.822,
+          10.066400000000002,
+          -1.9299999999999997
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/dougong_c_back_upper__02",
+      "nodeName": "dougong_c_back_upper__02",
+      "semantics": {
+        "kind": "dougong",
+        "part": "c-back-upper",
+        "label": "中央后檐上檐斗拱"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.62,
+          0.62,
+          0.62
+        ]
+      },
+      "position": [
+        -1.512,
+        9.756400000000001,
+        -2.2399999999999998
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.822,
+          9.4464,
+          -2.55
+        ],
+        "max": [
+          -1.202,
+          10.066400000000002,
+          -1.9299999999999997
+        ]
+      },
+      "materialKey": "woodDark"
+    },
+    {
+      "id": "pavilion@1/beam_w_upper__01",
+      "nodeName": "beam_w_upper__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "w-upper",
+        "label": "西侧上檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          2.2399999999999998
+        ]
+      },
+      "position": [
+        -2.664,
+        10.196399999999999,
+        1.1199999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.7840000000000003,
+          10.016399999999999,
+          0
+        ],
+        "max": [
+          -2.544,
+          10.376399999999999,
+          2.2399999999999998
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_w_upper__02",
+      "nodeName": "beam_w_upper__02",
+      "semantics": {
+        "kind": "beam",
+        "part": "w-upper",
+        "label": "西侧上檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          2.2399999999999998
+        ]
+      },
+      "position": [
+        -2.664,
+        10.196399999999999,
+        -1.1199999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.7840000000000003,
+          10.016399999999999,
+          -2.2399999999999998
+        ],
+        "max": [
+          -2.544,
+          10.376399999999999,
+          0
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_c_upper__01",
+      "nodeName": "beam_c_upper__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "c-upper",
+        "label": "中央上檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          2.2399999999999998
+        ]
+      },
+      "position": [
+        0,
+        10.196399999999999,
+        1.1199999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.12,
+          10.016399999999999,
+          0
+        ],
+        "max": [
+          0.12,
+          10.376399999999999,
+          2.2399999999999998
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_c_upper__02",
+      "nodeName": "beam_c_upper__02",
+      "semantics": {
+        "kind": "beam",
+        "part": "c-upper",
+        "label": "中央上檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          2.2399999999999998
+        ]
+      },
+      "position": [
+        0,
+        10.196399999999999,
+        -1.1199999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.12,
+          10.016399999999999,
+          -2.2399999999999998
+        ],
+        "max": [
+          0.12,
+          10.376399999999999,
+          0
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_e_upper__01",
+      "nodeName": "beam_e_upper__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "e-upper",
+        "label": "东侧上檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          2.2399999999999998
+        ]
+      },
+      "position": [
+        2.664,
+        10.196399999999999,
+        1.1199999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.544,
+          10.016399999999999,
+          0
+        ],
+        "max": [
+          2.7840000000000003,
+          10.376399999999999,
+          2.2399999999999998
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/beam_e_upper__02",
+      "nodeName": "beam_e_upper__02",
+      "semantics": {
+        "kind": "beam",
+        "part": "e-upper",
+        "label": "东侧上檐梁"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.24,
+          0.36,
+          2.2399999999999998
+        ]
+      },
+      "position": [
+        2.664,
+        10.196399999999999,
+        -1.1199999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.544,
+          10.016399999999999,
+          -2.2399999999999998
+        ],
+        "max": [
+          2.7840000000000003,
+          10.376399999999999,
+          0
+        ]
+      },
+      "materialKey": "wood"
+    },
+    {
+      "id": "pavilion@1/roof_front_upper__01",
+      "nodeName": "roof_front_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-upper",
+        "label": "前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.4735866666666668,
+            0.5180903833129111,
+            -0.6599999999999999
+          ],
+          [
+            -1.7846800000000003,
+            -0.5114792722017985,
+            0.6599999999999999
+          ],
+          [
+            1.1291333333333333,
+            -0.5247014944240203,
+            0.6599999999999999
+          ],
+          [
+            1.1291333333333333,
+            0.5180903833129111,
+            -0.6599999999999999
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.1291333333333333,
+        11.661909616687089,
+        0.6599999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.9138133333333336,
+          11.01720812226307,
+          0
+        ],
+        "max": [
+          0.6555466666666669,
+          12.306611111111108,
+          1.3199999999999998
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_upper__02",
+      "nodeName": "roof_front_upper__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-upper",
+        "label": "前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1291333333333333,
+            0.5180903833129111,
+            -0.6599999999999999
+          ],
+          [
+            -1.1291333333333333,
+            -0.5247014944240203,
+            0.6599999999999999
+          ],
+          [
+            1.7846800000000003,
+            -0.5114792722017985,
+            0.6599999999999999
+          ],
+          [
+            0.4735866666666668,
+            0.5180903833129111,
+            -0.6599999999999999
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.1291333333333333,
+        11.661909616687089,
+        0.6599999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.6555466666666669,
+          11.01720812226307,
+          0
+        ],
+        "max": [
+          2.9138133333333336,
+          12.306611111111108,
+          1.3199999999999998
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_upper__03",
+      "nodeName": "roof_front_upper__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-upper",
+        "label": "前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.1291333333333333,
+            0.30908648494639834,
+            -0.6600000000000001
+          ],
+          [
+            -2.440226666666667,
+            -0.24958648494639668,
+            0.6599999999999997
+          ],
+          [
+            1.7846800000000003,
+            -0.35536426272417465,
+            0.6599999999999997
+          ],
+          [
+            1.7846800000000003,
+            0.29586426272417654,
+            -0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.7846800000000003,
+        10.841343859538892,
+        1.98
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.2249066666666675,
+          10.365979596814718,
+          1.3199999999999998
+        ],
+        "max": [
+          0.6555466666666669,
+          11.316708122263066,
+          2.64
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_upper__04",
+      "nodeName": "roof_front_upper__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-upper",
+        "label": "前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.7846800000000003,
+            0.29586426272417654,
+            -0.6600000000000001
+          ],
+          [
+            -1.7846800000000003,
+            -0.35536426272417465,
+            0.6599999999999997
+          ],
+          [
+            2.440226666666667,
+            -0.24958648494639668,
+            0.6599999999999997
+          ],
+          [
+            1.1291333333333333,
+            0.30908648494639834,
+            -0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.7846800000000003,
+        10.841343859538892,
+        1.98
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.6555466666666669,
+          10.365979596814718,
+          1.3199999999999998
+        ],
+        "max": [
+          4.2249066666666675,
+          11.316708122263066,
+          2.64
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_upper__05",
+      "nodeName": "roof_front_upper__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-upper",
+        "label": "前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.7846800000000007,
+            0.26807313174069236,
+            -0.6600000000000001
+          ],
+          [
+            -3.0957733333333337,
+            -0.03668424285180372,
+            0.6600000000000001
+          ],
+          [
+            2.4402266666666668,
+            -0.39368424285180303,
+            0.6600000000000001
+          ],
+          [
+            2.4402266666666668,
+            0.1622953539629144,
+            -0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -2.4402266666666668,
+        10.323684242851803,
+        3.3
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5360000000000005,
+          9.81,
+          2.6399999999999997
+        ],
+        "max": [
+          0.6555466666666669,
+          10.837368485703605,
+          3.96
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_front_upper__06",
+      "nodeName": "roof_front_upper__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "front-upper",
+        "label": "前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -2.4402266666666668,
+            0.1622953539629144,
+            -0.6600000000000001
+          ],
+          [
+            -2.4402266666666668,
+            -0.39368424285180303,
+            0.6600000000000001
+          ],
+          [
+            3.0957733333333337,
+            -0.03668424285180372,
+            0.6600000000000001
+          ],
+          [
+            1.7846800000000007,
+            0.26807313174069236,
+            -0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        2.4402266666666668,
+        10.323684242851803,
+        3.3
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.6555466666666669,
+          9.81,
+          2.6399999999999997
+        ],
+        "max": [
+          5.5360000000000005,
+          10.837368485703605,
+          3.96
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_upper__01",
+      "nodeName": "roof_back_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-upper",
+        "label": "后檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1291333333333333,
+            0.5180903833129111,
+            0.6599999999999999
+          ],
+          [
+            1.1291333333333333,
+            -0.5247014944240203,
+            -0.6599999999999999
+          ],
+          [
+            -1.7846800000000003,
+            -0.5114792722017985,
+            -0.6599999999999999
+          ],
+          [
+            -0.4735866666666668,
+            0.5180903833129111,
+            0.6599999999999999
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.1291333333333333,
+        11.661909616687089,
+        -0.6599999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.9138133333333336,
+          11.01720812226307,
+          -1.3199999999999998
+        ],
+        "max": [
+          0.6555466666666669,
+          12.306611111111108,
+          0
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_upper__02",
+      "nodeName": "roof_back_upper__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-upper",
+        "label": "后檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.4735866666666668,
+            0.5180903833129111,
+            0.6599999999999999
+          ],
+          [
+            1.7846800000000003,
+            -0.5114792722017985,
+            -0.6599999999999999
+          ],
+          [
+            -1.1291333333333333,
+            -0.5247014944240203,
+            -0.6599999999999999
+          ],
+          [
+            -1.1291333333333333,
+            0.5180903833129111,
+            0.6599999999999999
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.1291333333333333,
+        11.661909616687089,
+        -0.6599999999999999
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.6555466666666669,
+          11.01720812226307,
+          -1.3199999999999998
+        ],
+        "max": [
+          2.9138133333333336,
+          12.306611111111108,
+          0
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_upper__03",
+      "nodeName": "roof_back_upper__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-upper",
+        "label": "后檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.7846800000000003,
+            0.29586426272417654,
+            0.6600000000000001
+          ],
+          [
+            1.7846800000000003,
+            -0.35536426272417465,
+            -0.6599999999999997
+          ],
+          [
+            -2.440226666666667,
+            -0.24958648494639668,
+            -0.6599999999999997
+          ],
+          [
+            -1.1291333333333333,
+            0.30908648494639834,
+            0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.7846800000000003,
+        10.841343859538892,
+        -1.98
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -4.2249066666666675,
+          10.365979596814718,
+          -2.64
+        ],
+        "max": [
+          0.6555466666666669,
+          11.316708122263066,
+          -1.3199999999999998
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_upper__04",
+      "nodeName": "roof_back_upper__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-upper",
+        "label": "后檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.1291333333333333,
+            0.30908648494639834,
+            0.6600000000000001
+          ],
+          [
+            2.440226666666667,
+            -0.24958648494639668,
+            -0.6599999999999997
+          ],
+          [
+            -1.7846800000000003,
+            -0.35536426272417465,
+            -0.6599999999999997
+          ],
+          [
+            -1.7846800000000003,
+            0.29586426272417654,
+            0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.7846800000000003,
+        10.841343859538892,
+        -1.98
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.6555466666666669,
+          10.365979596814718,
+          -2.64
+        ],
+        "max": [
+          4.2249066666666675,
+          11.316708122263066,
+          -1.3199999999999998
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_upper__05",
+      "nodeName": "roof_back_upper__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-upper",
+        "label": "后檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            2.4402266666666668,
+            0.1622953539629144,
+            0.6600000000000001
+          ],
+          [
+            2.4402266666666668,
+            -0.39368424285180303,
+            -0.6600000000000001
+          ],
+          [
+            -3.0957733333333337,
+            -0.03668424285180372,
+            -0.6600000000000001
+          ],
+          [
+            -1.7846800000000007,
+            0.26807313174069236,
+            0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -2.4402266666666668,
+        10.323684242851803,
+        -3.3
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5360000000000005,
+          9.81,
+          -3.96
+        ],
+        "max": [
+          0.6555466666666669,
+          10.837368485703605,
+          -2.6399999999999997
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_back_upper__06",
+      "nodeName": "roof_back_upper__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "back-upper",
+        "label": "后檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.7846800000000007,
+            0.26807313174069236,
+            0.6600000000000001
+          ],
+          [
+            3.0957733333333337,
+            -0.03668424285180372,
+            -0.6600000000000001
+          ],
+          [
+            -2.4402266666666668,
+            -0.39368424285180303,
+            -0.6600000000000001
+          ],
+          [
+            -2.4402266666666668,
+            0.1622953539629144,
+            0.6600000000000001
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        2.4402266666666668,
+        10.323684242851803,
+        -3.3
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.6555466666666669,
+          9.81,
+          -3.96
+        ],
+        "max": [
+          5.5360000000000005,
+          10.837368485703605,
+          -2.6399999999999997
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_upper__01",
+      "nodeName": "roof_e_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-upper",
+        "label": "东侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.9226666666666667,
+            0.5180903833129111,
+            0.5353333333333333
+          ],
+          [
+            0.9226666666666667,
+            -0.5247014944240203,
+            0.5353333333333333
+          ],
+          [
+            0.9226666666666667,
+            -0.5114792722017985,
+            -1.1132
+          ],
+          [
+            -0.9226666666666667,
+            0.5180903833129111,
+            0.04253333333333337
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        0.9226666666666667,
+        11.661909616687089,
+        -0.5353333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0,
+          11.01720812226307,
+          -1.6485333333333334
+        ],
+        "max": [
+          1.8453333333333335,
+          12.306611111111108,
+          0.5778666666666666
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_upper__02",
+      "nodeName": "roof_e_upper__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-upper",
+        "label": "东侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.9226666666666667,
+            0.5180903833129111,
+            -0.04253333333333337
+          ],
+          [
+            0.9226666666666667,
+            -0.5114792722017985,
+            1.1132
+          ],
+          [
+            0.9226666666666667,
+            -0.5247014944240203,
+            -0.5353333333333333
+          ],
+          [
+            -0.9226666666666667,
+            0.5180903833129111,
+            -0.5353333333333333
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        0.9226666666666667,
+        11.661909616687089,
+        0.5353333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0,
+          11.01720812226307,
+          -0.5778666666666666
+        ],
+        "max": [
+          1.8453333333333335,
+          12.306611111111108,
+          1.6485333333333334
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_upper__03",
+      "nodeName": "roof_e_upper__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-upper",
+        "label": "东侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.9226666666666663,
+            0.29586426272417654,
+            1.1132
+          ],
+          [
+            0.9226666666666672,
+            -0.35536426272417465,
+            1.1132
+          ],
+          [
+            0.9226666666666672,
+            -0.24958648494639668,
+            -1.6910666666666665
+          ],
+          [
+            -0.9226666666666663,
+            0.30908648494639834,
+            -0.5353333333333332
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        2.768,
+        10.841343859538892,
+        -1.1132
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.8453333333333326,
+          10.365979596814718,
+          -2.8042666666666665
+        ],
+        "max": [
+          3.690666666666667,
+          11.316708122263066,
+          0.5778666666666665
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_upper__04",
+      "nodeName": "roof_e_upper__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-upper",
+        "label": "东侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.9226666666666663,
+            0.30908648494639834,
+            0.5353333333333332
+          ],
+          [
+            0.9226666666666672,
+            -0.24958648494639668,
+            1.6910666666666665
+          ],
+          [
+            0.9226666666666672,
+            -0.35536426272417465,
+            -1.1132
+          ],
+          [
+            -0.9226666666666663,
+            0.29586426272417654,
+            -1.1132
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        2.768,
+        10.841343859538892,
+        1.1132
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.8453333333333326,
+          10.365979596814718,
+          -0.5778666666666665
+        ],
+        "max": [
+          3.690666666666667,
+          11.316708122263066,
+          2.8042666666666665
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_upper__05",
+      "nodeName": "roof_e_upper__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-upper",
+        "label": "东侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.9226666666666663,
+            0.1622953539629144,
+            1.6910666666666665
+          ],
+          [
+            0.9226666666666672,
+            -0.39368424285180303,
+            1.6910666666666665
+          ],
+          [
+            0.9226666666666672,
+            -0.03668424285180372,
+            -2.2689333333333335
+          ],
+          [
+            -0.9226666666666663,
+            0.26807313174069236,
+            -1.1132
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        4.613333333333333,
+        10.323684242851803,
+        -1.6910666666666665
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.690666666666666,
+          9.81,
+          -3.96
+        ],
+        "max": [
+          5.5360000000000005,
+          10.837368485703605,
+          0.577866666666667
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_e_upper__06",
+      "nodeName": "roof_e_upper__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-upper",
+        "label": "东侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.9226666666666663,
+            0.26807313174069236,
+            1.1132
+          ],
+          [
+            0.9226666666666672,
+            -0.03668424285180372,
+            2.2689333333333335
+          ],
+          [
+            0.9226666666666672,
+            -0.39368424285180303,
+            -1.6910666666666665
+          ],
+          [
+            -0.9226666666666663,
+            0.1622953539629144,
+            -1.6910666666666665
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        4.613333333333333,
+        10.323684242851803,
+        1.6910666666666665
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.690666666666666,
+          9.81,
+          -0.577866666666667
+        ],
+        "max": [
+          5.5360000000000005,
+          10.837368485703605,
+          3.96
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_upper__01",
+      "nodeName": "roof_w_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-upper",
+        "label": "西侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.9226666666666667,
+            0.5180903833129111,
+            0.04253333333333337
+          ],
+          [
+            -0.9226666666666667,
+            -0.5114792722017985,
+            -1.1132
+          ],
+          [
+            -0.9226666666666667,
+            -0.5247014944240203,
+            0.5353333333333333
+          ],
+          [
+            0.9226666666666667,
+            0.5180903833129111,
+            0.5353333333333333
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -0.9226666666666667,
+        11.661909616687089,
+        -0.5353333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.8453333333333335,
+          11.01720812226307,
+          -1.6485333333333334
+        ],
+        "max": [
+          0,
+          12.306611111111108,
+          0.5778666666666666
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_upper__02",
+      "nodeName": "roof_w_upper__02",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-upper",
+        "label": "西侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.9226666666666667,
+            0.5180903833129111,
+            -0.5353333333333333
+          ],
+          [
+            -0.9226666666666667,
+            -0.5247014944240203,
+            -0.5353333333333333
+          ],
+          [
+            -0.9226666666666667,
+            -0.5114792722017985,
+            1.1132
+          ],
+          [
+            0.9226666666666667,
+            0.5180903833129111,
+            -0.04253333333333337
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -0.9226666666666667,
+        11.661909616687089,
+        0.5353333333333333
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.8453333333333335,
+          11.01720812226307,
+          -0.5778666666666666
+        ],
+        "max": [
+          0,
+          12.306611111111108,
+          1.6485333333333334
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_upper__03",
+      "nodeName": "roof_w_upper__03",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-upper",
+        "label": "西侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.9226666666666663,
+            0.30908648494639834,
+            -0.5353333333333332
+          ],
+          [
+            -0.9226666666666672,
+            -0.24958648494639668,
+            -1.6910666666666665
+          ],
+          [
+            -0.9226666666666672,
+            -0.35536426272417465,
+            1.1132
+          ],
+          [
+            0.9226666666666663,
+            0.29586426272417654,
+            1.1132
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -2.768,
+        10.841343859538892,
+        -1.1132
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.690666666666667,
+          10.365979596814718,
+          -2.8042666666666665
+        ],
+        "max": [
+          -1.8453333333333326,
+          11.316708122263066,
+          0.5778666666666665
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_upper__04",
+      "nodeName": "roof_w_upper__04",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-upper",
+        "label": "西侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.9226666666666663,
+            0.29586426272417654,
+            -1.1132
+          ],
+          [
+            -0.9226666666666672,
+            -0.35536426272417465,
+            -1.1132
+          ],
+          [
+            -0.9226666666666672,
+            -0.24958648494639668,
+            1.6910666666666665
+          ],
+          [
+            0.9226666666666663,
+            0.30908648494639834,
+            0.5353333333333332
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -2.768,
+        10.841343859538892,
+        1.1132
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.690666666666667,
+          10.365979596814718,
+          -0.5778666666666665
+        ],
+        "max": [
+          -1.8453333333333326,
+          11.316708122263066,
+          2.8042666666666665
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_upper__05",
+      "nodeName": "roof_w_upper__05",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-upper",
+        "label": "西侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.9226666666666663,
+            0.26807313174069236,
+            -1.1132
+          ],
+          [
+            -0.9226666666666672,
+            -0.03668424285180372,
+            -2.2689333333333335
+          ],
+          [
+            -0.9226666666666672,
+            -0.39368424285180303,
+            1.6910666666666665
+          ],
+          [
+            0.9226666666666663,
+            0.1622953539629144,
+            1.6910666666666665
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -4.613333333333333,
+        10.323684242851803,
+        -1.6910666666666665
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5360000000000005,
+          9.81,
+          -3.96
+        ],
+        "max": [
+          -3.690666666666666,
+          10.837368485703605,
+          0.577866666666667
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/roof_w_upper__06",
+      "nodeName": "roof_w_upper__06",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-upper",
+        "label": "西侧上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.9226666666666663,
+            0.1622953539629144,
+            -1.6910666666666665
+          ],
+          [
+            -0.9226666666666672,
+            -0.39368424285180303,
+            -1.6910666666666665
+          ],
+          [
+            -0.9226666666666672,
+            -0.03668424285180372,
+            2.2689333333333335
+          ],
+          [
+            0.9226666666666663,
+            0.26807313174069236,
+            1.1132
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -4.613333333333333,
+        10.323684242851803,
+        1.6910666666666665
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5360000000000005,
+          9.81,
+          -0.577866666666667
+        ],
+        "max": [
+          -3.690666666666666,
+          10.837368485703605,
+          3.96
+        ]
+      },
+      "materialKey": "roofTile"
+    },
+    {
+      "id": "pavilion@1/ridge_upper",
+      "nodeName": "ridge_upper",
+      "semantics": {
+        "kind": "ridge",
+        "part": "upper",
+        "label": "上檐正脊"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          3.7054400000000003,
+          0.34,
+          0.4
+        ]
+      },
+      "position": [
+        0,
+        12.35,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.8527200000000001,
+          12.18,
+          -0.2
+        ],
+        "max": [
+          1.8527200000000001,
+          12.52,
+          0.2
+        ]
+      },
+      "materialKey": "ridge"
+    },
+    {
+      "id": "pavilion@1/hipridge_se_upper__01",
+      "nodeName": "hipridge_se_upper__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "se-upper",
+        "label": "前檐东转角上檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -2.06582949135746,
+            0.9465000000000003,
+            -1.6210769143497727
+          ],
+          [
+            1.8674505086425404,
+            -0.9465000000000003,
+            1.8461230856502273
+          ],
+          [
+            2.0658294913574595,
+            -0.9465000000000003,
+            1.6210769143497719
+          ],
+          [
+            -1.8674505086425408,
+            0.9465000000000003,
+            -1.846123085650228
+          ]
+        ],
+        "thickness": 0.204,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.5693600000000005,
+        11.2335,
+        2.2264000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.5035305086425406,
+          10.184999999999999,
+          0.3802769143497724
+        ],
+        "max": [
+          5.63518949135746,
+          12.282,
+          4.072523085650229
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_se_upper__01",
+      "nodeName": "upturn_se_upper__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "se-upper",
+        "label": "前檐东转角上檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.0467304000000004,
+            0.047354689759105284,
+            -0.3959999999999999
+          ],
+          [
+            -0.4960712000000007,
+            -0.20660084429725245,
+            0.3959999999999999
+          ],
+          [
+            1.1647287999999998,
+            0.004042217261140735,
+            0.3959999999999999
+          ],
+          [
+            0.3780728,
+            0.15520393727700288,
+            -0.3959999999999999
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        4.371271200000001,
+        10.382917782738858,
+        3.614
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.206542400000001,
+          10.116316938441605,
+          3.218
+        ],
+        "max": [
+          5.5360000000000005,
+          10.64951862703611,
+          4.01
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/hipridge_sw_upper__01",
+      "nodeName": "hipridge_sw_upper__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "sw-upper",
+        "label": "前檐西转角上檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.8674505086425408,
+            0.9465000000000003,
+            -1.8461230856502275
+          ],
+          [
+            -2.0658294913574595,
+            -0.9465000000000003,
+            1.6210769143497723
+          ],
+          [
+            -1.8674505086425404,
+            -0.9465000000000003,
+            1.8461230856502278
+          ],
+          [
+            2.06582949135746,
+            0.9465000000000003,
+            -1.6210769143497723
+          ]
+        ],
+        "thickness": 0.204,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.5693600000000005,
+        11.2335,
+        2.2264
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.63518949135746,
+          10.184999999999999,
+          0.3802769143497722
+        ],
+        "max": [
+          -1.5035305086425406,
+          12.282,
+          4.072523085650228
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_sw_upper__01",
+      "nodeName": "upturn_sw_upper__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "sw-upper",
+        "label": "前檐西转角上檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -0.3780728,
+            0.15520393727700288,
+            -0.3959999999999999
+          ],
+          [
+            -1.1647287999999998,
+            0.004042217261140735,
+            0.3959999999999999
+          ],
+          [
+            0.4960712000000007,
+            -0.20660084429725245,
+            0.3959999999999999
+          ],
+          [
+            1.0467304000000004,
+            0.047354689759105284,
+            -0.3959999999999999
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -4.371271200000001,
+        10.382917782738858,
+        3.614
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5360000000000005,
+          10.116316938441605,
+          3.218
+        ],
+        "max": [
+          -3.206542400000001,
+          10.64951862703611,
+          4.01
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/hipridge_ne_upper__01",
+      "nodeName": "hipridge_ne_upper__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "ne-upper",
+        "label": "后檐东转角上檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.8674505086425408,
+            0.9465000000000003,
+            1.8461230856502275
+          ],
+          [
+            2.0658294913574595,
+            -0.9465000000000003,
+            -1.6210769143497723
+          ],
+          [
+            1.8674505086425404,
+            -0.9465000000000003,
+            -1.8461230856502278
+          ],
+          [
+            -2.06582949135746,
+            0.9465000000000003,
+            1.6210769143497723
+          ]
+        ],
+        "thickness": 0.204,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        3.5693600000000005,
+        11.2335,
+        -2.2264
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.5035305086425406,
+          10.184999999999999,
+          -4.072523085650228
+        ],
+        "max": [
+          5.63518949135746,
+          12.282,
+          -0.3802769143497722
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_ne_upper__01",
+      "nodeName": "upturn_ne_upper__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "ne-upper",
+        "label": "后檐东转角上檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0.3780728,
+            0.15520393727700288,
+            0.3959999999999999
+          ],
+          [
+            1.1647287999999998,
+            0.004042217261140735,
+            -0.3959999999999999
+          ],
+          [
+            -0.4960712000000007,
+            -0.20660084429725245,
+            -0.3959999999999999
+          ],
+          [
+            -1.0467304000000004,
+            0.047354689759105284,
+            0.3959999999999999
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        4.371271200000001,
+        10.382917782738858,
+        -3.614
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.206542400000001,
+          10.116316938441605,
+          -4.01
+        ],
+        "max": [
+          5.5360000000000005,
+          10.64951862703611,
+          -3.218
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/hipridge_nw_upper__01",
+      "nodeName": "hipridge_nw_upper__01",
+      "semantics": {
+        "kind": "hipridge",
+        "part": "nw-upper",
+        "label": "后檐西转角上檐垂脊"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            2.06582949135746,
+            0.9465000000000003,
+            1.6210769143497727
+          ],
+          [
+            -1.8674505086425404,
+            -0.9465000000000003,
+            -1.8461230856502273
+          ],
+          [
+            -2.0658294913574595,
+            -0.9465000000000003,
+            -1.6210769143497719
+          ],
+          [
+            1.8674505086425408,
+            0.9465000000000003,
+            1.846123085650228
+          ]
+        ],
+        "thickness": 0.204,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -3.5693600000000005,
+        11.2335,
+        -2.2264000000000004
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.63518949135746,
+          10.184999999999999,
+          -4.072523085650229
+        ],
+        "max": [
+          -1.5035305086425406,
+          12.282,
+          -0.3802769143497724
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/upturn_nw_upper__01",
+      "nodeName": "upturn_nw_upper__01",
+      "semantics": {
+        "kind": "upturn",
+        "part": "nw-upper",
+        "label": "后檐西转角上檐翼角"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.0467304000000004,
+            0.047354689759105284,
+            0.3959999999999999
+          ],
+          [
+            0.4960712000000007,
+            -0.20660084429725245,
+            -0.3959999999999999
+          ],
+          [
+            -1.1647287999999998,
+            0.004042217261140735,
+            -0.3959999999999999
+          ],
+          [
+            -0.3780728,
+            0.15520393727700288,
+            0.3959999999999999
+          ]
+        ],
+        "thickness": 0.12,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -4.371271200000001,
+        10.382917782738858,
+        -3.614
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.5360000000000005,
+          10.116316938441605,
+          -4.01
+        ],
+        "max": [
+          -3.206542400000001,
+          10.64951862703611,
+          -3.218
+        ]
+      },
+      "materialKey": "tileDark"
+    },
+    {
+      "id": "pavilion@1/gable_e_upper",
+      "nodeName": "gable_e_upper",
+      "semantics": {
+        "kind": "gable",
+        "part": "e-upper",
+        "label": "东侧上檐山墙"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0,
+            0.5366666666666671,
+            0
+          ],
+          [
+            0,
+            -0.26833333333333265,
+            0.9088639999999999
+          ],
+          [
+            0,
+            -0.26833333333333265,
+            -0.9088639999999999
+          ]
+        ],
+        "thickness": 0.22000000000000003,
+        "thicknessAxis": "x"
+      },
+      "position": [
+        1.78272,
+        11.683333333333332,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.67272,
+          11.146666666666665,
+          -0.9088639999999999
+        ],
+        "max": [
+          1.8927200000000002,
+          12.219999999999999,
+          0.9088639999999999
+        ]
+      },
+      "materialKey": "wall"
+    },
+    {
+      "id": "pavilion@1/gable_w_upper",
+      "nodeName": "gable_w_upper",
+      "semantics": {
+        "kind": "gable",
+        "part": "w-upper",
+        "label": "西侧上檐山墙"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            0,
+            0.5366666666666671,
+            0
+          ],
+          [
+            0,
+            -0.26833333333333265,
+            0.9088639999999999
+          ],
+          [
+            0,
+            -0.26833333333333265,
+            -0.9088639999999999
+          ]
+        ],
+        "thickness": 0.22000000000000003,
+        "thicknessAxis": "x"
+      },
+      "position": [
+        -1.78272,
+        11.683333333333332,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.8927200000000002,
+          11.146666666666665,
+          -0.9088639999999999
+        ],
+        "max": [
+          -1.67272,
+          12.219999999999999,
+          0.9088639999999999
+        ]
+      },
+      "materialKey": "wall"
+    },
+    {
+      "id": "pavilion@1/finial",
+      "nodeName": "finial",
+      "semantics": {
+        "kind": "finial",
+        "part": "",
+        "label": "宝顶"
+      },
+      "shape": {
+        "form": "sphere",
+        "radius": 0.34,
+        "widthSegments": 16,
+        "heightSegments": 12
+      },
+      "position": [
+        0,
+        13.090399999999999,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.34,
+          12.750399999999999,
+          -0.34
+        ],
+        "max": [
+          0.34,
+          13.430399999999999,
+          0.34
+        ]
+      },
+      "materialKey": "gold"
+    }
+  ]
+}

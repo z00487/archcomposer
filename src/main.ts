@@ -22,6 +22,14 @@ import { clonePose } from './core/math.ts';
 // L2
 import { buildModelGroup, type GeometryFile } from './runtime/generated-model.ts';
 import { registerModel, toSceneSummary, searchComponents } from './runtime/model/registry.ts';
+import { normalizeExternalModel, disposeModelTree } from './runtime/model/normalize.ts';
+import {
+  describeLoadFailure,
+  fileExtension,
+  inspectGlbBytes,
+  inspectGltfText,
+  type LoadFailure,
+} from './runtime/model/external-file.ts';
 import { Viewport } from './runtime/scene/viewport.ts';
 import { EffectManager } from './runtime/effects/effects.ts';
 import { Picker } from './runtime/picking/picker.ts';
@@ -33,10 +41,21 @@ import { analyzeDemo } from './domain/intent/rules.ts';
 import { suggestRemedies, evaluateFidelity } from './domain/fidelity/fidelity.ts';
 import type { ConstraintConflict } from './domain/types/solver.ts';
 import type { Storyboard } from './domain/types/storyboard.ts';
-import { deriveSemantics, modelPrefixFromFileName } from './domain/naming/naming.ts';
+import {
+  deriveSemantics,
+  modelPrefixFromFileName,
+  summarizeNameReport,
+  type NameReportSummary,
+} from './domain/naming/naming.ts';
 import { orbitMotion } from './domain/types/motion.ts';
 import { parseEditInstruction } from './domain/language/instructions.ts';
 import { diagnoseFeedback } from './domain/language/feedback.ts';
+import {
+  DEFAULT_BUILTIN_ID,
+  builtinById,
+  commitBuiltinLoad,
+  type BuiltinModelId,
+} from './runtime/model/builtin.ts';
 
 // L4
 import { createAppStores, activeStep } from './app/stores/stores.ts';
@@ -53,7 +72,7 @@ import { probeLlmProxy } from './app/llm/client.ts';
 import { byId, fill } from './ui/components/dom.ts';
 import { createComponentPanel, createSemanticsView } from './ui/panels/component-panel.ts';
 import { createStepPanel } from './ui/panels/step-panel.ts';
-import { createInspectorPanel } from './ui/panels/inspector-panel.ts';
+import { createInspectorPanel, type ImportView } from './ui/panels/inspector-panel.ts';
 import { createStudioPanel } from './ui/panels/studio-panel.ts';
 import { createSettingsPanel } from './ui/panels/settings-panel.ts';
 import { createTimeline } from './ui/timeline/timeline.ts';
@@ -89,6 +108,8 @@ app.innerHTML = `
       </div>
       <div id="timeline-host"></div>
     </section>
+    <div class="rail-resizer" id="rail-resizer" role="separator" aria-orientation="vertical"
+         aria-label="拖动调整右侧面板宽度" tabindex="0"></div>
     <aside class="side-panel">
       <div class="tabs" role="tablist">
         <button class="tab-button active" data-tab="studio" type="button" role="tab">创作</button>
@@ -104,7 +125,7 @@ app.innerHTML = `
   </main>
   <footer class="app-footer">
     <span>ArchComposer · Three.js + TypeScript</span>
-    <span>阶段二：分镜 · 意图推断 · 意图保持重定向</span>
+    <span>生成 · 意图推断 · 意图保持重定向 · 自然语言编辑</span>
   </footer>
 `;
 
@@ -124,12 +145,36 @@ const stores = createAppStores();
 /** 作者为这次示范写的旁白。它参与意图推断（FR-13），是「状态差异」之外的第二条通道。 */
 let demoNarrationText = '';
 
+/**
+ * 提示条。
+ *
+ * `tone` 决定底色：默认（中性）/ ok / warn / err。加这一层是因为原来所有 toast
+ * 都是同一个深蓝底——「已保存」和「保存被阻断」长得一模一样，作者得把整句话
+ * 读完才知道刚才那一下是成了还是败了。语气色让**结论先到眼睛**，文字随后。
+ *
+ * 判定仍然留在 L4/L5 的调用点上（哪一句话属于哪个语气），这个函数只负责画。
+ */
 let toastTimer = 0;
-function toast(message: string): void {
+let toastHideTimer = 0;
+type ToastTone = 'ok' | 'warn' | 'err' | undefined;
+
+function toast(message: string, tone?: ToastTone): void {
+  // 先撤掉上一次的收起过渡，否则连续两次提示会叠在一起
+  window.clearTimeout(toastHideTimer);
+  toastNode.classList.remove('is-ok', 'is-warn', 'is-err');
   toastNode.textContent = message;
+  if (tone) toastNode.classList.add(`is-${tone}`);
   toastNode.classList.add('show');
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toastNode.classList.remove('show'), 2600);
+  // 失败类的提示留久一点：需要读的信息比「已保存」多
+  const dwell = tone === 'err' || tone === 'warn' ? 4200 : 2600;
+  toastTimer = window.setTimeout(() => {
+    toastNode.classList.remove('show');
+    // 收起动画走完再清颜色，避免淡出过程中底色突然跳回深蓝
+    toastHideTimer = window.setTimeout(() => {
+      toastNode.classList.remove('is-ok', 'is-warn', 'is-err');
+    }, 220);
+  }, dwell);
 }
 
 /** 宿主能力：L4 命令层通过它回调 L2/L5，而命令层本身不 import three。 */
@@ -219,7 +264,7 @@ const stepPanel = createStepPanel({
     if (!target) {
       const candidates = cmd.candidateCandidates(ctx, id);
       if (candidates.length === 0) {
-        toast('没有找到可替换的同类构件');
+        toast('没有找到可替换的同类构件', 'warn');
         return;
       }
       target = candidates[0];
@@ -301,7 +346,7 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
     if (!component) return;
     effects.restore(component.object);
     selectComponent(id);
-    toast('已恢复该构件的默认状态');
+    toast('已恢复该构件的默认状态', 'ok');
   },
   isRecording: () => recorder.recording,
   demoNarration: () => demoNarrationText,
@@ -311,7 +356,7 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
   onStartDemo: () => {
     recorder.start();
     stores.demo.set((s) => ({ ...s, recording: true, actionCount: 0, pending: null }));
-    toast('示范录制已开始：选构件、转相机、调透明度，完成后点「结束示范」');
+    toast('示范录制已开始：选构件、转相机、调透明度，完成后点「结束示范」', 'ok');
     refreshAll();
   },
   onFinishDemo: () => {
@@ -328,47 +373,51 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
     refreshAll();
   },
   onPickModel: (file) => loadExternalModel(file),
+  onSelectBuiltin: (id) => loadBuiltinModel(id),
+  currentBuiltin: () => currentBuiltinId,
+  // 面板不自己持有导入状态，每次 render 来问一次（与 saveInfo() 同一套写法）
+  importState: () => importView,
 
   // ── 存档（FR-10）────────────────────────────────────────────
   onSaveStoryboard: () => {
     const validation = cmd.validateCurrent(ctx);
     if (validation.errors.length > 0) {
       // §4.5：error 阻断保存，且必须把每一条都说清楚
-      toast(`保存被阻断：${validation.errors[0]}`);
+      toast(`保存被阻断：${validation.errors[0]}`, 'err');
       refreshAll();
       return;
     }
     cmd.stampModelRef(ctx);
     const board = stores.storyboard.get().storyboard;
     downloadStoryboard(board);
-    toast(
-      validation.warnings.length > 0
-        ? `已保存（有 ${validation.warnings.length} 条提示：${validation.warnings[0]}）`
-        : `已保存分镜「${board.title}」`,
-    );
+    if (validation.warnings.length > 0) {
+      toast(`已保存（有 ${validation.warnings.length} 条提示：${validation.warnings[0]}）`, 'warn');
+    } else {
+      toast(`已保存分镜「${board.title}」`, 'ok');
+    }
   },
   onOpenStoryboard: (file) => {
     void readStoryboardFile(file).then((result) => {
       if (!result.ok || !result.storyboard) {
-        toast(`打开失败：${result.errors[0] ?? '未知原因'}`);
+        toast(`打开失败：${result.errors[0] ?? '未知原因'}`, 'err');
         return;
       }
       adoptStoryboard(result.storyboard);
-      toast(
-        result.warnings.length > 0
-          ? `已打开，但有 ${result.warnings.length} 条提示：${result.warnings[0]}`
-          : `已打开分镜「${result.storyboard.title}」`,
-      );
+      if (result.warnings.length > 0) {
+        toast(`已打开，但有 ${result.warnings.length} 条提示：${result.warnings[0]}`, 'warn');
+      } else {
+        toast(`已打开分镜「${result.storyboard.title}」`, 'ok');
+      }
     });
   },
   onLoadExample: () => {
     void loadExampleStoryboard().then((result) => {
       if (!result.ok || !result.storyboard) {
-        toast(`示例分镜载入失败：${result.errors[0] ?? '未知原因'}`);
+        toast(`示例分镜载入失败：${result.errors[0] ?? '未知原因'}`, 'err');
         return;
       }
       adoptStoryboard(result.storyboard);
-      toast('已载入示例分镜');
+      toast('已载入示例分镜', 'ok');
     });
   },
   saveInfo: () => {
@@ -383,7 +432,7 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
   onCommitToStep: () => {
     const id = stores.selection.get().selectedId;
     if (!id) {
-      toast('请先选择一个构件');
+      toast('请先选择一个构件', 'warn');
       return;
     }
     const stepId = cmd.addStepFromSelection(ctx);
@@ -403,7 +452,7 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
       };
       stores.storyboard.set((s) => ({ ...s, storyboard: next }));
     }
-    toast('已把当前视觉状态记入新步骤');
+    toast('已把当前视觉状态记入新步骤', 'ok');
     refreshAll();
   },
 };
@@ -460,7 +509,7 @@ const intentDialog = createIntentDialog({
   },
   onSkip: () => {
     intentDialog.close();
-    toast('已跳过意图指定，可稍后在步骤面板里选择');
+    toast('已跳过意图指定，可稍后在步骤面板里选择', 'warn');
     refreshAll();
   },
 });
@@ -585,7 +634,7 @@ const studioPanel = createStudioPanel({
   onQuickOrbit: (degrees) => {
     const step = activeStep(stores.storyboard.get());
     if (!step) {
-      toast('请先在分镜里选中一个步骤');
+      toast('请先在分镜里选中一个步骤', 'warn');
       return;
     }
     cmd.setStepMotion(ctx, step.id, orbitMotion(degrees));
@@ -624,6 +673,9 @@ const settingsPanel = createSettingsPanel({
         proxyReachable: result.reachable,
         proxyHasKey: result.hasServerKey,
         proxyNote: result.note,
+        // ★ 把上游一起存下来：设置面板要显示「模型名 ↔ 上游」是否对得上。
+        proxyUpstream: result.upstream,
+        proxyDefaultModel: result.defaultModel,
       }));
       refreshAll();
     });
@@ -658,13 +710,13 @@ function selectComponent(id: string | null): void {
 function reportRedirect(result: { ok: boolean; fidelity: number; warnings: string[]; conflicts: string[] }): void {
   if (result.warnings.length > 0) {
     // 非同类构件的警告必须让用户看到（§6.2 步骤 ⑦）
-    toast(result.warnings[0]);
+    toast(result.warnings[0], 'warn');
     return;
   }
   if (result.ok) {
-    toast(`已按原意图重解，保真度 ${Math.round(result.fidelity * 100)}%`);
+    toast(`已按原意图重解，保真度 ${Math.round(result.fidelity * 100)}%`, 'ok');
   } else if (result.conflicts.length > 0) {
-    toast(`重解未通过：${result.conflicts[0]}`);
+    toast(`重解未通过：${result.conflicts[0]}`, 'err');
   }
 }
 
@@ -697,28 +749,76 @@ function failureInfoOf(stepId: string): { conflicts: ConstraintConflict[]; remed
 
 // ── 5. 模型加载 ─────────────────────────────────────────────────
 
-/** 注册一棵模型树并把所有下游状态刷新到「新模型」的状态。 */
-function adoptModel(root: THREE.Object3D, prefix: string, label: string, keepOrigin: boolean): void {
+/**
+ * 当前已经挂进场景的模型根。切模型时要**先释放它**——否则显存只增不减，
+ * 换几次模型之后浏览器会因为显存耗尽而整个页面崩掉（见 `disposeModelTree`）。
+ */
+let mountedRoot: THREE.Object3D | null = null;
+
+/**
+ * 注册一棵模型树并把所有下游状态刷新到「新模型」的状态。
+ *
+ * `label` 只写「这是什么模型」；**构件数与命名结论由本函数补上**，因为它们要等
+ * `registerModel()` 跑完才知道。返回它们给调用方，是为了让外部导入那条路径能据此
+ * 组装导入报告，**而不必自己再跑一遍 `registerModel`**——第一版就是那么写的，
+ * 一次导入要把整棵树遍历两遍。
+ */
+function adoptModel(
+  root: THREE.Object3D,
+  prefix: string,
+  label: string,
+  keepOrigin: boolean,
+): { componentCount: number; summary: NameReportSummary } {
+  // ★ 释放上一棵树。顺序很重要：**先摘掉、再释放**，否则正在渲染的那一帧
+  //   会用到已经被 dispose 的几何（表现是场景闪一下黑或直接报 WebGL 错误）。
+  if (mountedRoot && mountedRoot !== root) {
+    viewport.detach(mountedRoot);
+    const released = disposeModelTree(mountedRoot);
+    mountedRoot = null;
+    // 释放了多少个 mesh 值得记一笔：它既是「没泄漏」的证据，也是排查显存问题时的线索
+    console.info(`[M1] 已释放上一个模型：${released} 个 mesh 的几何与材质`);
+  }
+
   viewport.frame(root, keepOrigin);
+  mountedRoot = root;
+
+  // 阴影必须逐 mesh 打开（默认 false 且不继承），否则整栋建筑贴在
+  // 地上、屋檐与柱列之间没有明暗关系。外部 GLB 尤其明显——见
+  // `Viewport.enableShadows()` 的说明。
+  viewport.enableShadows(root);
+
   const model = registerModel(root, prefix, label, [viewport.ground]);
   effects.attach(model);
   picker.attach(model, effects);
   recorder.attach(model);
 
+  const summary = summarizeNameReport(model.nameReport);
+  const fullLabel = `${label} · ${model.components.length} 个构件`;
+
   stores.model.set(() => ({
     prefix: model.prefix,
-    label,
+    label: fullLabel,
     componentCount: model.components.length,
     nameWarningCount: model.nameReport.warnings.length,
+    nameHeadline: summary.headline,
+    distinctWarningCount: summary.distinctWarnings.length,
+    unknownKindWords: summary.unknownKindWords,
     duplicateCount: model.nameReport.duplicates.length,
     ready: true,
   }));
 
   syncSceneSummary();
-  byId<HTMLElement>('scene-subtitle').textContent = label;
+  byId<HTMLElement>('scene-subtitle').textContent = fullLabel;
   byId<HTMLElement>('object-count').textContent = `构件 ${model.components.length}`;
+  // ★ 顶栏显示的是**去重后的结论**，不是原始告警条数。
+  //
+  //   原始条数是构件数的倍数（5 个构件就能报出 26 条），摆一个「语义告警 26」
+  //   给作者看，他既不知道是什么问题、也不知道该不该管。压成一句话之后是
+  //   「5 个构件名都不在词表内」——同样诚实，但可读、可行动。
   byId<HTMLElement>('model-status').textContent =
-    `${model.components.length} 个构件 · 语义告警 ${model.nameReport.warnings.length}`;
+    summary.distinctWarnings.length === 0
+      ? `${model.components.length} 个构件 · 命名规范 ✓`
+      : `${model.components.length} 个构件 · ${summary.headline}`;
   loading.classList.add('hidden');
 
   selectComponent(null);
@@ -726,19 +826,20 @@ function adoptModel(root: THREE.Object3D, prefix: string, label: string, keepOri
   // 加载报告里有重复构件名时**必须让用户知道**：重复名意味着 ID 会冲突，
   // 也就是「重定向时可能换错构件」（规范 §7.4 把重复列为阻断项）
   if (model.nameReport.duplicates.length > 0) {
-    toast(`模型里有 ${model.nameReport.duplicates.length} 个重复构件名，稳定 ID 会冲突，请修正命名`);
+    toast(`模型里有 ${model.nameReport.duplicates.length} 个重复构件名，稳定 ID 会冲突，请修正命名`, 'warn');
   }
 
   // 分镜与模型兼容性检查（支撑 C-3）
   const compatibility = cmd.checkCompatibility(ctx);
   if (!compatibility.compatible) {
     byId<HTMLElement>('dirty-indicator').textContent = '⚠ 当前分镜与模型不匹配';
-    toast(compatibility.reason);
+    toast(compatibility.reason, 'warn');
   } else {
     byId<HTMLElement>('dirty-indicator').textContent = '';
   }
 
   refreshAll();
+  return { componentCount: model.components.length, summary };
 }
 
 function syncSceneSummary(): void {
@@ -751,53 +852,229 @@ function syncSceneSummary(): void {
   stores.camera.set((s) => ({ ...s, aspect: viewport.aspect, pose: viewport.getPose() }));
 }
 
-function loadGeneratedHall(): void {
-  fetch(`${import.meta.env.BASE_URL}models/demohall.geometry.json`)
+/**
+ * 当前载入的是哪个内置形制；载入外部模型后置 null。
+ *
+ * ★ **它必须与「场上真正站着的那棵树」同步，而不是与「作者点过哪个按钮」同步。**
+ *   二者会在导入失败时分开：作者点了「楼阁」→ 载入失败 → 场上仍是厅堂，
+ *   此时高亮必须是厅堂。因此这个变量只在 `adoptModel()` 成功之后才写。
+ */
+let currentBuiltinId: BuiltinModelId | null = null;
+
+/** 生成器脚本的命令名（错误提示里要指向具体那一条，而不是笼统的「重新生成模型」）。 */
+const GEN_COMMAND: Record<BuiltinModelId, string> = {
+  demohall: 'npm run gen:model',
+  pavilion: 'npm run gen:pavilion',
+};
+
+/**
+ * 载入一个内置形制。
+ *
+ * **为什么参数是 id 而不是 URL**：形制的清单在 `runtime/model/builtin.ts`
+ * （唯一来源），这里只负责「按 id 去取、取到就装上」。把 URL 从界面传进来
+ * 会让「有哪些内置模型」这件事散到界面层。
+ */
+function loadBuiltinModel(id: BuiltinModelId): void {
+  const builtin = builtinById(id);
+  if (!builtin) {
+    toast(`未知的内置模型「${id}」`, 'err');
+    return;
+  }
+
+  loading.classList.remove('hidden');
+  loading.textContent = `正在载入${builtin.buttonLabel}…`;
+
+  fetch(`${import.meta.env.BASE_URL}${builtin.file}`)
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json() as Promise<GeometryFile>;
     })
     .then((file) => {
-      adoptModel(
-        buildModelGroup(file),
+      // ★ 用文件里的 `prefix`，不用清单里的——**两者不一致时以文件为准**，
+      //   因为构件 ID 是由文件里的名字派生的，用错了会导致 ID 与内容对不上。
+      //   （不一致本身就是产出脚本的错，`verify-output.ts` 会在那条链上报出来。）
+      if (file.prefix !== builtin.prefix) {
+        console.warn(
+          `[M1] ${builtin.file} 的前缀是「${file.prefix}」，与清单里写的「${builtin.prefix}」不一致；以文件为准`,
+        );
+      }
+      // ★ 「当前是哪一个」**必须写在装配之前**：`adoptModel()` 内部会刷新界面，
+      //   界面那一刻读的就是这个值。顺序反了的表现是「切到楼阁之后高亮的仍是
+      //   厅堂」——模型换对了，只有高亮慢一拍。详见 `commitBuiltinLoad()` 的说明。
+      commitBuiltinLoad(
         file.prefix,
-        `程序生成厅堂 · ${file.components.length} 个构件 · 构件名遵循命名规范`,
-        true,
+        () => adoptModel(buildModelGroup(file), file.prefix, builtin.formName, true),
+        (id) => { currentBuiltinId = id; },
       );
-      toast('已加载程序生成的厅堂模型');
+      toast(`已载入${builtin.buttonLabel}`, 'ok');
     })
     .catch((err) => {
       console.error(err);
       loading.classList.add('hidden');
       byId<HTMLElement>('model-status').textContent = '模型载入失败';
-      toast('未找到 demohall.geometry.json，请先运行 npm run gen:model');
+      // ★ 「去跑哪条命令」写清楚：两个形制各有自己的产出脚本，笼统地说
+      //   「重新生成模型」会让作者去跑错的那一条，然后发现「跑了也没用」。
+      toast(`未找到 ${builtin.file}，请先运行 ${GEN_COMMAND[id]}`, 'err');
     });
 }
 
+// ── 外部模型导入 ─────────────────────────────────────────────────
+//
+// 这一条路径被重写过一次，因为第一版让作者无法自己解决问题：
+//
+//   ① 失败时只弹一句「请检查文件格式」，而加载器抛出的真实原因（Draco 压缩、
+//      KTX2 贴图、旧版 glTF）全都被 `console.error` 吞掉了；
+//   ② 没有进度，30 MB 的模型让界面长时间看起来像卡死；
+//   ③ 不做尺度归一化——Blender 里 33 米高的城堡在这个 12 米厅堂的场景里直接
+//      被雾吃掉，作者看到的是「加载成功 + 一片灰」；
+//   ④ 换模型不释放旧模型，显存只增不减。
+//
+// 现在这四件事分别由 `external-file.ts`（预检与错误翻译）、`onProgress`、
+// `normalize.ts`（归一化与释放）负责，本函数只负责把它们串起来。
+
+/** 归一化后最长边的目标长度（米）。与生成厅堂的 12.76 m 同量级。 */
+const IMPORT_TARGET_MAX_DIMENSION = 12;
+
+/**
+ * 导入区的当前状态。
+ *
+ * **为什么单独一个变量而不是塞进 store**：它描述的是「这次导入进行到哪一步」，
+ * 属于界面过程状态；而 store 存的是「当前模型是什么」，属于业务状态。混在一起
+ * 会让「模型已经加载好了、但导入报告还停在读取中」这种自相矛盾的状态变得可能。
+ */
+let importView: ImportView = { kind: 'idle' };
+
+function setImportView(next: ImportView): void {
+  importView = next;
+  inspector.render();
+}
+
+function reportImportFailure(failure: LoadFailure): void {
+  loading.classList.add('hidden');
+  byId<HTMLElement>('model-status').textContent = failure.message;
+  // 结论进 toast（会消失），**结论 + 该怎么办**留在「模型」页签的导入报告里
+  toast(failure.message, 'err');
+  setImportView({ kind: 'failure', failure });
+  refreshAll();
+}
+
 function loadExternalModel(file: File): void {
-  const url = URL.createObjectURL(file);
-  loading.classList.remove('hidden');
-  loading.textContent = `正在加载 ${file.name}…`;
+  const startedAt = performance.now();
+  const extension = fileExtension(file.name);
   const prefix = modelPrefixFromFileName(file.name);
 
-  new GLTFLoader().load(
-    url,
+  loading.classList.remove('hidden');
+  loading.textContent = `正在读取 ${file.name}…`;
+  setImportView({ kind: 'working', text: `正在读取 ${file.name}…` });
+
+  // ① 先看扩展名。`.obj` / `.fbx` / `.stl` 是导出时最常见的「选错格式」，
+  //    在真正读文件之前就拦下来，不必等解析器报一句看不懂的错。
+  if (extension !== 'glb' && extension !== 'gltf') {
+    reportImportFailure({
+      message: extension
+        ? `不支持 .${extension} 格式，只能导入 glTF（.glb / .gltf）。`
+        : '这个文件没有扩展名，无法判断格式；只能导入 .glb / .gltf。',
+      hint:
+        extension === 'obj' || extension === 'fbx' || extension === 'stl' || extension === 'dae'
+          ? '请在建模工具里把模型导出为「glTF 2.0 二进制（.glb）」，再选那个文件。'
+          : '请确认文件是从 glTF 2.0 导出的，扩展名是 .glb 或 .gltf。',
+    });
+    return;
+  }
+
+  // ② 读字节并预检。`.gltf` 是文本、`.glb` 是二进制，两条路径共用同一套
+  //    「外部资源 / 不支持的扩展」检查（`inspectGltfJson`）。
+  //
+  //    ★ 读取本身是有进度的，而**进度条要挂在读取上而不是解析上**：
+  //      `GLTFLoader.parse()` 是一次同步的大活儿，中间没有任何回调点；真正
+  //      耗时的是把几十 MB 从磁盘搬进内存。挂在 `FileReader` 上才有东西可显示。
+  const reader = new FileReader();
+  reader.addEventListener('progress', (event) => {
+    if (!event.lengthComputable) return;
+    const percent = Math.round((event.loaded / event.total) * 100);
+    loading.textContent = `正在读取 ${file.name}… ${percent}%（${(event.loaded / 1048576).toFixed(1)} / ${(event.total / 1048576).toFixed(1)} MB）`;
+  });
+  reader.addEventListener('error', () => {
+    reportImportFailure(describeLoadFailure(file.name, 'error', file.size));
+  });
+  reader.addEventListener('load', () => {
+    const check =
+      extension === 'gltf'
+        ? inspectGltfText(typeof reader.result === 'string' ? reader.result : null)
+        : inspectGlbBytes(reader.result instanceof ArrayBuffer ? reader.result : null);
+
+    if (!check.ok) {
+      reportImportFailure({ message: check.message ?? '这个文件读不出有效内容。', hint: check.hint ?? '' });
+      return;
+    }
+
+    // 交给 GLTFLoader。`.gltf` 传文本、`.glb` 传 ArrayBuffer——`parse()` 两种都收，
+    // 但传错类型时它只会静默走不通，所以这里显式分支。
+    const payload = extension === 'gltf' ? String(reader.result) : (reader.result as ArrayBuffer);
+    parseExternalModel(payload, file, prefix, startedAt);
+  });
+
+  if (extension === 'gltf') reader.readAsText(file);
+  else reader.readAsArrayBuffer(file);
+}
+
+/** 预检通过之后才真正交给 GLTFLoader 解析。 */
+function parseExternalModel(
+  payload: ArrayBuffer | string,
+  file: File,
+  prefix: string,
+  startedAt: number,
+): void {
+  // 用已读到的字节/文本而不是 object URL：`URL.createObjectURL` 造出的地址一旦
+  // 提前 revoke，加载器读到的就是空响应，而错误信息只会说「读取失败」。既然内容
+  // 已在手上，直接 parse 少一个失效点，也少一次内存拷贝。
+  new GLTFLoader().parse(
+    payload,
+    '',
     (gltf) => {
-      adoptModel(
-        gltf.scene,
+      loading.textContent = `正在整理 ${file.name} 的构件…`;
+
+      // ★ 归一化必须发生在 `registerModel` 之前：注册时会用世界坐标把每个构件的
+      //   AABB 烘焙进去，先归一化，下游拿到的几何才与相机在同一套坐标系里。
+      const normalized = normalizeExternalModel(gltf.scene, {
+        targetMaxDimension: IMPORT_TARGET_MAX_DIMENSION,
+        groundY: viewport.ground.position.y,
+      });
+
+      // ★ 导入外部模型之后，「当前是哪个内置形制」这个问题就没有答案了——
+      //   场上站着的是作者自己的模型。传一个认不出的 prefix，让面板上的两个
+      //   按钮都不高亮；**同样写在装配之前**（理由同 `commitBuiltinLoad`）。
+      const { componentCount, summary } = commitBuiltinLoad(
         prefix,
-        `${file.name} · 外部模型（构件名多半不合规范，语义会显示为 unknown）`,
-        false,
+        () => adoptModel(
+          gltf.scene,
+          prefix,
+          `${file.name} · 外部模型 · 构件名不合命名规范（语义显示为 unknown）`,
+          false,
+        ),
+        (id) => { currentBuiltinId = id; },
       );
-      URL.revokeObjectURL(url);
-      toast('模型加载成功');
+
+      setImportView({
+        kind: 'success',
+        report: {
+          fileName: file.name,
+          fileSize: file.size,
+          originalMaxDimension: normalized.originalMaxDimension,
+          scale: normalized.scale,
+          targetMaxDimension: IMPORT_TARGET_MAX_DIMENSION,
+          nameHeadline: summary.headline,
+          unknownKindWords: summary.unknownKindWords,
+          distinctWarningCount: summary.distinctWarnings.length,
+          elapsedMs: Math.round(performance.now() - startedAt),
+        },
+      });
+
+      toast(`模型加载成功：${componentCount} 个构件，用时 ${Math.round(performance.now() - startedAt)} ms`, 'ok');
     },
-    undefined,
     (error) => {
-      console.error(error);
-      loading.classList.add('hidden');
-      toast('模型加载失败，请检查文件格式');
-      URL.revokeObjectURL(url);
+      console.error('[GLTFLoader]', error);
+      reportImportFailure(describeLoadFailure(file.name, error, file.size));
     },
   );
 }
@@ -836,7 +1113,7 @@ function adoptStoryboard(board: Storyboard): void {
   const compatibility = cmd.checkCompatibility(ctx);
   if (!compatibility.compatible) {
     byId<HTMLElement>('dirty-indicator').textContent = '⚠ 当前分镜与模型不匹配';
-    toast(compatibility.reason);
+    toast(compatibility.reason, 'warn');
   }
   // 载入后把视口移到第一个步骤的机位，用户能立刻看到内容
   const first = board.steps.find((step) => step.camera);
@@ -879,7 +1156,7 @@ byId<HTMLButtonElement>('reset-camera').addEventListener('click', () => {
   if (!model) return;
   viewport.resetView(model.root);
   syncSceneSummary();
-  toast('已重置相机视角');
+  toast('已重置相机视角', 'ok');
 });
 
 // 标签页切换
@@ -894,6 +1171,9 @@ document.querySelectorAll<HTMLButtonElement>('.tab-button').forEach((button) => 
     });
     // 切到构件页时刷一次列表：期间可能发生了求解/预览，导致「步骤目标」标记变化
     refreshAll();
+    // 切到分镜页 → 把当前步骤滚进视野。面板在隐藏期间几何量全是 0，
+    // 自动滚动的机会只能在这里补（详见 step-panel.ts 的 revealActive）。
+    if (tab === 'steps') stepPanel.revealActive();
   });
 });
 
@@ -901,6 +1181,74 @@ window.addEventListener('resize', () => {
   viewport.resize();
   syncSceneSummary();
 });
+
+// ── 右栏宽度可拖拽 ──────────────────────────────────────────────
+//
+// **为什么要可拖拽**：右栏宽度不是一个能在代码里定死的数字——作者在写生成目标时
+// 想要宽一点、在核对构件名时想要窄一点。固定 330px（这一版之前的值）是「界面用
+// 起来很糟糕」的头号成因：扣掉两层内边距后正文只剩约 260px，所有说明文字都被挤
+// 成又窄又碎的小字。
+//
+// 宽度写进 `--rail-width` 这个 CSS 变量而不是直接改网格列宽：网格定义在样式表里，
+// 让 JS 记一份列宽的副本，两边一旦不同步就会出现「拖了没反应」这类难查的问题。
+// 持久化到 localStorage，作者下次打开还是他习惯的宽度。
+
+const RAIL_MIN_WIDTH = 320;
+const RAIL_MAX_WIDTH = 720;
+const RAIL_STORAGE_KEY = 'archcomposer.rail-width';
+
+function setRailWidth(px: number): void {
+  const clamped = Math.min(RAIL_MAX_WIDTH, Math.max(RAIL_MIN_WIDTH, px));
+  document.documentElement.style.setProperty('--rail-width', `${Math.round(clamped)}px`);
+  try {
+    window.localStorage.setItem(RAIL_STORAGE_KEY, String(Math.round(clamped)));
+  } catch {
+    // 隐私模式下 localStorage 会抛异常。拖拽本身照常工作，**不能因为存不了就失灵**。
+  }
+  viewport.resize();
+  syncSceneSummary();
+}
+
+const railResizer = byId<HTMLElement>('rail-resizer');
+let railDragging = false;
+
+railResizer.addEventListener('pointerdown', (event) => {
+  railDragging = true;
+  railResizer.classList.add('is-dragging');
+  railResizer.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+railResizer.addEventListener('pointermove', (event) => {
+  if (!railDragging) return;
+  setRailWidth(window.innerWidth - event.clientX - 22);
+});
+const endRailDrag = (): void => {
+  railDragging = false;
+  railResizer.classList.remove('is-dragging');
+};
+railResizer.addEventListener('pointerup', endRailDrag);
+railResizer.addEventListener('pointercancel', endRailDrag);
+// 键盘也能调（无障碍）：左右方向键每次 24px
+railResizer.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const current = railResizer.parentElement
+    ? railResizer.parentElement.querySelector<HTMLElement>('.side-panel')?.offsetWidth ?? 400
+    : 400;
+  setRailWidth(current + (event.key === 'ArrowLeft' ? 24 : -24));
+  event.preventDefault();
+});
+
+// 读回上次拖到的宽度。**只读数值，且做范围夹取**：localStorage 里的东西是外部
+// 输入，一个被改坏的字符串（或某次调试留下的 NaN）会让整个 `--rail-width`
+// 失效，界面上表现为右栏塌成 0 宽——比「宽度不记忆」严重得多。
+try {
+  const saved = Number(window.localStorage.getItem(RAIL_STORAGE_KEY));
+  if (Number.isFinite(saved) && saved >= RAIL_MIN_WIDTH && saved <= RAIL_MAX_WIDTH) {
+    document.documentElement.style.setProperty('--rail-width', `${Math.round(saved)}px`);
+  }
+} catch {
+  // 读不到就用样式表里的默认值
+}
 
 // 渲染循环
 function animate(): void {
@@ -962,7 +1310,7 @@ stores.settings.set((s) => ({
 
 viewport.resize();
 animate();
-loadGeneratedHall();
+loadBuiltinModel(DEFAULT_BUILTIN_ID);
 refreshAll();
 
 // 启动时自动探一次代理：作者打开「大模型设置」就能看到结论，
@@ -973,6 +1321,8 @@ void probeLlmProxy(stores.settings.get().llm.endpoint).then((result) => {
     proxyReachable: result.reachable,
     proxyHasKey: result.hasServerKey,
     proxyNote: result.note,
+    proxyUpstream: result.upstream,
+    proxyDefaultModel: result.defaultModel,
   }));
   settingsPanel.render();
 });

@@ -57,15 +57,37 @@ export interface ModelState {
   prefix: string;
   label: string;
   componentCount: number;
-  /** 语义解析报告里的警告数（外部 GLB 通常很多） */
+  /** 语义解析报告里的原始警告数（外部 GLB 通常是构件数的倍数） */
   nameWarningCount: number;
+  /**
+   * ★ 命名报告的一句话结论，如「5 个构件名都不在词表内」。
+   *
+   * **为什么不直接把 `nameWarningCount` 显示出来**：那个数字是构件数的倍数
+   * （5 个构件能报 26 条），摆在顶栏上既吓人又无用——作者既不知道是什么问题，
+   * 也不知道该不该管。一句话结论是同样诚实的表达，但可读、可行动。
+   */
+  nameHeadline: string;
+  /** 去重后的告警条数（真实的「有几种问题」） */
+  distinctWarningCount: number;
+  /** 词表外的类型词（去重），如外部模型里的 `castle` */
+  unknownKindWords: string[];
   duplicateCount: number;
   ready: boolean;
 }
 
 export function createModelStore(): Store<ModelState> {
   return new Store<ModelState>(
-    { prefix: '', label: '尚未加载模型', componentCount: 0, nameWarningCount: 0, duplicateCount: 0, ready: false },
+    {
+      prefix: '',
+      label: '尚未加载模型',
+      componentCount: 0,
+      nameWarningCount: 0,
+      nameHeadline: '',
+      distinctWarningCount: 0,
+      unknownKindWords: [],
+      duplicateCount: 0,
+      ready: false,
+    },
     'model',
   );
 }
@@ -191,6 +213,10 @@ export interface SettingsState {
   proxyReachable: boolean | null;
   proxyHasKey: boolean;
   proxyNote: string;
+  /** 代理当前转发到哪（探活得到；空串=未探到） */
+  proxyUpstream: string;
+  /** 代理侧的默认模型名 */
+  proxyDefaultModel: string;
 }
 
 export function createSettingsStore(): Store<SettingsState> {
@@ -198,7 +224,7 @@ export function createSettingsStore(): Store<SettingsState> {
     {
       llm: {
         endpoint: '/api/llm',
-        model: 'deepseek-chat',
+        model: 'deepseek-flash',
         apiKey: '',
         temperature: 0.4,
         timeoutMs: 60000,
@@ -206,6 +232,8 @@ export function createSettingsStore(): Store<SettingsState> {
       proxyReachable: null,
       proxyHasKey: false,
       proxyNote: '尚未探活',
+      proxyUpstream: '',
+      proxyDefaultModel: '',
     },
     'settings',
   );

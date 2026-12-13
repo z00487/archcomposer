@@ -14,6 +14,20 @@
  * （`app/llm/`）。面板只做三件事：收集输入、把结果画出来、把点击转成回调。
  * 这条纪律的回报是——「什么是合法的指令」「什么算高置信度」这些问题在界面上
  * 永远只有一个答案：不用界面回答。
+ *
+ * ── 关于这一版的版式调整 ────────────────────────────────────────
+ *
+ * 第一版被反馈「右侧 UI 用起来很糟糕」。问题不在配色或间距，而在**信息密度**：
+ * 三个功能块各挂一段 80 字的设计理由，常驻显示；结果区又会再吐一段解释。
+ * 作者想做的是点一个按钮，却要先穿过一篇产品文档。
+ *
+ * 处理办法不是删掉理由——那是设计意图的证据，答辩时要给人看——而是**分层**：
+ *   - 每个功能块用一张卡（`.studio-block`）包住，标题一行说清「这一步做什么」；
+ *   - 完整理由收进 `<details class="hint">`，想看的人自己展开；
+ *   - 结果区的解释保留（那是「系统理解成了什么」的证据，不能省），但字号与
+ *     行距按正文处理，不再是 9px 的小字。
+ *
+ * 这三条都不涉及业务判断，因此仍然完全落在 L5 的职责范围内。
  */
 import type { GenerationStore, LanguageStore } from '../../app/stores/stores.ts';
 import type { GenerationDraft } from '../../domain/generator/types.ts';
@@ -52,6 +66,16 @@ export interface StudioPanelDeps {
 export interface StudioPanel {
   root: HTMLElement;
   render(): void;
+}
+
+/** 一行摘要常驻 + 完整理由折叠。理由不删，只是不再挡路。 */
+function hint(summary: string, paragraphs: string[], open = false): HTMLElement {
+  const node = el('details', { class: 'hint' }, [
+    el('summary', { text: summary }),
+    ...paragraphs.map((text) => el('p', { text })),
+  ]) as HTMLDetailsElement;
+  if (open) node.open = true;
+  return node;
 }
 
 export function createStudioPanel(deps: StudioPanelDeps): StudioPanel {
@@ -123,24 +147,31 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
       el('strong', { text: '生成讲解' }),
       el('span', { class: 'live-label', text: '01' }),
     ]),
-    el('p', {
-      class: 'muted small',
-      text: '写清讲解目标和观众，系统会组织知识点、匹配构件、安排顺序，并逐条求解机位。生成结果追加在现有分镜之后——不会覆盖你已经编好的内容。',
-    }),
-    goalInput,
-    audienceInput,
-    el('div', { class: 'studio-row' }, [
-      el('label', { class: 'studio-inline', for: 'gen-minutes' }, [
-        el('span', { text: '时长' }),
-        minutesInput,
-        el('span', { text: '分钟' }),
+    el('div', { class: 'studio-block' }, [
+      el('div', { class: 'studio-block-title' }, [
+        el('span', { class: 'step-index', text: '1' }),
+        el('span', { text: '说清讲什么、讲给谁听' }),
       ]),
-      el('label', { class: 'studio-inline studio-toggle', for: 'gen-use-llm' }, [
-        useLlmToggle,
-        el('span', { text: '用大模型' }),
+      goalInput,
+      audienceInput,
+      el('div', { class: 'studio-row' }, [
+        el('label', { class: 'studio-inline', for: 'gen-minutes' }, [
+          el('span', { text: '时长' }),
+          minutesInput,
+          el('span', { text: '分钟' }),
+        ]),
+        el('label', { class: 'studio-inline studio-toggle', for: 'gen-use-llm' }, [
+          useLlmToggle,
+          el('span', { text: '用大模型' }),
+        ]),
       ]),
+      generateButton,
     ]),
-    generateButton,
+    hint('它是怎么排的？会不会覆盖我已经编好的内容？', [
+      '写清讲解目标和观众，系统会组织知识点、匹配构件、安排顺序，并逐条求解机位。',
+      '生成结果**追加在现有分镜之后**，不会覆盖你已经编好的内容——草稿要先点「采纳」才会落成真实步骤，在此之前它可以随时丢弃。',
+      '不勾「用大模型」时走离线建筑知识表：内容更模板化，但不联网、结果确定、随时可用。',
+    ]),
     draftHost,
   ]);
 
@@ -157,6 +188,8 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
   function render(): void {
     const state = deps.generation.get();
     generateButton.disabled = state.running;
+    generateButton.classList.toggle('is-busy', state.running);
+    generateButton.setAttribute('aria-busy', state.running ? 'true' : 'false');
     generateButton.textContent = state.running ? '正在生成…' : '生成讲解草稿';
     fill(draftHost, [renderDraft(state.draft, state.source, state.error)]);
   }
@@ -250,25 +283,32 @@ function createLanguageSection(deps: StudioPanelDeps): Section {
       el('strong', { text: '用一句话改' }),
       el('span', { class: 'live-label', text: '03' }),
     ]),
-    el('p', {
-      class: 'muted small',
-      text: '先说一句要改什么。系统先解析、不执行，把它的理解摆给你核对——理解错了就换句话，而不是改了再撤销。',
-    }),
-    instructionInput,
-    parseButton,
-    parsedHost,
-    el('div', { class: 'studio-divider' }),
-    el('div', { class: 'section-title' }, [
-      el('strong', { text: '给点反馈' }),
-      el('span', { class: 'live-label', text: '反馈' }),
+    el('div', { class: 'studio-block' }, [
+      el('div', { class: 'studio-block-title' }, [
+        el('span', { class: 'step-index', text: '2' }),
+        el('span', { text: '要改什么' }),
+      ]),
+      instructionInput,
+      parseButton,
+      parsedHost,
     ]),
-    el('p', {
-      class: 'muted small',
-      text: '反馈不会被拿来猜一个机位就改掉。系统先判断问题出在内容、目标、视角还是节奏上，再给出对应的调法——「讲得太复杂」这类问题它不会替你改写旁白。',
-    }),
-    feedbackInput,
-    feedbackButton,
-    feedbackHost,
+    hint('为什么是「先解析、不执行」？', [
+      '先说一句要改什么。系统**先解析、不执行**，把它的理解摆给你核对——理解错了就换句话，而不是改了再撤销。',
+      '可以用「第几步」指位置，也可以直接说构件名（斗拱、柱子、屋顶…）。一次说几件事也行，系统逐条列出哪条做了、哪条没做、为什么没做。',
+    ]),
+    el('div', { class: 'studio-block' }, [
+      el('div', { class: 'studio-block-title' }, [
+        el('span', { class: 'step-index', text: '3' }),
+        el('span', { text: '哪里不对劲' }),
+      ]),
+      feedbackInput,
+      feedbackButton,
+      feedbackHost,
+    ]),
+    hint('「讲得太复杂」这种话，它会替我改吗？', [
+      '不会，而且这是设计边界。系统先判断问题出在内容、目标、视角还是节奏上，再给出对应的调法。',
+      '视角类问题（「这个视角看不清斗拱」）有可执行动作，会给一个「按这个调一下」的按钮；内容类问题（「讲得太复杂」）没有可自动执行的动作——讲什么由你决定，系统只会说明这一点，不会替你改写旁白。',
+    ]),
   ]);
 
   const submitParse = (): void => deps.onParseInstruction(instructionInput.value);

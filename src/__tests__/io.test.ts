@@ -60,8 +60,14 @@ describe('序列化', () => {
   });
 
   it('稳定输出：同一分镜两次序列化除时间戳外一致', () => {
-    const a = serializeStoryboard(sampleBoard()).replace(/"updatedAt":"[^"]+"/, '');
-    const b = serializeStoryboard(sampleBoard()).replace(/"updatedAt":"[^"]+"/, '');
+    // ⚠️ 正则里必须有 `\s*`：`stableStringify` 是 `JSON.stringify(v, null, 2)`，
+    //    冒号后面带一个空格（`"updatedAt": "…"`）。原来写的是 `"updatedAt":"…"`，
+    //    **一次都没匹配上**，时间戳根本没被抹掉。于是这条测试只在「两次调用恰好
+    //    落在同一毫秒」时通过——单独跑几乎必过，全量并行跑（13 个 worker 抢 CPU）
+    //    偶发失败，看起来像随机红。这里补上空格匹配，让它真正只比较时间戳之外的部分。
+    const stripTimestamp = (text: string): string => text.replace(/"updatedAt"\s*:\s*"[^"]*"/, '');
+    const a = stripTimestamp(serializeStoryboard(sampleBoard()));
+    const b = stripTimestamp(serializeStoryboard(sampleBoard()));
     expect(a).toBe(b);
   });
 });
