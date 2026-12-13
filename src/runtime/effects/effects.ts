@@ -111,7 +111,6 @@ export class EffectManager {
         m.emissive.copy(snapshot?.emissive ?? new THREE.Color(0));
         m.emissiveIntensity = snapshot?.emissiveIntensity ?? 1;
       }
-      material.needsUpdate = true;
     }
     if (enabled) this.highlighted.add(object);
     else this.highlighted.delete(object);
@@ -120,11 +119,14 @@ export class EffectManager {
   setOpacity(object: THREE.Object3D, opacity: number): void {
     this.remember(object);
     for (const material of materialsOf(object)) {
-      material.transparent = opacity < 1;
+      const nextTransparent = opacity < 1;
+      const transparentChanged = material.transparent !== nextTransparent;
+      material.transparent = nextTransparent;
       material.opacity = opacity;
       // depthWrite 必须跟着走：半透明还写深度会导致自身的背面被裁掉，出现「空洞」
       material.depthWrite = opacity >= 1;
-      material.needsUpdate = true;
+      // 仅在 transparent 开关翻转时才需重新编译着色器程序
+      if (transparentChanged) material.needsUpdate = true;
     }
   }
 
@@ -142,10 +144,11 @@ export class EffectManager {
       if (state.emissiveIntensity !== undefined && 'emissiveIntensity' in material) {
         material.emissiveIntensity = state.emissiveIntensity;
       }
+      const transparentChanged = material.transparent !== state.transparent;
       material.opacity = state.opacity;
       material.transparent = state.transparent;
       material.depthWrite = state.depthWrite;
-      material.needsUpdate = true;
+      if (transparentChanged) material.needsUpdate = true;
     }
     object.visible = true;
     this.highlighted.delete(object);

@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 import './style.css';
 
@@ -28,9 +29,12 @@ import {
   fileExtension,
   inspectGlbBytes,
   inspectGltfText,
+  inspectObjText,
   type LoadFailure,
 } from './runtime/model/external-file.ts';
-import { Viewport } from './runtime/scene/viewport.ts';
+import { parseObjModel } from './runtime/model/obj-loader.ts';
+import { parseBuildingNetLabelJson } from './runtime/model/buildingnet.ts';
+import { Viewport, type LightingPreset } from './runtime/scene/viewport.ts';
 import { EffectManager } from './runtime/effects/effects.ts';
 import { Picker } from './runtime/picking/picker.ts';
 import { DemoRecorder } from './runtime/demo/recorder.ts';
@@ -42,7 +46,6 @@ import { suggestRemedies, evaluateFidelity } from './domain/fidelity/fidelity.ts
 import type { ConstraintConflict } from './domain/types/solver.ts';
 import type { Storyboard } from './domain/types/storyboard.ts';
 import {
-  deriveSemantics,
   modelPrefixFromFileName,
   summarizeNameReport,
   type NameReportSummary,
@@ -51,11 +54,18 @@ import { orbitMotion } from './domain/types/motion.ts';
 import { parseEditInstruction } from './domain/language/instructions.ts';
 import { diagnoseFeedback } from './domain/language/feedback.ts';
 import {
-  DEFAULT_BUILTIN_ID,
   builtinById,
+  builtinByPrefix,
   commitBuiltinLoad,
   type BuiltinModelId,
 } from './runtime/model/builtin.ts';
+import {
+  DEFAULT_SHOWCASE_ID,
+  showcaseById,
+  showcaseByPrefix,
+  type ShowcaseModelId,
+} from './runtime/model/showcase.ts';
+import { applyExternalSemantics, applyShowcaseSemantics } from './runtime/model/semantic-mapper.ts';
 
 // L4
 import { createAppStores, activeStep } from './app/stores/stores.ts';
@@ -63,10 +73,9 @@ import * as cmd from './app/commands/commands.ts';
 import { computeContextIds } from './domain/solver/context.ts';
 import { createPlaybackController } from './app/playback/playback.ts';
 import { downloadStoryboard, readStoryboardFile, loadExampleStoryboard, estimateSize } from './app/io/io.ts';
-import { parseStoryboard } from './app/io/io.ts';
 import { generateDraft } from './app/generate/generate.ts';
 import { loadLlmSettings, saveLlmSettings } from './app/llm/settings-store.ts';
-import { probeLlmProxy } from './app/llm/client.ts';
+import { DEFAULT_LLM_SETTINGS, probeLlmProxy } from './app/llm/client.ts';
 
 // L5
 import { byId, fill } from './ui/components/dom.ts';
@@ -77,34 +86,73 @@ import { createStudioPanel } from './ui/panels/studio-panel.ts';
 import { createSettingsPanel } from './ui/panels/settings-panel.ts';
 import { createTimeline } from './ui/timeline/timeline.ts';
 import { createIntentDialog } from './ui/intent/intent-dialog.ts';
+import type { BuildingNetBrowserView } from './ui/panels/inspector-panel.ts';
 
 // ── 1. 界面骨架 ─────────────────────────────────────────────────
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header class="topbar">
-    <div class="brand-mark">A</div>
-    <div class="brand-copy"><strong>ArchComposer</strong><span>建筑三维可视化解说编创</span></div>
-    <div class="top-status"><i></i> <span id="model-status">正在载入模型…</span></div>
+    <div class="brand-mark" aria-hidden="true">A</div>
+    <div class="brand-copy">
+      <strong>ArchComposer</strong>
+      <span class="brand-badge">STUDIO</span>
+      <span id="scene-subtitle">正在载入建筑场景…</span>
+    </div>
+    <div class="top-meta">
+      <span class="meta-pill" id="object-count">构件 0</span>
+      <span class="meta-warn" id="dirty-indicator"></span>
+    </div>
+    <div class="top-actions">
+      <div class="top-status"><i></i> <span id="model-status">准备场景中…</span></div>
+      <div class="shortcut-wrap">
+        <button id="shortcut-toggle" class="studio-ghost-btn" type="button" aria-expanded="false" aria-controls="shortcut-popover">快捷键</button>
+        <div id="shortcut-popover" class="shortcut-popover" hidden>
+          <strong>视口与导演快捷键</strong>
+          <div><span>旋转 / 平移 / 缩放</span><kbd>左键 / 右键 / 滚轮</kbd></div>
+          <div><span>拾取目标构件</span><kbd>左键单击</kbd></div>
+          <div><span>播放 / 暂停分镜</span><kbd>Space</kbd></div>
+          <div><span>重置机位视角</span><kbd>R</kbd></div>
+          <div><span>取消选中 / 关弹层</span><kbd>Esc</kbd></div>
+        </div>
+      </div>
+    </div>
   </header>
   <main class="workspace">
     <section class="viewport-panel">
-      <div class="viewport-head">
-        <div><strong>三维场景</strong><span id="scene-subtitle">示例建筑 · 可交互预览</span></div>
-        <div class="viewport-status">
-          <span id="object-count">构件 0</span>
-          <button id="reset-camera" class="quiet-button" type="button">⟲ 重置视角</button>
-        </div>
-      </div>
       <div id="viewport" class="viewport">
-        <div class="viewport-hint">左键拖动旋转 · 滚轮缩放 · 右键平移 · 点击构件选中</div>
-        <div id="loading" class="loading">正在构建三维场景…</div>
+        <div id="viewport-slate" class="viewport-slate" hidden>
+          <span id="slate-badge" class="slate-badge"></span>
+          <strong id="slate-title"></strong>
+        </div>
+        <div class="viewport-tools" role="toolbar" aria-label="视角预设、日照与参考选项">
+          <button class="viewport-tool" type="button" data-view="south" title="正南立面">南</button>
+          <button class="viewport-tool" type="button" data-view="east" title="东侧立面">东</button>
+          <button class="viewport-tool" type="button" data-view="north" title="正北背面">北</button>
+          <button class="viewport-tool" type="button" data-view="west" title="西侧立面">西</button>
+          <button class="viewport-tool" type="button" data-view="top" title="顶部俯视">顶</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="viewport-tool is-active" type="button" data-lighting="day" title="晴朗建筑日光">晴日</button>
+          <button class="viewport-tool" type="button" data-lighting="sunset" title="暖金黄昏斜阳">黄昏</button>
+          <button class="viewport-tool" type="button" data-lighting="studio" title="展示棚柔光">棚拍</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="viewport-tool" type="button" id="toggle-ao" aria-pressed="false" title="开启或关闭环境光遮蔽 (GTAO)">AO</button>
+          <button id="reset-camera" class="viewport-tool" type="button" title="重置视角 (R)">⟲ 重置</button>
+          <button class="viewport-tool" type="button" id="toggle-grid" aria-pressed="false" title="显示或隐藏地面网格">网格</button>
+        </div>
+        <div id="selection-hud" class="selection-hud" hidden>
+          <div class="selection-hud-info">
+            <strong id="hud-name"></strong>
+            <span id="hud-kind" class="hud-pill"></span>
+          </div>
+          <div class="selection-hud-actions">
+            <button id="hud-highlight" class="hud-btn" type="button">✦ 高亮</button>
+            <button id="hud-hide" class="hud-btn" type="button">◉ 隐藏</button>
+            <button id="hud-add-step" class="hud-btn primary" type="button">＋ 建镜头</button>
+          </div>
+        </div>
+        <div id="loading" class="loading">正在构建三维建筑舞台…</div>
         <div id="toast" class="toast"></div>
-      </div>
-      <div class="viewport-footer">
-        <span><b class="dot blue"></b> 左键选择构件</span>
-        <span><b class="dot orange"></b> 橙色表示当前选中</span>
-        <span id="dirty-indicator"></span>
       </div>
       <div id="timeline-host"></div>
     </section>
@@ -112,10 +160,10 @@ app.innerHTML = `
          aria-label="拖动调整右侧面板宽度" tabindex="0"></div>
     <aside class="side-panel">
       <div class="tabs" role="tablist">
-        <button class="tab-button active" data-tab="studio" type="button" role="tab">创作</button>
-        <button class="tab-button" data-tab="steps" type="button" role="tab">分镜</button>
-        <button class="tab-button" data-tab="components" type="button" role="tab">构件</button>
-        <button class="tab-button" data-tab="model" type="button" role="tab">模型</button>
+        <button class="tab-button active" data-tab="studio" type="button" role="tab">编创台</button>
+        <button class="tab-button" data-tab="steps" type="button" role="tab">分镜 <span class="tab-badge" id="tab-badge-steps" hidden>0</span></button>
+        <button class="tab-button" data-tab="components" type="button" role="tab">构件 <span class="tab-badge" id="tab-badge-components" hidden>0</span></button>
+        <button class="tab-button" data-tab="model" type="button" role="tab">场景库</button>
       </div>
       <div class="tab-panel" data-panel="studio" id="panel-studio"></div>
       <div class="tab-panel" data-panel="steps" id="panel-steps" hidden></div>
@@ -123,10 +171,6 @@ app.innerHTML = `
       <div class="tab-panel" data-panel="model" id="panel-model" hidden></div>
     </aside>
   </main>
-  <footer class="app-footer">
-    <span>ArchComposer · Three.js + TypeScript</span>
-    <span>生成 · 意图推断 · 意图保持重定向 · 自然语言编辑</span>
-  </footer>
 `;
 
 const viewportHost = byId<HTMLDivElement>('viewport');
@@ -372,9 +416,14 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
     intentDialog.open({ ...bundle, outcome: outcome.outcome });
     refreshAll();
   },
-  onPickModel: (file) => loadExternalModel(file),
+  onPickModel: (file, companionLabel, extraFiles) => loadExternalModel(file, companionLabel, extraFiles),
+  onSelectShowcase: (id) => loadShowcaseModel(id),
+  currentShowcase: () => currentShowcaseId,
   onSelectBuiltin: (id) => loadBuiltinModel(id),
   currentBuiltin: () => currentBuiltinId,
+  buildingNetState: () => bnState,
+  onSelectBuildingNet: (modelName) => loadBuildingNetModel(modelName),
+  onSearchBuildingNet: (query) => searchBuildingNet(query),
   // 面板不自己持有导入状态，每次 render 来问一次（与 saveInfo() 同一套写法）
   importState: () => importView,
 
@@ -430,30 +479,8 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
     };
   },
   onCommitToStep: () => {
-    const id = stores.selection.get().selectedId;
-    if (!id) {
-      toast('请先选择一个构件', 'warn');
-      return;
-    }
-    const stepId = cmd.addStepFromSelection(ctx);
-    if (!stepId) return;
-    // 把当前的视觉状态（高亮/透明度/隐藏）写进这一步
-    const captured = effects.capture();
-    const step = stores.storyboard.get().storyboard.steps.find((s) => s.id === stepId);
-    if (step) {
-      cmd.updateStepText(ctx, stepId, { title: step.title });
-      const next = {
-        ...stores.storyboard.get().storyboard,
-        steps: stores.storyboard.get().storyboard.steps.map((s) =>
-          s.id === stepId
-            ? { ...s, effects: captured, camera: viewport.getPose(), solve: 'solved' as const, solveNote: '机位与视觉状态来自当前视口' }
-            : s,
-        ),
-      };
-      stores.storyboard.set((s) => ({ ...s, storyboard: next }));
-    }
-    toast('已把当前视觉状态记入新步骤', 'ok');
-    refreshAll();
+    const stepId = cmd.commitCurrentViewToStep(ctx, viewport.getPose(), effects.capture());
+    if (stepId) refreshAll();
   },
 };
 
@@ -463,7 +490,7 @@ const timeline = createTimeline({
   storyboard: stores.storyboard,
   playback: stores.playback,
   onPlay: () => {
-    playback.play(0);
+    playback.play();
     refreshAll();
   },
   onPause: () => {
@@ -538,6 +565,7 @@ const studioPanel = createStudioPanel({
     void generateDraft(input, {
       scene: () => stores.scene.get().summary,
       settings: () => stores.settings.get().llm,
+      modelLabel: () => stores.model.get().label,
     })
       .then((outcome) => {
         stores.generation.set(() => ({
@@ -670,6 +698,10 @@ const settingsPanel = createSettingsPanel({
     void probeLlmProxy(endpoint).then((result) => {
       stores.settings.set((s) => ({
         ...s,
+        llm:
+          result.reachable && result.defaultModel && s.llm.model === DEFAULT_LLM_SETTINGS.model
+            ? { ...s.llm, model: result.defaultModel }
+            : s.llm,
         proxyReachable: result.reachable,
         proxyHasKey: result.hasServerKey,
         proxyNote: result.note,
@@ -685,12 +717,10 @@ const settingsPanel = createSettingsPanel({
 // ── 4. 行为 ─────────────────────────────────────────────────────
 function pickComponent(id: string | null): void {
   selectComponent(id);
-  const step = activeStep(stores.storyboard.get());
   if (recorder.recording) {
     if (id) recorder.select(id);
     else recorder.deselect();
   }
-  void step;
 }
 
 function selectComponent(id: string | null): void {
@@ -810,6 +840,23 @@ function adoptModel(
   syncSceneSummary();
   byId<HTMLElement>('scene-subtitle').textContent = fullLabel;
   byId<HTMLElement>('object-count').textContent = `构件 ${model.components.length}`;
+
+  const matchedShowcase = showcaseByPrefix(model.prefix);
+  const matchedBuiltin = builtinByPrefix(model.prefix);
+  const slateNode = byId<HTMLElement>('viewport-slate');
+  const slateBadge = byId<HTMLElement>('slate-badge');
+  const slateTitle = byId<HTMLElement>('slate-title');
+  slateNode.hidden = false;
+  if (matchedShowcase) {
+    slateBadge.textContent = matchedShowcase.badge;
+    slateTitle.textContent = matchedShowcase.title;
+  } else if (matchedBuiltin) {
+    slateBadge.textContent = matchedBuiltin.badge;
+    slateTitle.textContent = matchedBuiltin.buttonLabel;
+  } else {
+    slateBadge.textContent = label.includes('BuildingNet') ? 'BuildingNet' : '自定义资产';
+    slateTitle.textContent = label.replace(/\s*·\s*$/, '');
+  }
   // ★ 顶栏显示的是**去重后的结论**，不是原始告警条数。
   //
   //   原始条数是构件数的倍数（5 个构件就能报出 26 条），摆一个「语义告警 26」
@@ -818,7 +865,9 @@ function adoptModel(
   byId<HTMLElement>('model-status').textContent =
     summary.distinctWarnings.length === 0
       ? `${model.components.length} 个构件 · 命名规范 ✓`
-      : `${model.components.length} 个构件 · ${summary.headline}`;
+      : summary.headline.startsWith(`${model.components.length} 个构件`)
+        ? summary.headline
+        : `${model.components.length} 个构件 · ${summary.headline}`;
   loading.classList.add('hidden');
 
   selectComponent(null);
@@ -860,9 +909,96 @@ function syncSceneSummary(): void {
  *   此时高亮必须是厅堂。因此这个变量只在 `adoptModel()` 成功之后才写。
  */
 let currentBuiltinId: BuiltinModelId | null = null;
+let currentShowcaseId: ShowcaseModelId | null = null;
+let showcaseLoadToken = 0;
+
+let sharedDracoLoader: DRACOLoader | null = null;
+function createGltfLoader(): GLTFLoader {
+  if (!sharedDracoLoader) {
+    sharedDracoLoader = new DRACOLoader();
+    sharedDracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
+  }
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(sharedDracoLoader);
+  return loader;
+}
+
+function prepareShowcaseTree(root: THREE.Object3D): void {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (mesh.geometry && !mesh.geometry.getAttribute('normal')) {
+      mesh.geometry.computeVertexNormals();
+    }
+    const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+    for (const mat of mats) {
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.05);
+        mat.needsUpdate = true;
+      }
+    }
+  });
+}
+
+function loadShowcaseModel(id: ShowcaseModelId): void {
+  const item = showcaseById(id);
+  if (!item) {
+    toast(`未知的实景典藏模型「${id}」`, 'err');
+    return;
+  }
+  const token = ++showcaseLoadToken;
+  const startedAt = performance.now();
+
+  loading.classList.remove('hidden');
+  loading.textContent = `正在载入实景建筑「${item.title}」…`;
+
+  createGltfLoader().load(
+    `${import.meta.env.BASE_URL}${item.file}`,
+    (gltf) => {
+      if (token !== showcaseLoadToken) {
+        disposeModelTree(gltf.scene);
+        return;
+      }
+      loading.textContent = `正在装配「${item.title}」的高精网格与材质…`;
+      prepareShowcaseTree(gltf.scene);
+      normalizeExternalModel(gltf.scene, {
+        targetMaxDimension: item.targetMaxDimension,
+        groundY: viewport.ground.position.y + item.groundOffset,
+      });
+      applyShowcaseSemantics(gltf.scene, item.id);
+
+      currentShowcaseId = item.id;
+      currentBuiltinId = null;
+      bnState = { ...bnState, activeModel: null };
+      revokeBlobUrls();
+      setImportView({ kind: 'idle' });
+
+      const { componentCount } = adoptModel(gltf.scene, item.prefix, `${item.title} · 实景 GLB`, false);
+      toast(`已载入「${item.title}」（${componentCount} 个构件，用时 ${Math.round(performance.now() - startedAt)} ms）`, 'ok');
+    },
+    (event) => {
+      if (token !== showcaseLoadToken || !event.lengthComputable) return;
+      const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
+      loading.textContent = `正在下载实景建筑「${item.title}」… ${pct}%`;
+    },
+    (error) => {
+      if (token !== showcaseLoadToken) return;
+      console.error('[ShowcaseGLB]', error);
+      loading.classList.add('hidden');
+      byId<HTMLElement>('model-status').textContent = '实景模型载入失败';
+      const failure = describeLoadFailure(item.file, error, 0);
+      toast(`载入「${item.title}」失败：${failure.message}`, 'err');
+    },
+  );
+}
 
 /** 生成器脚本的命令名（错误提示里要指向具体那一条，而不是笼统的「重新生成模型」）。 */
 const GEN_COMMAND: Record<BuiltinModelId, string> = {
+  palace: 'npm run gen:landmarks',
+  rotunda: 'npm run gen:landmarks',
+  tower: 'npm run gen:landmarks',
+  pantheon: 'npm run gen:landmarks',
+  cathedral: 'npm run gen:landmarks',
   demohall: 'npm run gen:model',
   pavilion: 'npm run gen:pavilion',
 };
@@ -903,7 +1039,12 @@ function loadBuiltinModel(id: BuiltinModelId): void {
       //   厅堂」——模型换对了，只有高亮慢一拍。详见 `commitBuiltinLoad()` 的说明。
       commitBuiltinLoad(
         file.prefix,
-        () => adoptModel(buildModelGroup(file), file.prefix, builtin.formName, true),
+        () => {
+          currentShowcaseId = null;
+          bnState = { ...bnState, activeModel: null };
+          revokeBlobUrls();
+          return adoptModel(buildModelGroup(file), file.prefix, builtin.formName, true);
+        },
         (id) => { currentBuiltinId = id; },
       );
       toast(`已载入${builtin.buttonLabel}`, 'ok');
@@ -958,7 +1099,101 @@ function reportImportFailure(failure: LoadFailure): void {
   refreshAll();
 }
 
-function loadExternalModel(file: File): void {
+let bnState: BuildingNetBrowserView = {
+  available: false,
+  total: 0,
+  query: '',
+  loading: false,
+  activeModel: null,
+  models: [],
+};
+let bnSearchTimer = 0;
+
+function fetchBuildingNetCatalog(query = ''): void {
+  bnState = { ...bnState, query, loading: true };
+  fetch(`/api/buildingnet/list?q=${encodeURIComponent(query)}&limit=36`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: { available?: boolean; total?: number; models?: BuildingNetBrowserView['models'] } | null) => {
+      if (!data || !data.available) {
+        bnState = { ...bnState, available: false, loading: false, models: [] };
+      } else {
+        bnState = {
+          ...bnState,
+          available: true,
+          loading: false,
+          total: data.total ?? 0,
+          models: data.models ?? [],
+        };
+      }
+      inspector.render();
+    })
+    .catch(() => {
+      bnState = { ...bnState, available: false, loading: false };
+    });
+}
+
+function searchBuildingNet(query: string): void {
+  window.clearTimeout(bnSearchTimer);
+  bnState = { ...bnState, query };
+  bnSearchTimer = window.setTimeout(() => fetchBuildingNetCatalog(query), 160);
+}
+
+function encodeAssetPath(rawPath: string): string {
+  return rawPath
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter(Boolean)
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+}
+
+/** 从本地 BuildingNet 桥接服务一键加载 .obj + .mtl + 贴图 + 标签 JSON。 */
+function loadBuildingNetModel(modelName: string): void {
+  const startedAt = performance.now();
+  const prefix = modelPrefixFromFileName(`${modelName}.obj`);
+
+  loading.classList.remove('hidden');
+  loading.textContent = `正在载入 BuildingNet 建筑 ${modelName}…`;
+  setImportView({ kind: 'working', text: `正在读取 ${modelName}.obj 与材质贴图…` });
+
+  const objReq = fetch(`/api/buildingnet/asset/${encodeURIComponent(`${modelName}.obj`)}`).then((r) => {
+    if (!r.ok) throw new Error(`模型读取失败（HTTP ${r.status}）`);
+    return r.text();
+  });
+  const mtlReq = fetch(`/api/buildingnet/asset/${encodeURIComponent(`${modelName}.mtl`)}`)
+    .then((r) => (r.ok ? r.text() : null))
+    .catch(() => null);
+  const labelReq = fetch(`/api/buildingnet/labels/${encodeURIComponent(modelName)}`)
+    .then((r) => (r.ok ? r.text() : null))
+    .then((txt) => (txt ? parseBuildingNetLabelJson(txt) : null))
+    .catch(() => null);
+
+  void Promise.all([objReq, mtlReq, labelReq])
+    .then(([objText, mtlText, labelMap]) => {
+      loading.textContent = `正在解析 ${modelName} 的网格与材质…`;
+      revokeBlobUrls();
+      const group = parseObjModel(objText, {
+        labelMap,
+        mtlText,
+        resolveTextureUrl: (texPath) => `/api/buildingnet/asset/${encodeAssetPath(texPath)}`,
+      });
+      bnState = { ...bnState, activeModel: modelName };
+      const fakeFile = { name: `${modelName}.obj`, size: objText.length } as File;
+      finalizeExternalTree(group, fakeFile, prefix, startedAt, Boolean(labelMap));
+    })
+    .catch((err) => {
+      console.error('[BuildingNet]', err);
+      reportImportFailure(describeLoadFailure(`${modelName}.obj`, err, 0));
+    });
+}
+
+let activeBlobUrls: string[] = [];
+function revokeBlobUrls(): void {
+  for (const url of activeBlobUrls) URL.revokeObjectURL(url);
+  activeBlobUrls = [];
+}
+
+function loadExternalModel(file: File, companionLabel?: File, extraFiles?: File[]): void {
   const startedAt = performance.now();
   const extension = fileExtension(file.name);
   const prefix = modelPrefixFromFileName(file.name);
@@ -967,27 +1202,25 @@ function loadExternalModel(file: File): void {
   loading.textContent = `正在读取 ${file.name}…`;
   setImportView({ kind: 'working', text: `正在读取 ${file.name}…` });
 
-  // ① 先看扩展名。`.obj` / `.fbx` / `.stl` 是导出时最常见的「选错格式」，
-  //    在真正读文件之前就拦下来，不必等解析器报一句看不懂的错。
-  if (extension !== 'glb' && extension !== 'gltf') {
+  // ① 先看扩展名。`.fbx` / `.stl` 等在真正读文件之前就拦下来，
+  //    `.obj` 已支持并可附带 `.mtl` / 贴图 / BuildingNet `_label.json` 标签文件。
+  if (extension !== 'glb' && extension !== 'gltf' && extension !== 'obj') {
     reportImportFailure({
-      message: extension
-        ? `不支持 .${extension} 格式，只能导入 glTF（.glb / .gltf）。`
-        : '这个文件没有扩展名，无法判断格式；只能导入 .glb / .gltf。',
-      hint:
-        extension === 'obj' || extension === 'fbx' || extension === 'stl' || extension === 'dae'
-          ? '请在建模工具里把模型导出为「glTF 2.0 二进制（.glb）」，再选那个文件。'
-          : '请确认文件是从 glTF 2.0 导出的，扩展名是 .glb 或 .gltf。',
+      message: extension === 'json'
+        ? '你只选择了标签 JSON 文件，缺少对应的 .obj 模型文件。'
+        : extension
+          ? `不支持 .${extension} 格式，目前支持 .glb / .gltf / .obj。`
+          : '这个文件没有扩展名，无法判断格式；请导入 .glb / .gltf / .obj。',
+      hint: extension === 'json'
+        ? '请在文件框里同时多选（或拖拽）.obj 模型文件与 _label.json 标签文件。'
+        : extension === 'fbx' || extension === 'stl' || extension === 'dae'
+          ? '请在建模工具里把模型导出为「glTF 2.0 二进制（.glb）」或 Wavefront「.obj」，再导入。'
+          : '请确认文件是 glTF 2.0（.glb / .gltf）或 Wavefront OBJ（.obj）。',
     });
     return;
   }
 
-  // ② 读字节并预检。`.gltf` 是文本、`.glb` 是二进制，两条路径共用同一套
-  //    「外部资源 / 不支持的扩展」检查（`inspectGltfJson`）。
-  //
-  //    ★ 读取本身是有进度的，而**进度条要挂在读取上而不是解析上**：
-  //      `GLTFLoader.parse()` 是一次同步的大活儿，中间没有任何回调点；真正
-  //      耗时的是把几十 MB 从磁盘搬进内存。挂在 `FileReader` 上才有东西可显示。
+  // ② 读字节并预检。`.gltf`/`.obj` 是文本、`.glb` 是二进制。
   const reader = new FileReader();
   reader.addEventListener('progress', (event) => {
     if (!event.lengthComputable) return;
@@ -998,6 +1231,67 @@ function loadExternalModel(file: File): void {
     reportImportFailure(describeLoadFailure(file.name, 'error', file.size));
   });
   reader.addEventListener('load', () => {
+    if (extension === 'obj') {
+      const text = typeof reader.result === 'string' ? reader.result : null;
+      const check = inspectObjText(text);
+      if (!check.ok) {
+        reportImportFailure({ message: check.message ?? '这个 .obj 文件读不出有效网格。', hint: check.hint ?? '' });
+        return;
+      }
+
+      const mtlFile = extraFiles?.find((f) => fileExtension(f.name) === 'mtl');
+      const textureBlobs = new Map<string, string>();
+      revokeBlobUrls();
+      for (const f of extraFiles ?? []) {
+        if (/\.(jpg|jpeg|png|webp)$/i.test(f.name)) {
+          const url = URL.createObjectURL(f);
+          activeBlobUrls.push(url);
+          textureBlobs.set(f.name.toLowerCase(), url);
+        }
+      }
+
+      const baseName = file.name.replace(/\.obj$/i, '');
+      const localMtlPromise = mtlFile
+        ? mtlFile.text()
+        : bnState.available
+          ? fetch(`/api/buildingnet/asset/${encodeURIComponent(`${baseName}.mtl`)}`).then((r) => (r.ok ? r.text() : null)).catch(() => null)
+          : Promise.resolve(null);
+      const labelPromise = companionLabel
+        ? companionLabel.text().then((jsonText) => {
+            const parsed = parseBuildingNetLabelJson(jsonText);
+            if (!parsed) {
+              toast(`伴随文件 ${companionLabel.name} 不是有效的 BuildingNet 标签 JSON，将按原始对象名载入`, 'warn');
+            }
+            return parsed;
+          }).catch(() => null)
+        : bnState.available
+          ? fetch(`/api/buildingnet/labels/${encodeURIComponent(baseName)}`).then((r) => (r.ok ? r.text() : null)).then((t) => (t ? parseBuildingNetLabelJson(t) : null)).catch(() => null)
+          : Promise.resolve(null);
+
+      void Promise.all([localMtlPromise, labelPromise]).then(([mtlText, labelMap]) => {
+        try {
+          loading.textContent = `正在解析 ${file.name} 的几何与材质…`;
+          const group = parseObjModel(String(reader.result), {
+            labelMap,
+            mtlText,
+            resolveTextureUrl: (texPath) => {
+              const clean = texPath.replace(/\\/g, '/');
+              const base = clean.split('/').pop()?.toLowerCase() ?? clean.toLowerCase();
+              const localUrl = textureBlobs.get(base);
+              if (localUrl) return localUrl;
+              return bnState.available ? `/api/buildingnet/asset/${encodeAssetPath(clean)}` : null;
+            },
+          });
+          bnState = { ...bnState, activeModel: null };
+          finalizeExternalTree(group, file, prefix, startedAt, Boolean(labelMap));
+        } catch (err) {
+          console.error('[OBJLoader]', err);
+          reportImportFailure(describeLoadFailure(file.name, err, file.size));
+        }
+      });
+      return;
+    }
+
     const check =
       extension === 'gltf'
         ? inspectGltfText(typeof reader.result === 'string' ? reader.result : null)
@@ -1008,14 +1302,66 @@ function loadExternalModel(file: File): void {
       return;
     }
 
-    // 交给 GLTFLoader。`.gltf` 传文本、`.glb` 传 ArrayBuffer——`parse()` 两种都收，
-    // 但传错类型时它只会静默走不通，所以这里显式分支。
     const payload = extension === 'gltf' ? String(reader.result) : (reader.result as ArrayBuffer);
+    revokeBlobUrls();
+    bnState = { ...bnState, activeModel: null };
     parseExternalModel(payload, file, prefix, startedAt);
   });
 
-  if (extension === 'gltf') reader.readAsText(file);
+  if (extension === 'gltf' || extension === 'obj') reader.readAsText(file);
   else reader.readAsArrayBuffer(file);
+}
+
+/** 归一化、装配并汇报一次外部模型导入（glTF / GLB / OBJ 共用）。 */
+function finalizeExternalTree(
+  root: THREE.Object3D,
+  file: File,
+  prefix: string,
+  startedAt: number,
+  hasBuildingNetLabels: boolean,
+): void {
+  const normalized = normalizeExternalModel(root, {
+    targetMaxDimension: IMPORT_TARGET_MAX_DIMENSION,
+    groundY: viewport.ground.position.y,
+  });
+
+  const baseLabel = hasBuildingNetLabels
+    ? `${file.name} · BuildingNet 语义模型`
+    : `${file.name} · 外部模型`;
+
+  const { componentCount, summary } = commitBuiltinLoad(
+    prefix,
+    () => {
+      currentShowcaseId = null;
+      return adoptModel(root, prefix, baseLabel, false);
+    },
+    (id) => { currentBuiltinId = id; },
+  );
+
+  // 根据实际命名检查结果更新副标题，不误伤已带合法命名的外部模型
+  if (summary.distinctWarnings.length === 0) {
+    byId<HTMLElement>('scene-subtitle').textContent = `${baseLabel} · 命名合规 · ${componentCount} 个构件`;
+  }
+
+  setImportView({
+    kind: 'success',
+    report: {
+      fileName: file.name,
+      fileSize: file.size,
+      originalMaxDimension: normalized.originalMaxDimension,
+      scale: normalized.scale,
+      targetMaxDimension: IMPORT_TARGET_MAX_DIMENSION,
+      nameHeadline: summary.headline,
+      unknownKindWords: summary.unknownKindWords,
+      distinctWarningCount: summary.distinctWarnings.length,
+      elapsedMs: Math.round(performance.now() - startedAt),
+    },
+  });
+
+  toast(
+    `模型加载成功：${componentCount} 个构件${hasBuildingNetLabels ? '（已映射 BuildingNet 语义）' : ''}，用时 ${Math.round(performance.now() - startedAt)} ms`,
+    'ok',
+  );
 }
 
 /** 预检通过之后才真正交给 GLTFLoader 解析。 */
@@ -1028,49 +1374,14 @@ function parseExternalModel(
   // 用已读到的字节/文本而不是 object URL：`URL.createObjectURL` 造出的地址一旦
   // 提前 revoke，加载器读到的就是空响应，而错误信息只会说「读取失败」。既然内容
   // 已在手上，直接 parse 少一个失效点，也少一次内存拷贝。
-  new GLTFLoader().parse(
+  createGltfLoader().parse(
     payload,
     '',
     (gltf) => {
       loading.textContent = `正在整理 ${file.name} 的构件…`;
-
-      // ★ 归一化必须发生在 `registerModel` 之前：注册时会用世界坐标把每个构件的
-      //   AABB 烘焙进去，先归一化，下游拿到的几何才与相机在同一套坐标系里。
-      const normalized = normalizeExternalModel(gltf.scene, {
-        targetMaxDimension: IMPORT_TARGET_MAX_DIMENSION,
-        groundY: viewport.ground.position.y,
-      });
-
-      // ★ 导入外部模型之后，「当前是哪个内置形制」这个问题就没有答案了——
-      //   场上站着的是作者自己的模型。传一个认不出的 prefix，让面板上的两个
-      //   按钮都不高亮；**同样写在装配之前**（理由同 `commitBuiltinLoad`）。
-      const { componentCount, summary } = commitBuiltinLoad(
-        prefix,
-        () => adoptModel(
-          gltf.scene,
-          prefix,
-          `${file.name} · 外部模型 · 构件名不合命名规范（语义显示为 unknown）`,
-          false,
-        ),
-        (id) => { currentBuiltinId = id; },
-      );
-
-      setImportView({
-        kind: 'success',
-        report: {
-          fileName: file.name,
-          fileSize: file.size,
-          originalMaxDimension: normalized.originalMaxDimension,
-          scale: normalized.scale,
-          targetMaxDimension: IMPORT_TARGET_MAX_DIMENSION,
-          nameHeadline: summary.headline,
-          unknownKindWords: summary.unknownKindWords,
-          distinctWarningCount: summary.distinctWarnings.length,
-          elapsedMs: Math.round(performance.now() - startedAt),
-        },
-      });
-
-      toast(`模型加载成功：${componentCount} 个构件，用时 ${Math.round(performance.now() - startedAt)} ms`, 'ok');
+      prepareShowcaseTree(gltf.scene);
+      applyExternalSemantics(gltf.scene);
+      finalizeExternalTree(gltf.scene, file, prefix, startedAt, false);
     },
     (error) => {
       console.error('[GLTFLoader]', error);
@@ -1142,14 +1453,167 @@ function refreshAll(): void {
 
   inspector.setDemoCount(recorder.recording ? `已记录 ${recorder.actionCount} 次操作` : '');
   inspector.setSaveInfo(inspectorDeps.saveInfo());
+
+  // 同步页签数字徽标与视口左下角悬浮选区操作条
+  const stepCount = stores.storyboard.get().storyboard.steps.length;
+  const stepBadge = byId<HTMLElement>('tab-badge-steps');
+  stepBadge.textContent = String(stepCount);
+  stepBadge.hidden = stepCount === 0;
+
+  const compCount = picker.model?.components.length ?? 0;
+  const compBadge = byId<HTMLElement>('tab-badge-components');
+  compBadge.textContent = String(compCount);
+  compBadge.hidden = compCount === 0;
+
+  const hud = byId<HTMLElement>('selection-hud');
+  if (component) {
+    hud.hidden = false;
+    byId<HTMLElement>('hud-name').textContent = component.displayName;
+    byId<HTMLElement>('hud-kind').textContent = component.semantics.kind;
+    const isHl = effects.isHighlighted(component.object);
+    byId<HTMLButtonElement>('hud-highlight').classList.toggle('is-active', isHl);
+    byId<HTMLButtonElement>('hud-hide').textContent = component.object.visible ? '◉ 隐藏' : '◉ 显示';
+  } else {
+    hud.hidden = true;
+  }
 }
 
 // ── 7. 事件绑定 ─────────────────────────────────────────────────
 
+// 在 pointerup 且鼠标移动距离 < 5px 时才触发拾取，避免左键拖拽旋转或右键平移误选构件
+let pointerDownPos: { x: number; y: number; button: number } | null = null;
 viewport.domElement.addEventListener('pointerdown', (event) => {
+  pointerDownPos = { x: event.clientX, y: event.clientY, button: event.button };
+});
+viewport.domElement.addEventListener('pointerup', (event) => {
+  if (!pointerDownPos) return;
+  const moved = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+  const isPrimaryClick = pointerDownPos.button === 0 && event.button === 0 && moved < 5;
+  pointerDownPos = null;
+  if (!isPrimaryClick) return;
   const hit = picker.pick(event, viewport.domElement, viewport.camera);
   pickComponent(hit?.id ?? null);
 });
+
+// 视口快捷视角预设与网格开关
+document.querySelectorAll<HTMLButtonElement>('.viewport-tool[data-view]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const model = picker.model;
+    if (!model) return;
+    const view = btn.dataset.view as 'south' | 'east' | 'north' | 'west' | 'top';
+    viewport.setPresetView(view, model.root);
+    syncSceneSummary();
+  });
+});
+
+byId<HTMLButtonElement>('toggle-grid').addEventListener('click', (event) => {
+  const btn = event.currentTarget as HTMLButtonElement;
+  const visible = viewport.toggleGrid();
+  btn.classList.toggle('is-active', visible);
+  btn.setAttribute('aria-pressed', String(visible));
+});
+
+const lightingButtons = document.querySelectorAll<HTMLButtonElement>('.viewport-tool[data-lighting]');
+lightingButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const preset = btn.dataset.lighting as LightingPreset;
+    viewport.setLightingPreset(preset);
+    lightingButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+  });
+});
+
+byId<HTMLButtonElement>('toggle-ao').addEventListener('click', (event) => {
+  const btn = event.currentTarget as HTMLButtonElement;
+  const next = btn.getAttribute('aria-pressed') !== 'true';
+  const active = viewport.setAoEnabled(next);
+  btn.classList.toggle('is-active', active);
+  btn.setAttribute('aria-pressed', String(active));
+});
+
+// 视口悬浮选区操作条
+byId<HTMLButtonElement>('hud-highlight').addEventListener('click', () => inspectorDeps.onToggleHighlight());
+byId<HTMLButtonElement>('hud-hide').addEventListener('click', () => inspectorDeps.onToggleVisible());
+byId<HTMLButtonElement>('hud-add-step').addEventListener('click', () => {
+  const stepId = cmd.addStepFromSelection(ctx);
+  if (stepId) refreshAll();
+});
+
+// 视口直接拖放外部模型（支持同时拖入 .obj + _label.json）
+viewportHost.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  viewportHost.classList.add('is-dragover');
+});
+viewportHost.addEventListener('dragleave', () => {
+  viewportHost.classList.remove('is-dragover');
+});
+viewportHost.addEventListener('drop', (event) => {
+  event.preventDefault();
+  viewportHost.classList.remove('is-dragover');
+  const files = event.dataTransfer?.files;
+  if (!files || files.length === 0) return;
+  const list = [...files];
+  const labelFile = list.find((f) => f.name.toLowerCase().endsWith('.json'));
+  const modelFile =
+    list.find((f) => /\.(glb|gltf|obj)$/i.test(f.name)) ??
+    list.find((f) => !f.name.toLowerCase().endsWith('.json')) ??
+    list[0];
+  const extraFiles = list.filter((f) => f !== modelFile && f !== labelFile);
+  loadExternalModel(
+    modelFile,
+    modelFile === labelFile ? undefined : labelFile,
+    extraFiles.length > 0 ? extraFiles : undefined,
+  );
+});
+
+// 顶栏快捷键提示弹层
+const shortcutToggle = byId<HTMLButtonElement>('shortcut-toggle');
+const shortcutPopover = byId<HTMLElement>('shortcut-popover');
+shortcutToggle.addEventListener('click', (event) => {
+  event.stopPropagation();
+  const nextHidden = !shortcutPopover.hidden;
+  shortcutPopover.hidden = nextHidden;
+  shortcutToggle.setAttribute('aria-expanded', String(!nextHidden));
+});
+document.addEventListener('click', (event) => {
+  if (!shortcutPopover.hidden && !shortcutPopover.contains(event.target as Node) && event.target !== shortcutToggle) {
+    shortcutPopover.hidden = true;
+    shortcutToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
+// 全局快捷键（输入框内不劫持）
+window.addEventListener('keydown', (event) => {
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+  ) {
+    return;
+  }
+  if (event.code === 'Space') {
+    event.preventDefault();
+    if (playback.isPlaying()) playback.pause();
+    else playback.play();
+    refreshAll();
+  } else if (event.key === 'r' || event.key === 'R') {
+    const model = picker.model;
+    if (!model) return;
+    viewport.resetView(model.root);
+    syncSceneSummary();
+    toast('已重置相机视角', 'ok');
+  } else if (event.key === 'Escape') {
+    if (!shortcutPopover.hidden) {
+      shortcutPopover.hidden = true;
+      shortcutToggle.setAttribute('aria-expanded', 'false');
+    } else if (!intentDialog.root.hidden) {
+      intentDialog.close();
+    } else if (stores.selection.get().selectedId) {
+      selectComponent(null);
+    }
+  }
+});
+
+window.addEventListener('beforeunload', () => viewport.dispose());
 
 byId<HTMLButtonElement>('reset-camera').addEventListener('click', () => {
   const model = picker.model;
@@ -1267,10 +1731,16 @@ function animate(): void {
 
 // ★ 生成与语言编创放在第一个标签页，因为它是**流程的第一跳**（PPT 第 5 页）：
 //   作者的入口是「说一句要什么」，不是「手搓第一步」。放在最后等于把它藏起来。
+const settingsDrawer = document.createElement('details');
+settingsDrawer.className = 'tool-drawer';
+const settingsSummary = document.createElement('summary');
+settingsSummary.textContent = '⚙ AI 生成引擎配置（可选）';
+settingsDrawer.append(settingsSummary, settingsPanel.root);
+
 fill(byId('panel-studio'), [studioPanel.root]);
 fill(byId('panel-steps'), [stepPanel.root]);
 fill(byId('panel-components'), [semanticsView.root, componentPanel.root]);
-fill(byId('panel-model'), [settingsPanel.root, inspector.root]);
+fill(byId('panel-model'), [inspector.root, settingsDrawer]);
 fill(byId('timeline-host'), [timeline.root]);
 document.body.append(intentDialog.root);
 
@@ -1310,7 +1780,8 @@ stores.settings.set((s) => ({
 
 viewport.resize();
 animate();
-loadBuiltinModel(DEFAULT_BUILTIN_ID);
+loadShowcaseModel(DEFAULT_SHOWCASE_ID);
+fetchBuildingNetCatalog();
 refreshAll();
 
 // 启动时自动探一次代理：作者打开「大模型设置」就能看到结论，
@@ -1318,6 +1789,10 @@ refreshAll();
 void probeLlmProxy(stores.settings.get().llm.endpoint).then((result) => {
   stores.settings.set((s) => ({
     ...s,
+    llm:
+      result.reachable && result.defaultModel && s.llm.model === DEFAULT_LLM_SETTINGS.model
+        ? { ...s.llm, model: result.defaultModel }
+        : s.llm,
     proxyReachable: result.reachable,
     proxyHasKey: result.hasServerKey,
     proxyNote: result.note,
@@ -1331,5 +1806,3 @@ void probeLlmProxy(stores.settings.get().llm.endpoint).then((result) => {
 Object.assign(window, { __arch: { stores, ctx, registry, picker, effects, viewport, recorder, cmd } });
 // 说明：示例分镜**不自动加载**——自动载入会覆盖用户正在编的内容。
 // 入口在「分镜存档」区的「载入示例分镜」按钮上（见 inspector 的 onLoadExample）。
-void deriveSemantics;
-void parseStoryboard;

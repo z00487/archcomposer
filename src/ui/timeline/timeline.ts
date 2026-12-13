@@ -29,9 +29,9 @@ export interface Timeline {
 
 export function createTimeline(deps: TimelineDeps): Timeline {
   const track = el('div', { class: 'timeline-track', id: 'timeline-track' });
-  const playButton = el('button', { class: 'timeline-button primary', type: 'button', text: '▶ 播放' });
-  const pauseButton = el('button', { class: 'timeline-button', type: 'button', text: '❙❙ 暂停' });
-  const stopButton = el('button', { class: 'timeline-button', type: 'button', text: '■ 停止' });
+  const playButton = el('button', { class: 'timeline-button primary', type: 'button', text: '▶ 播放' }) as HTMLButtonElement;
+  const pauseButton = el('button', { class: 'timeline-button', type: 'button', text: '❙❙ 暂停' }) as HTMLButtonElement;
+  const stopButton = el('button', { class: 'timeline-button', type: 'button', text: '■ 停止' }) as HTMLButtonElement;
   const clock = el('span', { class: 'timeline-clock', id: 'timeline-clock', text: '0:00' });
   const narration = el('div', { class: 'timeline-narration', id: 'playback-narration' });
   const blocked = el('div', { class: 'timeline-blocked', id: 'playback-blocked', hidden: true });
@@ -47,11 +47,20 @@ export function createTimeline(deps: TimelineDeps): Timeline {
     const steps = deps.storyboard.get().storyboard.steps;
     const playback = deps.playback.get();
     const total = totalDuration(steps);
+    const isPlaying = playback.playing;
+    const isPaused = !isPlaying && playback.index >= 0 && steps.length > 0;
+    playButton.textContent = isPlaying ? '▶ 播放中' : isPaused ? '▶ 继续' : '▶ 播放';
+    playButton.classList.toggle('is-active', isPlaying);
+    playButton.disabled = isPlaying || steps.length === 0;
+    pauseButton.disabled = !isPlaying;
+    stopButton.disabled = !isPlaying && playback.index < 0;
     clock.textContent = `${formatDuration(total)}${steps.length > 0 ? ` · ${steps.length} 步` : ''}`;
 
     if (steps.length === 0) {
+      root.classList.add('is-empty');
       fill(track, [el('div', { class: 'timeline-empty', text: '分镜为空，时间轴暂无内容' })]);
     } else {
+      root.classList.remove('is-empty');
       // 按占比重排宽度；给每块一个最小宽度，避免「1 秒的步骤」被压成一条线点不到
       const blocks = steps.map((step, index) => {
         const ratio = total > 0 ? step.durationMs / total : 1 / steps.length;

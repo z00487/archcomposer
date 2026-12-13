@@ -23,6 +23,7 @@
  */
 import type {
   DraftStep,
+  GenerationComponent,
   GenerationDraft,
   GenerationRequest,
   StoryboardGenerator,
@@ -53,11 +54,73 @@ export interface CompletionResult {
 
 export type Complete = (request: CompletionRequest) => Promise<CompletionResult>;
 
-/** 把场景构件清单压成提示词里的一行行文本。 */
+const MAX_CATALOG_ENTRIES = 120;
+
+/**
+ * 把场景构件清单压成提示词里的一行行文本。
+ * 构件数超过上限时按类型轮询抽样，确保大外部模型既覆盖所有类型又不超上下文预算。
+ */
+function spatialHint(c: GenerationComponent): string {
+  const parts: string[] = [];
+  if (typeof c.heightRatio === 'number') {
+    parts.push(c.heightRatio >= 0.65 ? '高层' : c.heightRatio <= 0.25 ? '底层' : '中层');
+  }
+  if (typeof c.scale === 'number') {
+    parts.push(c.scale >= 6 ? `大型主体 ${c.scale.toFixed(1)}m` : c.scale >= 2 ? `中型构件 ${c.scale.toFixed(1)}m` : `细部 ${c.scale.toFixed(1)}m`);
+  }
+  return parts.length > 0 ? ` ｜ ${parts.join('·')}` : '';
+}
+
 function componentCatalog(request: GenerationRequest): string {
-  return request.components
-    .map((c) => `- ${c.id} ｜ ${KIND_LABELS[c.kind as keyof typeof KIND_LABELS] ?? c.kind} ｜ ${c.label}`)
-    .join('\n');
+  const formatLine = (c: GenerationRequest['components'][number]): string =>
+    `- ${c.id} ｜ ${KIND_LABELS[c.kind as keyof typeof KIND_LABELS] ?? c.kind} ｜ ${c.label}${spatialHint(c)}`;
+
+  if (request.components.length <= MAX_CATALOG_ENTRIES) {
+    return request.components.map(formatLine).join('\n');
+  }
+
+  const byKind = new Map<string, GenerationRequest['components']>();
+  for (const c of request.components) {
+    const bucket = byKind.get(c.kind) ?? [];
+    bucket.push(c);
+    byKind.set(c.kind, bucket);
+  }
+  // 同一类型下优先保留尺度更大的主体构件，避免抽样全被细碎装饰占满
+  for (const bucket of byKind.values()) {
+    bucket.sort((a, b) => (b.scale ?? 0) - (a.scale ?? 0));
+  }
+
+  const selected: GenerationRequest['components'] = [];
+  const cursors = new Map<string, number>();
+  const kinds = [...byKind.keys()];
+  while (selected.length < MAX_CATALOG_ENTRIES) {
+    let added = false;
+    for (const kind of kinds) {
+      const bucket = byKind.get(kind)!;
+      const idx = cursors.get(kind) ?? 0;
+      if (idx < bucket.length) {
+        selected.push(bucket[idx]);
+        cursors.set(kind, idx + 1);
+        added = true;
+        if (selected.length >= MAX_CATALOG_ENTRIES) break;
+      }
+    }
+    if (!added) break;
+  }
+
+  const omittedSummary = kinds
+    .map((k) => {
+      const total = byKind.get(k)!.length;
+      const shown = cursors.get(k) ?? 0;
+      return total > shown ? `${KIND_LABELS[k as keyof typeof KIND_LABELS] ?? k}略${total - shown}` : '';
+    })
+    .filter(Boolean)
+    .join('、');
+
+  return [
+    ...selected.map(formatLine),
+    `（模型共 ${request.components.length} 个构件，已按类型与尺度均衡抽样展示 ${selected.length} 项；${omittedSummary}）`,
+  ].join('\n');
 }
 
 /** 系统提示词。**约束写得越死，后续校验越轻松。** */
@@ -66,28 +129,35 @@ export function buildSystemPrompt(): string {
     .map(([k, v]) => `${k}（${v}）`)
     .join('、');
   return [
-    '你是一位中国古建筑讲解的导演助手。你要根据讲解目标，把一段讲解拆成若干可拍摄的步骤。',
+    '你是一位建筑三维讲解导演助手，服务于中国传统建筑与世界经典建筑地标的可视化分镜制作。你要根据用户的讲解目标与当前模型的真实构件清单，规划一套可拍摄、机位可求解的分镜步骤。',
     '',
     '硬性要求：',
-    '1. 只能使用用户给出的构件清单里的 ID，一个字都不能改、不能编造。若某个知识点找不到对应构件，直接不输出那一步。',
-    '2. 讲解顺序遵守中国古建的通行讲法：先整体、再从下往上（台基→柱础→柱→斗拱→梁→檩椽→屋面→脊）。',
-    '3. 每步的 narration 是一句可以直接念出来的中文旁白，20~60 字，不要出现「本步」「该构件」这类书面指代。',
-    '4. intentKind 只能从这几个里选：' + intentList + '。',
-    '5. 只输出 JSON，不要任何解释文字、不要 Markdown 代码块。',
+    '1. 只能使用用户给出的构件清单里的 ID（targetId / partnerId），一个字都不能改、不能编造。若某个知识点找不到对应构件，直接不输出那一步。',
+    '2. 尽量选取清单中的「大型主体」或「中型构件」，不要把外围地形台缘护坡（bracket/skirt）或极小杂件当作主角（除非用户明确提到）。',
+    '3. 讲解顺序遵循建筑叙事习惯：先整体概览（从大底座/整体屋面切入）→ 自下而上或从外到内拆解主体结构 → 关键细部或收束全貌。',
+    '4. 准确选用 5 种视觉意图 intentKind（只能从 ' + intentList + ' 中选择），严格遵守各自适用条件：',
+    '   - SHOW_OVERVIEW（总体俯瞰）：用于开篇全貌、全景巡览、环绕展示；目标选台基/广场/大屋面等宏观部件，可设 motionDegrees 为 180 或 360。',
+    '   - EMPHASIZE（强调目标）：用于特写/聚焦/重点介绍外部清晰可见的主体构件（如主塔、花窗、大屋顶、柱廊、门楼）。',
+    '   - KEEP_CONTEXT（保留结构上下文）：用于讲解某部分与周边建筑立面、庭院环境的关系（单目标）。',
+    '   - REVEAL_RELATION（揭示构件关系）：仅当讲解两个**不同**构件的承托、对比或空间衔接时使用，**必须同时填写不同的 targetId 与 partnerId**；如果只讲一个构件，禁止使用 REVEAL_RELATION！',
+    '   - REDUCE_OCCLUSION（减少遮挡）：用于透视、看内部结构、或容易被外墙/廊柱遮挡的室内/深层构件，求解器会自动半透明化遮挡物。',
+    '5. 每步的 narration 是一句可直接朗读的中文解说旁白（20~60 字），紧扣目标构件真实特征，不要写「本步」「该构件」这类僵硬指代。',
+    '6. 只输出纯 JSON，不要任何解释文字或 Markdown 代码块。',
     '',
     'JSON 结构：',
-    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"可选，关系型目标的第二端","intentKind":"EMPHASIZE","durationMs":4000,"motionDegrees":0}]}',
+    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"motionDegrees":0}]}',
   ].join('\n');
 }
 
 /** 用户提示词。 */
 export function buildUserPrompt(request: GenerationRequest): string {
   return [
+    ...(request.modelLabel ? [`当前建筑场景：${request.modelLabel}`] : []),
     `讲解目标：${request.goal || '（未填写，请自行组织一段完整的建筑讲解）'}`,
     `观众：${request.audience || '一般观众'}`,
     `目标总时长：${request.targetDurationMs ? `${Math.round(request.targetDurationMs / 1000)} 秒` : '（未指定，请按知识点数量估算）'}`,
     '',
-    '可用构件清单（格式：ID ｜ 类型 ｜ 名称）：',
+    '可用构件清单（格式：ID ｜ 类型 ｜ 名称 ｜ 层级与尺度）：',
     componentCatalog(request),
   ].join('\n');
 }
@@ -189,8 +259,19 @@ export function normalizeDraft(
 
     let partnerId: string | undefined;
     if (typeof s.partnerId === 'string' && s.partnerId.trim()) {
-      if (byId.has(s.partnerId.trim())) partnerId = s.partnerId.trim();
-      else warnings.push(`第 ${index + 1} 步的关系另一端「${s.partnerId}」不存在，已忽略该字段`);
+      const candidatePartner = s.partnerId.trim();
+      if (candidatePartner === component.id) {
+        warnings.push(`第 ${index + 1} 步的 partnerId 与 targetId 相同，已忽略自反关系`);
+      } else if (byId.has(candidatePartner)) {
+        partnerId = candidatePartner;
+      } else {
+        warnings.push(`第 ${index + 1} 步的关系另一端「${s.partnerId}」不存在，已忽略该字段`);
+      }
+    }
+
+    if (intentKind === 'REVEAL_RELATION' && !partnerId) {
+      warnings.push(`第 ${index + 1} 步为「揭示关系」但缺少有效的第二个构件，已自动转为「保留结构上下文」`);
+      intentKind = 'KEEP_CONTEXT';
     }
 
     const durationMs =

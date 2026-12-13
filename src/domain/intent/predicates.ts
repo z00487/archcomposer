@@ -22,21 +22,43 @@ import type {
   PredicateEvaluation,
   SceneComponent,
   SceneSummary,
+  VisualEffects,
 } from '../types/solver.ts';
 import { targetIds } from '../types/solver.ts';
 import type { Aabb, Pose, Vec3 } from '../types/geometry.ts';
+import { getSceneIndex, isRayUnoccludedIndexed } from '../solver/spatial.ts';
 import {
   aabbCenter,
-  aabbContainsPoint,
   aabbSize,
+  cameraBasis,
   projectPoint,
-  rayAabbIntersect,
   v3dot,
   v3length,
   v3normalize,
   v3sub,
   clamp,
 } from '../../core/math.ts';
+
+/** 透明度低于或等于此阈值的构件视为「已半透明化，不再算实心遮挡物」。 */
+export const TRANSPARENT_OCCLUSION_THRESHOLD = 0.35;
+
+/**
+ * 归并所有「不参与实心遮挡」的构件 ID（已隐藏 + 低不透明度半透明构件）。
+ *
+ * 这样 `REDUCE_OCCLUSION` 选出来的透明化效果会真正反馈到 `unoccluded`
+ * 与 `screenCoverage` 谓词得分里，避免「算出来被挡住、实际画面已透视」的脱节。
+ */
+export function ignoredOcclusionIds(effects: VisualEffects): ReadonlySet<ComponentId> {
+  const ignored = new Set<ComponentId>(effects.hidden);
+  for (const t of effects.transparent) {
+    if (t.opacity <= TRANSPARENT_OCCLUSION_THRESHOLD) ignored.add(t.id);
+  }
+  return ignored;
+}
+
+function toIdSet(ignoredIds: Iterable<ComponentId>): ReadonlySet<ComponentId> {
+  return ignoredIds instanceof Set ? ignoredIds : new Set(ignoredIds);
+}
 
 /** 取谓词作用的对象 ID：subjects 非空则用 subjects，否则默认作用于步骤 target。 */
 export function resolveSubjects(predicate: IntentPredicate, target: FidelityInput['target']): ComponentId[] {
@@ -45,38 +67,84 @@ export function resolveSubjects(predicate: IntentPredicate, target: FidelityInpu
 
 // ── 单个可测量量的计算 ─────────────────────────────────────────
 
+const NEAR_CLIP_Z = 0.05;
+
+/** AABB 的 12 条边在 8 角点数组里的顶点对下标。 */
+const AABB_EDGES: ReadonlyArray<readonly [number, number]> = [
+  [0, 1], [2, 3], [4, 5], [6, 7],
+  [0, 2], [1, 3], [4, 6], [5, 7],
+  [0, 4], [1, 5], [2, 6], [3, 7],
+];
+
 /**
  * 目标在画面中的投影占比。
  *
- * **算法**：把构件 AABB 的 8 个角点投影到 NDC，取包围它们的屏幕矩形面积
- * （相对整幅画面 = 4，因为 NDC 是 2×2），再乘一个「可见性折扣」。
+ * **算法**：把构件 AABB 的 8 个角点变换到相机空间，对跨越近平面（`z = NEAR_CLIP_Z`）
+ * 的棱边做线性裁剪后再投影到 NDC，取包围它们的屏幕矩形面积（相对整幅画面 = 4），
+ * 再乘一个「可见性折扣」（考虑隐藏与低透明度构件）。
  *
- * **为什么用 AABB 投影而不是逐三角形栅格化**：求解器要在几十毫秒内评估上千个
- * 候选（NFR-3 的 5 秒预算），逐三角形太慢；而「占比」这个量本来就只需要估到
- * 能区分「主体」与「陪衬」，AABB 投影足够。
- *
- * **可见性折扣的理由**：一个被完全挡住的构件在几何上仍占很大面积，但视觉上
- * 占比为 0。若不折扣，`EMPHASIZE` 的约束会被「藏在后面的大家伙」虚假满足。
+ * **为什么做近平面裁剪**：只直接跳过相机后方角点时，一旦相机贴近大构件
+ * （部分角点在相机前方、部分在后方），投影盒会被截断甚至归零，导致求解器
+ * 误判近景覆盖率。裁剪棱边后即使部分在相机后方也能稳定得到真实的屏占比。
  */
 export function measureScreenCoverage(
   component: SceneComponent,
   pose: Pose,
   scene: SceneSummary,
+  ignoredIds: Iterable<ComponentId> = [],
+  cachedVisibleFraction?: number,
 ): number {
   const box: Aabb = { min: component.aabbMin, max: component.aabbMax };
   const corners = aabbCorners(box);
+  const basis = cameraBasis(pose.quaternion);
+
+  const camPts: Array<{ x: number; y: number; z: number }> = [];
+  for (const corner of corners) {
+    const rel = v3sub(corner, pose.position);
+    camPts.push({
+      x: v3dot(rel, basis.right),
+      y: v3dot(rel, basis.up),
+      z: v3dot(rel, basis.forward),
+    });
+  }
+
+  const tanHalf = Math.tan(pose.fovY / 2);
+  const scaleY = tanHalf > 1e-6 ? 1 / tanHalf : 1;
+  const scaleX = scaleY / Math.max(scene.aspect, 1e-4);
 
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   let anyFront = false;
-  for (const corner of corners) {
-    const p = projectPoint(corner, pose, scene.aspect);
-    if (p.depth <= 1e-4) continue; // 在相机后方
+
+  const accumulate = (xc: number, yc: number, zc: number): void => {
     anyFront = true;
-    if (p.x < minX) minX = p.x;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.y > maxY) maxY = p.y;
+    const nx = (xc / zc) * scaleX;
+    const ny = (yc / zc) * scaleY;
+    if (nx < minX) minX = nx;
+    if (nx > maxX) maxX = nx;
+    if (ny < minY) minY = ny;
+    if (ny > maxY) maxY = ny;
+  };
+
+  for (const p of camPts) {
+    if (p.z > NEAR_CLIP_Z) accumulate(p.x, p.y, p.z);
   }
+
+  for (const [i, j] of AABB_EDGES) {
+    const a = camPts[i];
+    const b = camPts[j];
+    const aIn = a.z > NEAR_CLIP_Z;
+    const bIn = b.z > NEAR_CLIP_Z;
+    if (aIn === bIn) continue;
+    const denom = b.z - a.z;
+    if (Math.abs(denom) < 1e-9) continue;
+    const t = (NEAR_CLIP_Z - a.z) / denom;
+    accumulate(
+      a.x + (b.x - a.x) * t,
+      a.y + (b.y - a.y) * t,
+      NEAR_CLIP_Z,
+    );
+  }
+
   if (!anyFront || minX > maxX || minY > maxY) return 0;
 
   // 裁到画面内：完全在画面外的部分不贡献占比
@@ -88,7 +156,7 @@ export function measureScreenCoverage(
   const height = Math.max(0, clippedMaxY - clippedMinY);
   const area = (width * height) / 4; // NDC 全幅面积 = 2 × 2
 
-  const visible = measureVisibleFraction(component, pose, scene);
+  const visible = cachedVisibleFraction ?? measureVisibleFraction(component, pose, scene, ignoredIds);
   return clamp(area * visible, 0, 1);
 }
 
@@ -118,15 +186,31 @@ export function measureVisibleFraction(
   component: SceneComponent,
   pose: Pose,
   scene: SceneSummary,
-  ignoredIds: ComponentId[] = [],
+  ignoredIds: Iterable<ComponentId> = [],
 ): number {
+  const index = getSceneIndex(scene);
+  const ignoredSet = toIdSet(ignoredIds);
   const center = aabbCenter({ min: component.aabbMin, max: component.aabbMax });
   const corners = aabbCorners({ min: component.aabbMin, max: component.aabbMax });
   const samples: Vec3[] = [center, ...corners];
 
   let clear = 0;
   for (const sample of samples) {
-    if (isUnoccluded(pose.position, sample, component.id, scene, ignoredIds)) clear += 1;
+    if (
+      isRayUnoccludedIndexed(
+        index,
+        pose.position,
+        sample,
+        component.id,
+        ignoredSet,
+        ADJACENCY_TOLERANCE,
+        GRAZING_TOLERANCE,
+        GRAZING_RELATIVE,
+        center,
+      )
+    ) {
+      clear += 1;
+    }
   }
   return clear / samples.length;
 }
@@ -160,30 +244,18 @@ export function isUnoccluded(
   to: Vec3,
   selfId: ComponentId,
   scene: SceneSummary,
-  ignoredIds: ComponentId[] = [],
+  ignoredIds: Iterable<ComponentId> = [],
 ): boolean {
-  const dir = v3sub(to, from);
-  const distance = v3length(dir);
-  if (distance < 1e-6) return true;
-  const unit = v3normalize(dir);
-
-  for (const other of scene.components) {
-    if (other.id === selfId) continue;
-    if (ignoredIds.includes(other.id)) continue;
-    if (!other.visible) continue;
-
-    const box: Aabb = { min: other.aabbMin, max: other.aabbMax };
-    // ★ 邻接而非遮挡：采样点落在对方包围盒内（含容差）时，对方是「贴着的邻居」
-    if (aabbContainsPoint(box, to, ADJACENCY_TOLERANCE)) continue;
-
-    const t = rayAabbIntersect(from, unit, box);
-    // 命中的交点必须严格落在「相机与目标之间」。保留一个相对余量，
-    // 避免擦着表面掠过（掠射）被算成遮挡——那在几何上几乎不可见，
-    // 在数值上却会让「无遮挡」这条布尔约束随机翻转。
-    if (t !== null && t > GRAZING_TOLERANCE && t < distance * (1 - GRAZING_RELATIVE)) return false;
-  }
-
-  return true;
+  return isRayUnoccludedIndexed(
+    getSceneIndex(scene),
+    from,
+    to,
+    selfId,
+    toIdSet(ignoredIds),
+    ADJACENCY_TOLERANCE,
+    GRAZING_TOLERANCE,
+    GRAZING_RELATIVE,
+  );
 }
 
 /**
@@ -273,9 +345,10 @@ export function measureContextVisible(
 ): number {
   const pool = contextIds.filter((id) => !targetComponentIds.includes(id));
   if (pool.length === 0) return 1; // 没有上下文时视为平凡满足
+  const byId = getSceneIndex(scene).byId;
   let visible = 0;
   for (const id of pool) {
-    const comp = scene.components.find((c) => c.id === id);
+    const comp = byId.get(id);
     if (!comp) continue;
     if (measureVisible(comp, pose, scene) === 1) visible += 1;
   }
@@ -295,17 +368,32 @@ export function measurePredicate(
   predicate: IntentPredicate,
   input: FidelityInput,
   contextIds: ComponentId[] = [],
+  visCache?: Map<ComponentId, number>,
 ): number {
+  const index = getSceneIndex(input.scene);
   const subjectIds = resolveSubjects(predicate, input.target);
   const comps = subjectIds
-    .map((id) => input.scene.components.find((c) => c.id === id))
+    .map((id) => index.byId.get(id))
     .filter((c): c is SceneComponent => c !== undefined);
+
+  const ignored = ignoredOcclusionIds(input.effects);
+  const visibleFractionOf = (comp: SceneComponent): number => {
+    if (visCache) {
+      const hit = visCache.get(comp.id);
+      if (hit !== undefined) return hit;
+    }
+    const v = measureVisibleFraction(comp, input.pose, input.scene, ignored);
+    visCache?.set(comp.id, v);
+    return v;
+  };
 
   const measure: MeasureName = predicate.measure;
   switch (measure) {
     case 'screenCoverage': {
       const comp = comps[0];
-      return comp ? measureScreenCoverage(comp, input.pose, input.scene) : 0;
+      return comp
+        ? measureScreenCoverage(comp, input.pose, input.scene, ignored, visibleFractionOf(comp))
+        : 0;
     }
     case 'visible': {
       const comp = comps[0];
@@ -313,7 +401,7 @@ export function measurePredicate(
     }
     case 'unoccluded': {
       const comp = comps[0];
-      return comp ? measureVisibleFraction(comp, input.pose, input.scene, input.effects.hidden) : 0;
+      return comp ? visibleFractionOf(comp) : 0;
     }
     case 'coVisible': {
       if (comps.length < 2) return 0;
@@ -399,19 +487,24 @@ export function isSatisfied(predicate: IntentPredicate, measured: number): boole
   }
 }
 
-/** 求值全部谓词，得到逐条评估结果。 */
+/** 求值全部谓词，得到逐条评估结果。同一候选用 `visCache` 复用 9 射线可见性计算。 */
 export function evaluatePredicates(
   input: FidelityInput,
   contextIds: ComponentId[] = [],
 ): PredicateEvaluation[] {
+  const visCache = new Map<ComponentId, number>();
   return input.intent.predicates.map((p) => {
-    const measured = measurePredicate(p, input, contextIds);
+    const measured = measurePredicate(p, input, contextIds, visCache);
+    // 无遮挡测量值本来就是 9 条射线的连续可见比例 [0,1]；若用严格 == 1 阶跃打分，
+    // 1 条角点射线擦边就会让整条谓词从 1.0 跌成 0，导致合法机位被拒。
+    const continuousUnoccluded =
+      p.measure === 'unoccluded' && p.test.op === '==' && p.test.value === 1;
     return {
       predicate: p,
       measured,
-      score: scoreValue(measured, p.test),
+      score: continuousUnoccluded ? clamp(measured, 0, 1) : scoreValue(measured, p.test),
       required: describeRequirement(p.test),
-      satisfied: isSatisfied(p, measured),
+      satisfied: continuousUnoccluded ? measured >= 0.65 : isSatisfied(p, measured),
     };
   });
 }

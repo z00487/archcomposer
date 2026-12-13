@@ -14,6 +14,7 @@ import {
   measureContextVisible,
   scoreValue,
   evaluatePredicates,
+  ignoredOcclusionIds,
 } from '../domain/intent/predicates.ts';
 import { aggregate, evaluateFidelity, evaluateRedirectionFidelity } from '../domain/fidelity/fidelity.ts';
 import { box, poseLookingNorth, singleTarget, testScene, relationTarget } from './fixtures.ts';
@@ -282,5 +283,47 @@ describe('关系型目标 (REVEAL_RELATION)', () => {
     });
     // 强约束下这个构图很难满足，至少不应是满分
     expect(evaluation.report.overall).toBeLessThan(1);
+  });
+});
+
+describe('★ P1 回归：近平面裁剪与透明/隐藏遮挡忽略', () => {
+  it('相机贴近大构件（部分角点在相机后方）时，近平面裁剪保证屏占比不会坍缩为 0', () => {
+    const wall = box('t@1/wall', 'gable', [0, 2, 0], [8, 4, 2]);
+    const s: SceneSummary = {
+      components: [wall],
+      boundsMin: [-4, 0, -1],
+      boundsMax: [4, 4, 1],
+      aspect: 1.6,
+      modelPrefix: 't',
+    };
+    // 相机站在 z = 0.5（盒子 z ∈ [-1, 1]，前表面 4 个角点已在相机后方），朝 -Z 看
+    const pose = poseLookingNorth(0.5, 2);
+    const cov = measureScreenCoverage(wall, pose, s);
+    expect(cov).toBeGreaterThan(0.2);
+  });
+
+  it('hidden 与低透明度（opacity <= 0.35）构件会被 unoccluded 和 screenCoverage 一起忽略', () => {
+    const target = box('t@1/col', 'column', [0, 1, 0], [0.6, 2, 0.6]);
+    const blocker = box('t@1/screen', 'beam', [0, 1, 2], [4, 3, 0.3]);
+    const s: SceneSummary = {
+      components: [target, blocker],
+      boundsMin: [-4, 0, -2],
+      boundsMax: [4, 3, 6],
+      aspect: 1.6,
+      modelPrefix: 't',
+    };
+    const pose = poseLookingNorth(5, 1);
+
+    const blockedCov = measureScreenCoverage(target, pose, s);
+    expect(blockedCov).toBe(0);
+
+    const ignored = ignoredOcclusionIds({
+      highlight: [],
+      hidden: [],
+      transparent: [{ id: 't@1/screen', opacity: 0.18 }],
+    });
+    expect(ignored.has('t@1/screen')).toBe(true);
+    expect(measureVisibleFraction(target, pose, s, ignored)).toBe(1);
+    expect(measureScreenCoverage(target, pose, s, ignored)).toBeGreaterThan(0.03);
   });
 });

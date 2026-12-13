@@ -95,7 +95,12 @@ export function registerModel(
   meshes.forEach((object, index) => {
     const nodeName = (object.name || '').trim() || `unnamed_${String(index + 1).padStart(2, '0')}`;
     nodeNames.push(nodeName);
-    const semantics = deriveSemantics(nodeName);
+    const parsedSemantics = deriveSemantics(nodeName);
+    const customLabel =
+      typeof object.userData?.archDisplayName === 'string' && object.userData.archDisplayName.trim()
+        ? object.userData.archDisplayName.trim()
+        : null;
+    const semantics = customLabel ? { ...parsedSemantics, label: customLabel } : parsedSemantics;
     const id = deriveComponentId(prefix, nodeName);
 
     const box = new THREE.Box3().setFromObject(object);
@@ -110,7 +115,7 @@ export function registerModel(
       semantics,
       object,
       aabb,
-      displayName: semantics.kind === 'unknown' ? nodeName : semantics.label,
+      displayName: customLabel ?? (semantics.kind === 'unknown' ? nodeName : semantics.label),
     };
 
     components.push(entry);

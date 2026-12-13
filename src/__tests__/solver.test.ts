@@ -391,3 +391,81 @@ describe('★ REDUCE_OCCLUSION 的处理优先级（实测确认的一条行为�
     expect(findOccluders(singleTarget('t@1/column_c__01'), pose, scene, 3)).toEqual([]);
   });
 });
+
+describe('★ P1 修复回归：全向采样 / 地面钳制 / 冲突透明化保留', () => {
+  it('maxCandidates 截断时优先覆盖完整 360° 方位角，不再留下西侧盲区', () => {
+    const candidates = sampleCandidates({
+      ...request(IntentKind.Emphasize),
+      maxCandidates: 32,
+    });
+    expect(candidates.length).toBe(32);
+    // 至少覆盖东西南北四个象限（x 有正有负、z 有正有负）
+    expect(candidates.some((c) => c.position[0] < -0.5)).toBe(true);
+    expect(candidates.some((c) => c.position[0] > 0.5)).toBe(true);
+    expect(candidates.some((c) => c.position[2] < -0.5)).toBe(true);
+    expect(candidates.some((c) => c.position[2] > 0.5)).toBe(true);
+  });
+
+  it('相机高度不会落到场景地面（boundsMin.y）以下', () => {
+    const s = testScene(1.6);
+    const lowTarget = box('hall@1/plinth', 'plinth', [0, 0.05, 0], [4, 0.1, 4]);
+    const sceneWithLow = { ...s, components: [lowTarget, ...s.components], boundsMin: [-10, 0, -10] as [number, number, number] };
+    const candidates = sampleCandidates({
+      target: singleTarget('hall@1/plinth', 'plinth'),
+      intent: intent(IntentKind.Emphasize),
+      scene: sceneWithLow,
+    });
+    for (const c of candidates) {
+      expect(c.position[1]).toBeGreaterThanOrEqual(sceneWithLow.boundsMin[1] + 0.15 - 1e-9);
+    }
+  });
+
+  it('求解成功时也保留 perPredicate 明细与残余 conflicts（不静默抹平）', () => {
+    const solver = new SamplingSolver();
+    const s = testScene(1.6);
+    // 给一个高权重轻松满足的约束 + 一个低权重极难满足的占比约束，使 overall >= 0.65 但仍有残余冲突
+    const res = solver.solve({
+      target: singleTarget('hall@1/column_c__01'),
+      intent: {
+        id: 'i-partial',
+        kind: IntentKind.Emphasize,
+        predicates: [
+          { measure: 'visible', subjects: [], test: { op: '==', value: 1 }, weight: 10 },
+          { measure: 'unoccluded', subjects: [], test: { op: '==', value: 1 }, weight: 10 },
+          { measure: 'screenCoverage', subjects: [], test: { op: '>=', value: 1.05 }, weight: 0.1 },
+        ],
+        provenance: { source: 'manual', confidence: 1, rationale: 'test', confirmedByUser: true },
+      },
+      scene: s,
+    });
+    expect(res.ok).toBe(true);
+    expect(res.fidelity.perPredicate.length).toBe(3);
+    expect(res.conflicts.length).toBeGreaterThan(0);
+    expect(res.conflicts[0].measure).toBe('screenCoverage');
+  });
+
+  it('REDUCE_OCCLUSION 在四面围合场景下通过透明化遮挡物仍能求解成功', () => {
+    const target = box('t@1/column_c__01', 'column', [0, 1.5, 0], [0.8, 3, 0.8]);
+    const walls = [
+      box('t@1/wall_n', 'gable', [0, 1.5, -3], [7, 4, 0.3]),
+      box('t@1/wall_s', 'gable', [0, 1.5, 3], [7, 4, 0.3]),
+      box('t@1/wall_e', 'gable', [3, 1.5, 0], [0.3, 4, 7]),
+      box('t@1/wall_w', 'gable', [-3, 1.5, 0], [0.3, 4, 7]),
+    ];
+    const enclosed: SceneSummary = {
+      components: [target, ...walls],
+      boundsMin: [-5, 0, -5],
+      boundsMax: [5, 4, 5],
+      aspect: 1.6,
+      modelPrefix: 't',
+    };
+    const solver = new SamplingSolver();
+    const res = solver.solve({
+      target: singleTarget('t@1/column_c__01'),
+      intent: intent(IntentKind.ReduceOcclusion),
+      scene: enclosed,
+    });
+    expect(res.ok).toBe(true);
+    expect(res.effects.transparent.length).toBeGreaterThan(0);
+  });
+});

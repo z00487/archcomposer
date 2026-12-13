@@ -1,0 +1,645 @@
+{
+  "schemaVersion": 1,
+  "model": "tower.geometry.json",
+  "unit": "m",
+  "note": "由程序化生成器自动写出（规范 §8.1），非人工标注",
+  "components": [
+    {
+      "node": "plinth",
+      "kind": "plinth",
+      "part": "",
+      "label": "台基",
+      "confidence": "generated"
+    },
+    {
+      "node": "steps_front__01",
+      "kind": "steps",
+      "part": "front",
+      "label": "前檐踏道",
+      "confidence": "generated"
+    },
+    {
+      "node": "steps_back__01",
+      "kind": "steps",
+      "part": "back",
+      "label": "后檐踏道",
+      "confidence": "generated"
+    },
+    {
+      "node": "platform",
+      "kind": "platform",
+      "part": "",
+      "label": "平座",
+      "confidence": "generated"
+    },
+    {
+      "node": "railing_c_front_1__01",
+      "kind": "railing",
+      "part": "c-front-1",
+      "label": "中央前檐第1间栏杆",
+      "confidence": "generated"
+    },
+    {
+      "node": "railing_c_front_2__01",
+      "kind": "railing",
+      "part": "c-front-2",
+      "label": "中央前檐第2间栏杆",
+      "confidence": "generated"
+    },
+    {
+      "node": "railing_c_front_3__01",
+      "kind": "railing",
+      "part": "c-front-3",
+      "label": "中央前檐第3间栏杆",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_e_lower__01",
+      "kind": "columnbase",
+      "part": "e-lower",
+      "label": "东侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__01",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_front_lower__01",
+      "kind": "dougong",
+      "part": "e-front-lower",
+      "label": "东侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_e_lower__02",
+      "kind": "columnbase",
+      "part": "e-lower",
+      "label": "东侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__02",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_front_lower__02",
+      "kind": "dougong",
+      "part": "e-front-lower",
+      "label": "东侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_e_lower__03",
+      "kind": "columnbase",
+      "part": "e-lower",
+      "label": "东侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__03",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_back_lower__01",
+      "kind": "dougong",
+      "part": "e-back-lower",
+      "label": "东侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_e_lower__04",
+      "kind": "columnbase",
+      "part": "e-lower",
+      "label": "东侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__04",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_back_lower__02",
+      "kind": "dougong",
+      "part": "e-back-lower",
+      "label": "东侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_w_lower__01",
+      "kind": "columnbase",
+      "part": "w-lower",
+      "label": "西侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__01",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_back_lower__01",
+      "kind": "dougong",
+      "part": "w-back-lower",
+      "label": "西侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_w_lower__02",
+      "kind": "columnbase",
+      "part": "w-lower",
+      "label": "西侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__02",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_back_lower__02",
+      "kind": "dougong",
+      "part": "w-back-lower",
+      "label": "西侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_w_lower__03",
+      "kind": "columnbase",
+      "part": "w-lower",
+      "label": "西侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__03",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_front_lower__01",
+      "kind": "dougong",
+      "part": "w-front-lower",
+      "label": "西侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "columnbase_w_lower__04",
+      "kind": "columnbase",
+      "part": "w-lower",
+      "label": "西侧下檐柱础",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__04",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_front_lower__02",
+      "kind": "dougong",
+      "part": "w-front-lower",
+      "label": "西侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "door_c_front_lower__01",
+      "kind": "door",
+      "part": "c-front-lower",
+      "label": "中央前檐下檐门",
+      "confidence": "generated"
+    },
+    {
+      "node": "door_c_back_lower__01",
+      "kind": "door",
+      "part": "c-back-lower",
+      "label": "中央后檐下檐门",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_lower__01",
+      "kind": "window",
+      "part": "e-mid-lower",
+      "label": "东侧中间跨下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_lower__01",
+      "kind": "window",
+      "part": "w-mid-lower",
+      "label": "西侧中间跨下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "beam_c_lower__01",
+      "kind": "beam",
+      "part": "c-lower",
+      "label": "中央下檐梁",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_c_mid_lower__01",
+      "kind": "roof",
+      "part": "c-mid-lower",
+      "label": "中央中间跨下檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__05",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_front_lower__03",
+      "kind": "dougong",
+      "part": "e-front-lower",
+      "label": "东侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__06",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_front_lower__04",
+      "kind": "dougong",
+      "part": "e-front-lower",
+      "label": "东侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__07",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_back_lower__03",
+      "kind": "dougong",
+      "part": "e-back-lower",
+      "label": "东侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_lower__08",
+      "kind": "column",
+      "part": "e-lower",
+      "label": "东侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_back_lower__04",
+      "kind": "dougong",
+      "part": "e-back-lower",
+      "label": "东侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__05",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_back_lower__03",
+      "kind": "dougong",
+      "part": "w-back-lower",
+      "label": "西侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__06",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_back_lower__04",
+      "kind": "dougong",
+      "part": "w-back-lower",
+      "label": "西侧后檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__07",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_front_lower__03",
+      "kind": "dougong",
+      "part": "w-front-lower",
+      "label": "西侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_lower__08",
+      "kind": "column",
+      "part": "w-lower",
+      "label": "西侧下檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_front_lower__04",
+      "kind": "dougong",
+      "part": "w-front-lower",
+      "label": "西侧前檐下檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_c_front_lower__01",
+      "kind": "window",
+      "part": "c-front-lower",
+      "label": "中央前檐下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_c_back_lower__01",
+      "kind": "window",
+      "part": "c-back-lower",
+      "label": "中央后檐下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_lower__02",
+      "kind": "window",
+      "part": "e-mid-lower",
+      "label": "东侧中间跨下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_lower__02",
+      "kind": "window",
+      "part": "w-mid-lower",
+      "label": "西侧中间跨下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "beam_c_lower__02",
+      "kind": "beam",
+      "part": "c-lower",
+      "label": "中央下檐梁",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_c_mid_lower__02",
+      "kind": "roof",
+      "part": "c-mid-lower",
+      "label": "中央中间跨下檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_c_upper__01",
+      "kind": "column",
+      "part": "c-upper",
+      "label": "中央上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_c_front_upper__01",
+      "kind": "dougong",
+      "part": "c-front-upper",
+      "label": "中央前檐上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_upper__01",
+      "kind": "column",
+      "part": "e-upper",
+      "label": "东侧上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_mid_upper__01",
+      "kind": "dougong",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_upper__02",
+      "kind": "column",
+      "part": "e-upper",
+      "label": "东侧上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_e_mid_upper__02",
+      "kind": "dougong",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_c_upper__02",
+      "kind": "column",
+      "part": "c-upper",
+      "label": "中央上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_c_back_upper__01",
+      "kind": "dougong",
+      "part": "c-back-upper",
+      "label": "中央后檐上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_c_upper__03",
+      "kind": "column",
+      "part": "c-upper",
+      "label": "中央上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_c_back_upper__02",
+      "kind": "dougong",
+      "part": "c-back-upper",
+      "label": "中央后檐上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_upper__01",
+      "kind": "column",
+      "part": "w-upper",
+      "label": "西侧上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_mid_upper__01",
+      "kind": "dougong",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_upper__02",
+      "kind": "column",
+      "part": "w-upper",
+      "label": "西侧上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_w_mid_upper__02",
+      "kind": "dougong",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_c_upper__04",
+      "kind": "column",
+      "part": "c-upper",
+      "label": "中央上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "dougong_c_front_upper__02",
+      "kind": "dougong",
+      "part": "c-front-upper",
+      "label": "中央前檐上檐斗拱",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_c_front_upper__02",
+      "kind": "window",
+      "part": "c-front-upper",
+      "label": "中央前檐上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_c_back_upper__02",
+      "kind": "window",
+      "part": "c-back-upper",
+      "label": "中央后檐上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_upper__03",
+      "kind": "window",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_upper__03",
+      "kind": "window",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "beam_c_upper__03",
+      "kind": "beam",
+      "part": "c-upper",
+      "label": "中央上檐梁",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_c_mid_upper__03",
+      "kind": "roof",
+      "part": "c-mid-upper",
+      "label": "中央中间跨上檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_c_mid_upper__04",
+      "kind": "roof",
+      "part": "c-mid-upper",
+      "label": "中央中间跨上檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "upturn_se_upper__01",
+      "kind": "upturn",
+      "part": "se-upper",
+      "label": "前檐东转角上檐翼角",
+      "confidence": "generated"
+    },
+    {
+      "node": "upturn_sw_upper__01",
+      "kind": "upturn",
+      "part": "sw-upper",
+      "label": "前檐西转角上檐翼角",
+      "confidence": "generated"
+    },
+    {
+      "node": "upturn_ne_upper__01",
+      "kind": "upturn",
+      "part": "ne-upper",
+      "label": "后檐东转角上檐翼角",
+      "confidence": "generated"
+    },
+    {
+      "node": "upturn_nw_upper__01",
+      "kind": "upturn",
+      "part": "nw-upper",
+      "label": "后檐西转角上檐翼角",
+      "confidence": "generated"
+    },
+    {
+      "node": "hipridge_se_upper__01",
+      "kind": "hipridge",
+      "part": "se-upper",
+      "label": "前檐东转角上檐垂脊",
+      "confidence": "generated"
+    },
+    {
+      "node": "hipridge_sw_upper__01",
+      "kind": "hipridge",
+      "part": "sw-upper",
+      "label": "前檐西转角上檐垂脊",
+      "confidence": "generated"
+    },
+    {
+      "node": "hipridge_ne_upper__01",
+      "kind": "hipridge",
+      "part": "ne-upper",
+      "label": "后檐东转角上檐垂脊",
+      "confidence": "generated"
+    },
+    {
+      "node": "hipridge_nw_upper__01",
+      "kind": "hipridge",
+      "part": "nw-upper",
+      "label": "后檐西转角上檐垂脊",
+      "confidence": "generated"
+    },
+    {
+      "node": "finial",
+      "kind": "finial",
+      "part": "",
+      "label": "宝顶",
+      "confidence": "generated"
+    }
+  ]
+}

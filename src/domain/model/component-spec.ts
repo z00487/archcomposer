@@ -50,7 +50,48 @@ export type ShapeSpec =
    * 折成几片小三角面——视觉上正是「坡面在角部柔和地翻起来」，且**确定**。
    * 若强行要求共面，翘角就只能靠额外的小构件去凑，反而更假。
    */
-  | { form: 'plate'; polygon: Vec3[]; thickness: number; thicknessAxis?: Axis };
+  | { form: 'plate'; polygon: Vec3[]; thickness: number; thicknessAxis?: Axis }
+  /** 圆台 / 棱台 / 柱身收分 / 八角锥顶 */
+  | {
+      form: 'frustum';
+      radiusTop: number;
+      radiusBottom: number;
+      height: number;
+      radialSegments: number;
+      axis: Axis;
+    }
+  /** 穹顶 / 攒尖曲坡穹顶（y ∈ [-height/2, +height/2]，openTopRatio 可开顶窗 Oculus） */
+  | {
+      form: 'dome';
+      radius: number;
+      height: number;
+      radialSegments: number;
+      heightSegments: number;
+      openTopRatio?: number;
+      /** 轮廓幂次：1 为半球/椭球，>1（如 1.8）呈中式攒尖凹曲线反宇 */
+      curvePower?: number;
+    }
+  /** 环面：玫瑰花窗框、柱头环饰、宝顶相轮 */
+  | {
+      form: 'torus';
+      radius: number;
+      tube: number;
+      radialSegments: number;
+      tubularSegments: number;
+      axis: Axis;
+    }
+  /** 复合构件：一个语义构件由多部件合批成一个带多材质槽的 Mesh */
+  | { form: 'composite'; parts: CompositePart[] };
+
+export type PrimitiveShapeSpec = Exclude<ShapeSpec, { form: 'composite' }>;
+
+export interface CompositePart {
+  shape: PrimitiveShapeSpec;
+  offset?: Vec3;
+  /** 局部欧拉旋转 [rx, ry, rz]（弧度，XYZ 顺序） */
+  rotation?: Vec3;
+  materialKey?: MaterialKey;
+}
 
 /** 材质键。运行时 `createMaterials()` 是它唯一的映射处。 */
 export type MaterialKey =
@@ -65,7 +106,23 @@ export type MaterialKey =
   /** 门窗木作（朱红），古建的彩画主色 */
   | 'lacquer'
   /** 宝顶、脊饰的金 */
-  | 'gold';
+  | 'gold'
+  /** 皇家黄琉璃瓦（太和殿/黄鹤楼） */
+  | 'glazedGold'
+  /** 祈年殿深蓝琉璃瓦 */
+  | 'glazedBlue'
+  /** 温润汉白玉 */
+  | 'marble'
+  /** 罗马洞石 / 石灰华 */
+  | 'travertine'
+  /** 花岗岩柱身 */
+  | 'granite'
+  /** 哥特暖石灰岩 */
+  | 'limestone'
+  /** 哥特彩绘玫瑰花窗与尖拱彩窗 */
+  | 'stainedGlass'
+  /** 古铜 / 青铜装饰与尖顶 */
+  | 'bronze';
 
 /** 一个生成出来的构件 */
 export interface GeneratedComponent {
@@ -86,7 +143,9 @@ export interface GeneratedComponent {
    * `plate` 不用本字段（它的朝向写在顶点里），恒为 0。
    */
   rotX: number;
-  /** 构件的世界包围盒（已计入 rotX / polygon），供求解器做遮挡判断 */
+  rotY?: number;
+  rotZ?: number;
+  /** 构件的世界包围盒（已计入旋转与子部件偏移），供求解器做遮挡判断 */
   aabb: Aabb;
   /** 材质键，运行时映射到具体材质 */
   materialKey: MaterialKey;
@@ -98,6 +157,8 @@ export interface MakeComponentInput {
   position: Vec3;
   materialKey: MaterialKey;
   rotX?: number;
+  rotY?: number;
+  rotZ?: number;
 }
 
 /**
@@ -145,6 +206,8 @@ export function pushComponent(
     shape: input.shape,
     position: input.position,
     rotX: input.rotX ?? 0,
+    ...(input.rotY !== undefined && input.rotY !== 0 ? { rotY: input.rotY } : {}),
+    ...(input.rotZ !== undefined && input.rotZ !== 0 ? { rotZ: input.rotZ } : {}),
     aabb: { min: [0, 0, 0], max: [0, 0, 0] }, // 稍后由 finalizeComponents 覆盖
     materialKey: input.materialKey,
   });
@@ -175,31 +238,117 @@ export function boundsOf(components: GeneratedComponent[]): Aabb {
  * 因此直接「质心 + 顶点范围」即可，再按板厚向外扩一点（**保守扩大**——求解器的
  * 遮挡判断宁可多算一层遮挡，也不要漏掉一层）。
  */
+function rotateEulerXYZ(p: Vec3, rx: number, ry: number, rz: number): Vec3 {
+  let [x, y, z] = p;
+  if (rx !== 0) {
+    const c = Math.cos(rx);
+    const s = Math.sin(rx);
+    const ny = y * c - z * s;
+    const nz = y * s + z * c;
+    y = ny;
+    z = nz;
+  }
+  if (ry !== 0) {
+    const c = Math.cos(ry);
+    const s = Math.sin(ry);
+    const nx = x * c + z * s;
+    const nz = -x * s + z * c;
+    x = nx;
+    z = nz;
+  }
+  if (rz !== 0) {
+    const c = Math.cos(rz);
+    const s = Math.sin(rz);
+    const nx = x * c - y * s;
+    const ny = x * s + y * c;
+    x = nx;
+    y = ny;
+  }
+  return [x, y, z];
+}
+
+function rotatedBoundsOfBox(half: Vec3, rx: number, ry: number, rz: number): { min: Vec3; max: Vec3 } {
+  if (rx === 0 && ry === 0 && rz === 0) {
+    return {
+      min: [-half[0], -half[1], -half[2]],
+      max: [half[0], half[1], half[2]],
+    };
+  }
+  const min: Vec3 = [Infinity, Infinity, Infinity];
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const p = rotateEulerXYZ([sx * half[0], sy * half[1], sz * half[2]], rx, ry, rz);
+        for (let i = 0; i < 3; i += 1) {
+          if (p[i] < min[i]) min[i] = p[i];
+          if (p[i] > max[i]) max[i] = p[i];
+        }
+      }
+    }
+  }
+  return { min, max };
+}
+
+function compositeLocalBounds(parts: CompositePart[]): { min: Vec3; max: Vec3 } {
+  if (parts.length === 0) return { min: [0, 0, 0], max: [0, 0, 0] };
+  const min: Vec3 = [Infinity, Infinity, Infinity];
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+  for (const part of parts) {
+    const h = halfExtents(part.shape);
+    const [rx, ry, rz] = part.rotation ?? [0, 0, 0];
+    const [ox, oy, oz] = part.offset ?? [0, 0, 0];
+    const rb = rotatedBoundsOfBox(h, rx, ry, rz);
+    min[0] = Math.min(min[0], rb.min[0] + ox);
+    min[1] = Math.min(min[1], rb.min[1] + oy);
+    min[2] = Math.min(min[2], rb.min[2] + oz);
+    max[0] = Math.max(max[0], rb.max[0] + ox);
+    max[1] = Math.max(max[1], rb.max[1] + oy);
+    max[2] = Math.max(max[2], rb.max[2] + oz);
+  }
+  return { min, max };
+}
+
 export function aabbOf(c: GeneratedComponent): Aabb {
   const [cx, cy, cz] = c.position;
-  if (c.shape.form === 'plate') {
+  const ry = c.rotY ?? 0;
+  const rz = c.rotZ ?? 0;
+  if (c.shape.form === 'plate' && c.rotX === 0 && ry === 0 && rz === 0) {
     const half = plateExtent(c.shape.polygon, c.shape.thickness / 2, c.shape.thicknessAxis ?? 'y');
     return { min: [cx - half[0], cy - half[1], cz - half[2]], max: [cx + half[0], cy + half[1], cz + half[2]] };
   }
 
-  const h = halfExtents(c.shape);
-  if (c.rotX === 0) {
-    return { min: [cx - h[0], cy - h[1], cz - h[2]], max: [cx + h[0], cy + h[1], cz + h[2]] };
+  if (c.shape.form === 'composite') {
+    const local = compositeLocalBounds(c.shape.parts);
+    if (c.rotX === 0 && ry === 0 && rz === 0) {
+      return {
+        min: [cx + local.min[0], cy + local.min[1], cz + local.min[2]],
+        max: [cx + local.max[0], cy + local.max[1], cz + local.max[2]],
+      };
+    }
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (const x of [local.min[0], local.max[0]]) {
+      for (const y of [local.min[1], local.max[1]]) {
+        for (const z of [local.min[2], local.max[2]]) {
+          const p = rotateEulerXYZ([x, y, z], c.rotX, ry, rz);
+          min[0] = Math.min(min[0], cx + p[0]);
+          min[1] = Math.min(min[1], cy + p[1]);
+          min[2] = Math.min(min[2], cz + p[2]);
+          max[0] = Math.max(max[0], cx + p[0]);
+          max[1] = Math.max(max[1], cy + p[1]);
+          max[2] = Math.max(max[2], cz + p[2]);
+        }
+      }
+    }
+    return { min, max };
   }
-  // 绕 X 旋转：只需在 (y, z) 平面里取旋转后矩形的最小/最大
-  const cos = Math.cos(c.rotX);
-  const sin = Math.sin(c.rotX);
-  const yz: Array<[number, number]> = [
-    [-h[1], -h[2]],
-    [-h[1], h[2]],
-    [h[1], -h[2]],
-    [h[1], h[2]],
-  ].map(([y, z]) => [y * cos - z * sin, y * sin + z * cos]);
-  const ys = yz.map((p) => p[0]);
-  const zs = yz.map((p) => p[1]);
+
+  const h = halfExtents(c.shape);
+  const rb = rotatedBoundsOfBox(h, c.rotX, ry, rz);
   return {
-    min: [cx - h[0], cy + Math.min(...ys), cz + Math.min(...zs)],
-    max: [cx + h[0], cy + Math.max(...ys), cz + Math.max(...zs)],
+    min: [cx + rb.min[0], cy + rb.min[1], cz + rb.min[2]],
+    max: [cx + rb.max[0], cy + rb.max[1], cz + rb.max[2]],
   };
 }
 
@@ -213,12 +362,34 @@ export function halfExtents(shape: ShapeSpec): Vec3 {
       if (shape.axis === 'y') return [shape.radius, shape.height / 2, shape.radius];
       if (shape.axis === 'x') return [shape.height / 2, shape.radius, shape.radius];
       return [shape.radius, shape.radius, shape.height / 2];
+    case 'frustum': {
+      const r = Math.max(shape.radiusTop, shape.radiusBottom);
+      if (shape.axis === 'y') return [r, shape.height / 2, r];
+      if (shape.axis === 'x') return [shape.height / 2, r, r];
+      return [r, r, shape.height / 2];
+    }
+    case 'dome':
+      return [shape.radius, shape.height / 2, shape.radius];
+    case 'torus': {
+      const outer = shape.radius + shape.tube;
+      if (shape.axis === 'y') return [outer, shape.tube, outer];
+      if (shape.axis === 'x') return [shape.tube, outer, outer];
+      return [outer, outer, shape.tube];
+    }
     case 'prism':
       return [shape.thickness / 2, shape.height / 2, shape.base / 2];
     case 'sphere':
       return [shape.radius, shape.radius, shape.radius];
     case 'plate':
       return plateExtent(shape.polygon, shape.thickness / 2, shape.thicknessAxis ?? 'y');
+    case 'composite': {
+      const local = compositeLocalBounds(shape.parts);
+      return [
+        Math.max(Math.abs(local.min[0]), Math.abs(local.max[0])),
+        Math.max(Math.abs(local.min[1]), Math.abs(local.max[1])),
+        Math.max(Math.abs(local.min[2]), Math.abs(local.max[2])),
+      ];
+    }
   }
 }
 
@@ -299,7 +470,7 @@ export function plateFromWorld(
   polygon: Vec3[],
   thickness: number,
   thicknessAxis: Axis = 'y',
-): { shape: ShapeSpec; position: Vec3 } {
+): { shape: PrimitiveShapeSpec; position: Vec3 } {
   const c = polygonCentroid(polygon);
   const local = polygon.map((p): Vec3 => [p[0] - c[0], p[1] - c[1], p[2] - c[2]]);
 

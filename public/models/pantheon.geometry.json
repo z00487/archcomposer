@@ -1,0 +1,3076 @@
+{
+  "schemaVersion": 1,
+  "prefix": "pantheon",
+  "unit": "m",
+  "params": {
+    "podiumHeight": 1.5,
+    "drumRadius": 10.6,
+    "drumHeight": 9.6,
+    "porticoColH": 7.4
+  },
+  "bounds": {
+    "min": [
+      -11.75,
+      -0.45,
+      -15.15
+    ],
+    "max": [
+      11.75,
+      17.64,
+      15.600000000000001
+    ]
+  },
+  "components": [
+    {
+      "id": "pantheon@1/plinth",
+      "nodeName": "plinth",
+      "semantics": {
+        "kind": "plinth",
+        "part": "",
+        "label": "台基"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 11.75,
+              "height": 1.5,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              0,
+              -3.4
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                17.4,
+                1.5,
+                9.6
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              7.2
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                17.6,
+                0.22,
+                9.8
+              ]
+            },
+            "offset": [
+              0,
+              0.64,
+              7.2
+            ],
+            "materialKey": "marble"
+          }
+        ]
+      },
+      "position": [
+        0,
+        0.3,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -11.75,
+          -0.45,
+          -15.15
+        ],
+        "max": [
+          11.75,
+          1.05,
+          12.100000000000001
+        ]
+      },
+      "materialKey": "travertine"
+    },
+    {
+      "id": "pantheon@1/steps_front__01",
+      "nodeName": "steps_front__01",
+      "semantics": {
+        "kind": "steps",
+        "part": "front",
+        "label": "前檐踏道"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                3.6
+              ]
+            },
+            "offset": [
+              0,
+              -0.6666666666666666,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                3.1999999999999997
+              ]
+            },
+            "offset": [
+              0,
+              -0.5,
+              -0.20000000000000018
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                2.8000000000000003
+              ]
+            },
+            "offset": [
+              0,
+              -0.33333333333333337,
+              -0.3999999999999999
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                2.4000000000000004
+              ]
+            },
+            "offset": [
+              0,
+              -0.16666666666666674,
+              -0.5999999999999999
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                2
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              -0.8
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                1.5999999999999999
+              ]
+            },
+            "offset": [
+              0,
+              0.16666666666666663,
+              -1
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                1.2000000000000002
+              ]
+            },
+            "offset": [
+              0,
+              0.33333333333333326,
+              -1.2
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                0.7999999999999999
+              ]
+            },
+            "offset": [
+              0,
+              0.5,
+              -1.4000000000000001
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16,
+                0.16666666666666666,
+                0.4000000000000002
+              ]
+            },
+            "offset": [
+              0,
+              0.6666666666666665,
+              -1.5999999999999999
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.85,
+                1.5,
+                3.6
+              ]
+            },
+            "offset": [
+              -8.42,
+              0,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.85,
+                1.5,
+                3.6
+              ]
+            },
+            "offset": [
+              8.42,
+              0,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        0,
+        0.3,
+        13.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -8.845,
+          -0.45,
+          12
+        ],
+        "max": [
+          8.845,
+          1.05,
+          15.600000000000001
+        ]
+      },
+      "materialKey": "travertine"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__01",
+      "nodeName": "column_w_lower__01",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -6.8,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.421,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          -6.178999999999999,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__02",
+      "nodeName": "column_w_lower__02",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -4.85,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -5.471,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          -4.228999999999999,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__03",
+      "nodeName": "column_w_lower__03",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -2.9,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.521,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          -2.279,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_c_lower__01",
+      "nodeName": "column_c_lower__01",
+      "semantics": {
+        "kind": "column",
+        "part": "c-lower",
+        "label": "中央下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -0.97,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -1.5910000000000002,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          -0.34899999999999987,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_c_lower__02",
+      "nodeName": "column_c_lower__02",
+      "semantics": {
+        "kind": "column",
+        "part": "c-lower",
+        "label": "中央下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        0.97,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0.34899999999999987,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          1.5910000000000002,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__01",
+      "nodeName": "column_e_lower__01",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        2.9,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.279,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          3.521,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__02",
+      "nodeName": "column_e_lower__02",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        4.85,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          4.228999999999999,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          5.471,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__03",
+      "nodeName": "column_e_lower__03",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        6.8,
+        4.75,
+        11.25
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          6.178999999999999,
+          1.0499999999999998,
+          10.629
+        ],
+        "max": [
+          7.421,
+          8.45,
+          11.871
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__04",
+      "nodeName": "column_w_lower__04",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -6.8,
+        4.75,
+        8.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.421,
+          1.0499999999999998,
+          8.029
+        ],
+        "max": [
+          -6.178999999999999,
+          8.45,
+          9.271
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__05",
+      "nodeName": "column_w_lower__05",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -2.9,
+        4.75,
+        8.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.521,
+          1.0499999999999998,
+          8.029
+        ],
+        "max": [
+          -2.279,
+          8.45,
+          9.271
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__04",
+      "nodeName": "column_e_lower__04",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        2.9,
+        4.75,
+        8.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.279,
+          1.0499999999999998,
+          8.029
+        ],
+        "max": [
+          3.521,
+          8.45,
+          9.271
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__05",
+      "nodeName": "column_e_lower__05",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        6.8,
+        4.75,
+        8.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          6.178999999999999,
+          1.0499999999999998,
+          8.029
+        ],
+        "max": [
+          7.421,
+          8.45,
+          9.271
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__06",
+      "nodeName": "column_w_lower__06",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -6.8,
+        4.75,
+        6.15
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.421,
+          1.0499999999999998,
+          5.529
+        ],
+        "max": [
+          -6.178999999999999,
+          8.45,
+          6.771000000000001
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_w_lower__07",
+      "nodeName": "column_w_lower__07",
+      "semantics": {
+        "kind": "column",
+        "part": "w-lower",
+        "label": "西侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        -2.9,
+        4.75,
+        6.15
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.521,
+          1.0499999999999998,
+          5.529
+        ],
+        "max": [
+          -2.279,
+          8.45,
+          6.771000000000001
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__06",
+      "nodeName": "column_e_lower__06",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        2.9,
+        4.75,
+        6.15
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.279,
+          1.0499999999999998,
+          5.529
+        ],
+        "max": [
+          3.521,
+          8.45,
+          6.771000000000001
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/column_e_lower__07",
+      "nodeName": "column_e_lower__07",
+      "semantics": {
+        "kind": "column",
+        "part": "e-lower",
+        "label": "东侧下檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.2420000000000002,
+                0.29600000000000004,
+                1.2420000000000002
+              ]
+            },
+            "offset": [
+              0,
+              -3.552,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.5060000000000001,
+              "tube": 0.06440000000000001,
+              "radialSegments": 8,
+              "tubularSegments": 18,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -3.2560000000000002,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.391,
+              "radiusBottom": 0.46,
+              "height": 5.920000000000001,
+              "radialSegments": 20,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -0.14800000000000002,
+              0
+            ],
+            "materialKey": "granite"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.5704,
+              "radiusBottom": 0.3956,
+              "height": 0.888,
+              "radialSegments": 16,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.108,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.219,
+                0.29600000000000004,
+                1.219
+              ]
+            },
+            "offset": [
+              0,
+              3.552,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        6.8,
+        4.75,
+        6.15
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          6.178999999999999,
+          1.0499999999999998,
+          5.529
+        ],
+        "max": [
+          7.421,
+          8.45,
+          6.771000000000001
+        ]
+      },
+      "materialKey": "granite"
+    },
+    {
+      "id": "pantheon@1/beam_c_lower__01",
+      "nodeName": "beam_c_lower__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "c-lower",
+        "label": "中央下檐梁"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                15.4,
+                1.35,
+                6.4
+              ]
+            },
+            "offset": [
+              0,
+              0.68,
+              8.6
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16.1,
+                0.34,
+                7
+              ]
+            },
+            "offset": [
+              0,
+              1.48,
+              8.6
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                13.2,
+                0.56,
+                0.16
+              ]
+            },
+            "offset": [
+              0,
+              0.68,
+              11.82
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                15.2,
+                10.7,
+                3.8
+              ]
+            },
+            "offset": [
+              0,
+              0.9899999999999997,
+              4.1
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        0,
+        8.450000000000001,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -8.05,
+          4.090000000000001,
+          2.1999999999999997
+        ],
+        "max": [
+          8.05,
+          14.79,
+          12.1
+        ]
+      },
+      "materialKey": "marble"
+    },
+    {
+      "id": "pantheon@1/roof_w_front_lower__01",
+      "nodeName": "roof_w_front_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -4.05,
+            -1.4250000000000007,
+            3.4499999999999993
+          ],
+          [
+            4.05,
+            1.424999999999999,
+            3.4499999999999993
+          ],
+          [
+            4.05,
+            1.424999999999999,
+            -3.45
+          ],
+          [
+            -4.05,
+            -1.4250000000000007,
+            -3.45
+          ]
+        ],
+        "thickness": 0.34,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -4.05,
+        11.525000000000002,
+        8.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -8.1,
+          9.930000000000001,
+          5.2
+        ],
+        "max": [
+          0,
+          13.120000000000003,
+          12.100000000000001
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "pantheon@1/roof_e_front_lower__01",
+      "nodeName": "roof_e_front_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -4.05,
+            1.424999999999999,
+            3.4499999999999993
+          ],
+          [
+            4.05,
+            -1.4250000000000007,
+            3.4499999999999993
+          ],
+          [
+            4.05,
+            -1.4250000000000007,
+            -3.45
+          ],
+          [
+            -4.05,
+            1.424999999999999,
+            -3.45
+          ]
+        ],
+        "thickness": 0.34,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        4.05,
+        11.525000000000002,
+        8.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0,
+          9.930000000000001,
+          5.2
+        ],
+        "max": [
+          8.1,
+          13.120000000000003,
+          12.100000000000001
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "pantheon@1/roof_c_front_lower__01",
+      "nodeName": "roof_c_front_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "c-front-lower",
+        "label": "中央前檐下檐屋面"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "plate",
+              "polygon": [
+                [
+                  -7.6,
+                  -0.9333333333333336,
+                  0
+                ],
+                [
+                  7.6,
+                  -0.9333333333333336,
+                  0
+                ],
+                [
+                  0,
+                  1.8666666666666654,
+                  0
+                ]
+              ],
+              "thickness": 0.55,
+              "thicknessAxis": "z"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "sphere",
+              "radius": 0.65,
+              "widthSegments": 14,
+              "heightSegments": 10
+            },
+            "offset": [
+              0,
+              -0.1,
+              0.3
+            ],
+            "materialKey": "gold"
+          }
+        ]
+      },
+      "position": [
+        0,
+        10.933333333333335,
+        11.75
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.6,
+          9.06666666666667,
+          11.4
+        ],
+        "max": [
+          7.6,
+          12.8,
+          12.7
+        ]
+      },
+      "materialKey": "marble"
+    },
+    {
+      "id": "pantheon@1/door_c_front_lower__01",
+      "nodeName": "door_c_front_lower__01",
+      "semantics": {
+        "kind": "door",
+        "part": "c-front-lower",
+        "label": "中央前檐下檐门"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.2,
+                6.2,
+                0.7
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                3.2,
+                5.4,
+                0.45
+              ]
+            },
+            "offset": [
+              0,
+              -0.25,
+              0.16
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                5.4,
+                0.55
+              ]
+            },
+            "offset": [
+              0,
+              -0.25,
+              0.24
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                3.2,
+                1,
+                0.52
+              ]
+            },
+            "offset": [
+              0,
+              2.25,
+              0.22
+            ],
+            "materialKey": "gold"
+          }
+        ]
+      },
+      "position": [
+        0,
+        4.15,
+        5.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.1,
+          1.0500000000000003,
+          5.45
+        ],
+        "max": [
+          2.1,
+          7.25,
+          6.3149999999999995
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "pantheon@1/platform",
+      "nodeName": "platform",
+      "semantics": {
+        "kind": "platform",
+        "part": "",
+        "label": "平座"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 10.6,
+              "height": 9.6,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              4.8,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 10.92,
+              "height": 0.42,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.456,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 10.94,
+              "height": 0.42,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              6.72,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 11.08,
+              "height": 0.58,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              9.4,
+              0
+            ],
+            "materialKey": "marble"
+          }
+        ]
+      },
+      "position": [
+        0,
+        1.05,
+        -3.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -11.08,
+          1.05,
+          -14.48
+        ],
+        "max": [
+          11.08,
+          10.74,
+          7.68
+        ]
+      },
+      "materialKey": "travertine"
+    },
+    {
+      "id": "pantheon@1/window_e_mid_lower__01",
+      "nodeName": "window_e_mid_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-lower",
+        "label": "东侧中间跨下檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.6,
+                2.7,
+                0.35
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                2.2,
+                0.42
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0.05
+            ],
+            "materialKey": "bronze"
+          }
+        ]
+      },
+      "position": [
+        10.54851147755607,
+        6.138,
+        -1.7292799133703336
+      ],
+      "rotX": 0,
+      "rotY": 1.413716694115407,
+      "aabb": {
+        "min": [
+          10.250518445919736,
+          4.788,
+          -2.5468066172284844
+        ],
+        "max": [
+          10.930458018142991,
+          7.4879999999999995,
+          -0.8984562799837633
+        ]
+      },
+      "materialKey": "marble"
+    },
+    {
+      "id": "pantheon@1/window_e_mid_lower__02",
+      "nodeName": "window_e_mid_lower__02",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-lower",
+        "label": "东侧中间跨下檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.6,
+                2.7,
+                0.35
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                2.2,
+                0.42
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0.05
+            ],
+            "materialKey": "bronze"
+          }
+        ]
+      },
+      "position": [
+        8.22908143284543,
+        6.138,
+        -10.207688210516006
+      ],
+      "rotX": 0,
+      "rotY": 2.261946710584651,
+      "aabb": {
+        "min": [
+          7.584302423560715,
+          4.788,
+          -10.989829042071296
+        ],
+        "max": [
+          8.939354067766086,
+          7.4879999999999995,
+          -9.479728418089353
+        ]
+      },
+      "materialKey": "marble"
+    },
+    {
+      "id": "pantheon@1/window_w_mid_lower__03",
+      "nodeName": "window_w_mid_lower__03",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-lower",
+        "label": "西侧中间跨下檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.6,
+                2.7,
+                0.35
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                2.2,
+                0.42
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0.05
+            ],
+            "materialKey": "bronze"
+          }
+        ]
+      },
+      "position": [
+        -8.22908143284543,
+        6.138,
+        -10.207688210516004
+      ],
+      "rotX": 0,
+      "rotY": 4.0212385965949355,
+      "aabb": {
+        "min": [
+          -8.939354067766086,
+          4.788,
+          -10.989829042071294
+        ],
+        "max": [
+          -7.584302423560715,
+          7.4879999999999995,
+          -9.479728418089351
+        ]
+      },
+      "materialKey": "marble"
+    },
+    {
+      "id": "pantheon@1/window_w_mid_lower__04",
+      "nodeName": "window_w_mid_lower__04",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-lower",
+        "label": "西侧中间跨下檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.6,
+                2.7,
+                0.35
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                2.2,
+                0.42
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0.05
+            ],
+            "materialKey": "bronze"
+          }
+        ]
+      },
+      "position": [
+        -10.54851147755607,
+        6.138,
+        -1.7292799133703363
+      ],
+      "rotX": 0,
+      "rotY": 4.869468613064179,
+      "aabb": {
+        "min": [
+          -10.930458018142991,
+          4.788,
+          -2.546806617228487
+        ],
+        "max": [
+          -10.250518445919736,
+          7.4879999999999995,
+          -0.898456279983766
+        ]
+      },
+      "materialKey": "marble"
+    },
+    {
+      "id": "pantheon@1/roof_c_mid_lower__01",
+      "nodeName": "roof_c_mid_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "c-mid-lower",
+        "label": "中央中间跨下檐屋面"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 10.75,
+              "height": 0.52,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              0.26,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 10.15,
+              "height": 0.48,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              0.72,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 9.549999999999999,
+              "height": 0.46,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              1.16,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 8.95,
+              "height": 0.44,
+              "radialSegments": 48,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              1.58,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        0,
+        10.65,
+        -3.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -10.75,
+          10.65,
+          -14.15
+        ],
+        "max": [
+          10.75,
+          12.450000000000001,
+          7.35
+        ]
+      },
+      "materialKey": "travertine"
+    },
+    {
+      "id": "pantheon@1/roof_c_mid_upper__01",
+      "nodeName": "roof_c_mid_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "c-mid-upper",
+        "label": "中央中间跨上檐屋面"
+      },
+      "shape": {
+        "form": "dome",
+        "radius": 9.049999999999999,
+        "height": 5.4,
+        "radialSegments": 48,
+        "heightSegments": 20,
+        "openTopRatio": 0.22,
+        "curvePower": 1
+      },
+      "position": [
+        0,
+        14.75,
+        -3.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -9.049999999999999,
+          12.05,
+          -12.45
+        ],
+        "max": [
+          9.049999999999999,
+          17.45,
+          5.649999999999999
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "pantheon@1/finial",
+      "nodeName": "finial",
+      "semantics": {
+        "kind": "finial",
+        "part": "",
+        "label": "宝顶"
+      },
+      "shape": {
+        "form": "torus",
+        "radius": 1.9909999999999999,
+        "tube": 0.24,
+        "radialSegments": 12,
+        "tubularSegments": 32,
+        "axis": "y"
+      },
+      "position": [
+        0,
+        17.400000000000002,
+        -3.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.231,
+          17.160000000000004,
+          -5.631
+        ],
+        "max": [
+          2.231,
+          17.64,
+          -1.169
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "pantheon@1/roof_c_front_upper__01",
+      "nodeName": "roof_c_front_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "c-front-upper",
+        "label": "中央前檐上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -7.6,
+            -0.9333333333333336,
+            0
+          ],
+          [
+            7.6,
+            -0.9333333333333336,
+            0
+          ],
+          [
+            0,
+            1.8666666666666671,
+            0
+          ]
+        ],
+        "thickness": 0.45,
+        "thicknessAxis": "z"
+      },
+      "position": [
+        0,
+        11.283333333333333,
+        4.9
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.6,
+          9.416666666666666,
+          4.675000000000001
+        ],
+        "max": [
+          7.6,
+          13.15,
+          5.125
+        ]
+      },
+      "materialKey": "travertine"
+    }
+  ]
+}

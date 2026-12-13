@@ -26,9 +26,15 @@ import type {
   TargetRef,
   VisualEffects,
 } from '../../domain/types/solver.ts';
-import { describeTarget, targetIds } from '../../domain/types/solver.ts';
-import type { VisualIntent, IntentPrediction } from '../../domain/types/intent.ts';
-import { INTENT_LABELS, defaultPredicatesFor } from '../../domain/types/intent.ts';
+import { describeTarget, targetIds, cloneEffects } from '../../domain/types/solver.ts';
+import {
+  IntentKind as IntentKindEnum,
+  type VisualIntent,
+  type IntentPrediction,
+  INTENT_LABELS,
+  defaultPredicatesFor,
+  predicate,
+} from '../../domain/types/intent.ts';
 import type { Pose } from '../../domain/types/geometry.ts';
 import type { CameraMotion } from '../../domain/types/motion.ts';
 import { describeMotion, orbitMotion } from '../../domain/types/motion.ts';
@@ -36,6 +42,7 @@ import { EditCommandKind } from '../../domain/language/instructions.ts';
 import type { EditCommand } from '../../domain/language/instructions.ts';
 import type { FeedbackDiagnosis } from '../../domain/language/feedback.ts';
 import { makeId } from '../../core/id.ts';
+import { aabbCenter, clonePose, v3distance } from '../../core/math.ts';
 import {
   addStep,
   applySolveResult,
@@ -127,6 +134,30 @@ export function addStepFromSelection(ctx: CommandContext, intent?: VisualIntent 
   return withIntent.id;
 }
 
+/**
+ * 把「当前视口机位与视觉效果」直接记入新步骤（L4 唯一写入口，替代面板层绕过命令直接写 Store）。
+ */
+export function commitCurrentViewToStep(
+  ctx: CommandContext,
+  pose: Pose,
+  capturedEffects: VisualEffects,
+): string | null {
+  const stepId = addStepFromSelection(ctx);
+  if (!stepId) return null;
+
+  const sb = currentStoryboard(ctx);
+  const next = updateStep(sb, stepId, (step) => ({
+    ...step,
+    effects: cloneEffects(capturedEffects),
+    camera: clonePose(pose),
+    solve: 'solved' as const,
+    solveNote: '机位与视觉状态来自当前视口',
+  }));
+  ctx.stores.storyboard.set((s) => ({ ...s, storyboard: next, activeStepId: stepId }));
+  ctx.toast('已把当前视觉状态记入新步骤');
+  return stepId;
+}
+
 export function deleteStep(ctx: CommandContext, stepId: string): void {
   const sb = currentStoryboard(ctx);
   const next = removeStep(sb, stepId);
@@ -209,7 +240,6 @@ export function buildSolveRequest(
     scene,
     // 种子取「步骤里已有的旧机位」，其次取当前视口位姿——两者都比随机初值好
     seed: seedOverride ?? step.camera ?? ctx.stores.camera.get().pose ?? null,
-    maxCandidates: 640,
   };
 }
 
@@ -914,12 +944,43 @@ export function adoptDraft(
       messages.push(`「${draftStep.title}」的关系端构件不在模型里，已退化为单构件目标`);
     }
 
-    // 意图：用默认谓词组合（与手工选择意图走同一条路）
+    // 关系目标缺少对端时不能按单目标强求 REVEAL_RELATION，改为保留上下文以免求解必败
+    const effectiveIntentKind =
+      draftStep.intentKind === IntentKindEnum.RevealRelation && target.form !== 'relation'
+        ? IntentKindEnum.KeepContext
+        : draftStep.intentKind;
+
+    // 意图：用默认谓词组合；若两个关系构件质心近似同心/嵌套（如屋面与台基），
+    // 按比例放宽 screenDistance 下限，避免因质心接近而数学上无解
     const subjectIds = targetIds(target);
+    let predicates = defaultPredicatesFor(effectiveIntentKind, subjectIds.length > 1 ? subjectIds : []);
+    if (effectiveIntentKind === IntentKindEnum.RevealRelation && target.form === 'relation') {
+      const compA = scene.components.find((c) => c.id === target.from.id);
+      const compB = scene.components.find((c) => c.id === target.to.id);
+      if (compA && compB) {
+        const gap = v3distance(
+          aabbCenter({ min: compA.aabbMin, max: compA.aabbMax }),
+          aabbCenter({ min: compB.aabbMin, max: compB.aabbMax }),
+        );
+        const unionExtent = Math.max(
+          Math.max(compA.aabbMax[0], compB.aabbMax[0]) - Math.min(compA.aabbMin[0], compB.aabbMin[0]),
+          Math.max(compA.aabbMax[1], compB.aabbMax[1]) - Math.min(compA.aabbMin[1], compB.aabbMin[1]),
+          Math.max(compA.aabbMax[2], compB.aabbMax[2]) - Math.min(compA.aabbMin[2], compB.aabbMin[2]),
+          0.5,
+        );
+        if (gap / unionExtent < 0.35) {
+          predicates = [
+            predicate.coVisible(subjectIds),
+            predicate.screenDistanceIn([0.02, 1.1], subjectIds),
+            predicate.unoccluded(subjectIds),
+          ];
+        }
+      }
+    }
     const intent: VisualIntent = {
       id: makeId('intent'),
-      kind: draftStep.intentKind,
-      predicates: defaultPredicatesFor(draftStep.intentKind, subjectIds.length > 1 ? subjectIds : []),
+      kind: effectiveIntentKind,
+      predicates,
       provenance: {
         source: 'language',
         confidence: 0.7,
@@ -948,8 +1009,33 @@ export function adoptDraft(
   let solved = 0;
   let failed = 0;
   for (const id of createdIds) {
-    if (solveStep(ctx, id)) solved += 1;
-    else failed += 1;
+    if (solveStep(ctx, id)) {
+      solved += 1;
+      continue;
+    }
+    const failedStep = findStep(currentStoryboard(ctx), id);
+    const prevKind = failedStep?.intent?.kind;
+    const blockedByOcclusion = /遮挡|unoccluded/.test(failedStep?.solveNote ?? '');
+    if (
+      failedStep &&
+      blockedByOcclusion &&
+      (prevKind === IntentKindEnum.Emphasize || prevKind === IntentKindEnum.KeepContext)
+    ) {
+      setManualIntent(ctx, id, IntentKindEnum.ReduceOcclusion);
+      if (solveStep(ctx, id)) {
+        const latest = currentStoryboard(ctx);
+        const patched = updateStep(latest, id, (s) => ({
+          ...s,
+          solveNote: '原意图受周边遮挡限制，已自动启用去遮挡透视求解',
+        }));
+        ctx.stores.storyboard.set((st) => ({ ...st, storyboard: patched }));
+        solved += 1;
+        continue;
+      }
+      // 透视仍失败则恢复原意图以便作者看清真实冲突
+      if (prevKind) setManualIntent(ctx, id, prevKind);
+    }
+    failed += 1;
   }
 
   if (options.title) {

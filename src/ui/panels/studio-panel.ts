@@ -137,40 +137,78 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
     id: 'gen-run',
     class: 'apply-button',
     type: 'button',
-    text: '生成讲解草稿',
+    text: '✦ 生成分镜脚本',
   });
 
   const draftHost = el('div', { id: 'gen-draft', class: 'gen-draft', role: 'status', 'aria-live': 'polite' });
 
+  const STARTER_PRESETS: Array<{ label: string; goal: string; minutes: number }> = [
+    {
+      label: '🏛 建筑整体导览 · 3m',
+      goal: '给第一次参观的游客做一个 3 分钟讲解，重点介绍整体结构、屋顶和斗拱',
+      minutes: 3,
+    },
+    {
+      label: '🪵 斗拱梁架解析 · 2m',
+      goal: '重点讲解柱、斗拱、梁、檩的承重传力顺序',
+      minutes: 2,
+    },
+    {
+      label: '🧭 环绕空间巡礼 · 2.5m',
+      goal: '先整体俯瞰，再介绍屋顶与两侧关键结构',
+      minutes: 2.5,
+    },
+  ];
+
+  const starterRow = el(
+    'div',
+    { class: 'starter-chips', role: 'group', 'aria-label': '快速叙事脚本模板' },
+    STARTER_PRESETS.map((preset) => {
+      const chip = el('button', { class: 'starter-chip', type: 'button', text: preset.label });
+      chip.addEventListener('click', () => {
+        goalInput.value = preset.goal;
+        minutesInput.value = String(preset.minutes);
+        deps.onGenerate({
+          goal: preset.goal,
+          audience: audienceInput.value,
+          minutes: preset.minutes,
+          useLlm: useLlmToggle.checked,
+        });
+      });
+      return chip;
+    }),
+  );
+
   const root = el('section', { class: 'side-section studio-section' }, [
     el('div', { class: 'section-title' }, [
-      el('strong', { text: '生成讲解' }),
-      el('span', { class: 'live-label', text: '01' }),
+      el('strong', { text: '脚本编导' }),
+      el('span', { class: 'live-label', text: 'SCRIPT' }),
     ]),
     el('div', { class: 'studio-block' }, [
       el('div', { class: 'studio-block-title' }, [
         el('span', { class: 'step-index', text: '1' }),
-        el('span', { text: '说清讲什么、讲给谁听' }),
+        el('span', { text: '设定叙事主题与受众' }),
       ]),
+      starterRow,
       goalInput,
       audienceInput,
       el('div', { class: 'studio-row' }, [
         el('label', { class: 'studio-inline', for: 'gen-minutes' }, [
-          el('span', { text: '时长' }),
+          el('span', { text: '片长' }),
           minutesInput,
           el('span', { text: '分钟' }),
         ]),
         el('label', { class: 'studio-inline studio-toggle', for: 'gen-use-llm' }, [
           useLlmToggle,
-          el('span', { text: '用大模型' }),
+          el('span', { text: 'AI 大模型精编' }),
         ]),
       ]),
       generateButton,
     ]),
-    hint('它是怎么排的？会不会覆盖我已经编好的内容？', [
-      '写清讲解目标和观众，系统会组织知识点、匹配构件、安排顺序，并逐条求解机位。',
-      '生成结果**追加在现有分镜之后**，不会覆盖你已经编好的内容——草稿要先点「采纳」才会落成真实步骤，在此之前它可以随时丢弃。',
-      '不勾「用大模型」时走离线建筑知识表：内容更模板化，但不联网、结果确定、随时可用。',
+    hint('编排逻辑与非破坏性追加说明', [
+      '写清叙事主题和观众对象，系统会自动组织建筑知识点、匹配语义构件并逐镜求解构图。',
+      '生成结果**追加在现有分镜之后**，不会覆盖你已经编好的镜头——草稿需点「采纳」才会正式入轨。',
+      '未勾选「AI 大模型精编」时采用离线建筑知识表，确定性强且无需网络。',
     ]),
     draftHost,
   ]);
@@ -190,7 +228,7 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
     generateButton.disabled = state.running;
     generateButton.classList.toggle('is-busy', state.running);
     generateButton.setAttribute('aria-busy', state.running ? 'true' : 'false');
-    generateButton.textContent = state.running ? '正在生成…' : '生成讲解草稿';
+    generateButton.textContent = state.running ? '正在生成分镜…' : '✦ 生成分镜脚本';
     fill(draftHost, [renderDraft(state.draft, state.source, state.error)]);
   }
 
@@ -256,7 +294,7 @@ function createLanguageSection(deps: StudioPanelDeps): Section {
     id: 'lang-parse',
     class: 'apply-button',
     type: 'button',
-    text: '解析这条指令',
+    text: '解析导演指令',
   });
 
   const parsedHost = el('div', { id: 'lang-parsed', class: 'lang-parsed' });
@@ -265,7 +303,7 @@ function createLanguageSection(deps: StudioPanelDeps): Section {
     id: 'lang-feedback',
     class: 'studio-input',
     type: 'text',
-    placeholder: '例：这个视角看不清斗拱 / 镜头切换太快 / 柱子应该一直保留',
+    placeholder: '例：这个机位看不清斗拱 / 镜头切得太快 / 保留周边柱列参照',
     'aria-label': '创作反馈',
   }) as HTMLInputElement;
 
@@ -273,41 +311,41 @@ function createLanguageSection(deps: StudioPanelDeps): Section {
     id: 'lang-feedback-run',
     class: 'apply-button',
     type: 'button',
-    text: '提交反馈',
+    text: '诊断并生成建议',
   });
 
   const feedbackHost = el('div', { id: 'lang-feedback-result', class: 'lang-parsed' });
 
   const root = el('section', { class: 'side-section studio-section' }, [
     el('div', { class: 'section-title' }, [
-      el('strong', { text: '用一句话改' }),
-      el('span', { class: 'live-label', text: '03' }),
+      el('strong', { text: '导演精修台' }),
+      el('span', { class: 'live-label', text: 'DIRECT' }),
     ]),
     el('div', { class: 'studio-block' }, [
       el('div', { class: 'studio-block-title' }, [
         el('span', { class: 'step-index', text: '2' }),
-        el('span', { text: '要改什么' }),
+        el('span', { text: '自然语言导演指令' }),
       ]),
       instructionInput,
       parseButton,
       parsedHost,
     ]),
-    hint('为什么是「先解析、不执行」？', [
-      '先说一句要改什么。系统**先解析、不执行**，把它的理解摆给你核对——理解错了就换句话，而不是改了再撤销。',
-      '可以用「第几步」指位置，也可以直接说构件名（斗拱、柱子、屋顶…）。一次说几件事也行，系统逐条列出哪条做了、哪条没做、为什么没做。',
+    hint('为什么采用「先语义解析、确认再执行」？', [
+      '输入调镜指示后，系统**先展示解析出的具体动作供核对**，确认无误再落盘执行，避免误改分镜节奏。',
+      '支持直接指定步号（如「第二步」）或建筑构件名（如斗拱、屋顶、台基），一次可说多项要求。',
     ]),
     el('div', { class: 'studio-block' }, [
       el('div', { class: 'studio-block-title' }, [
         el('span', { class: 'step-index', text: '3' }),
-        el('span', { text: '哪里不对劲' }),
+        el('span', { text: '画面诊断与镜头微调' }),
       ]),
       feedbackInput,
       feedbackButton,
       feedbackHost,
     ]),
-    hint('「讲得太复杂」这种话，它会替我改吗？', [
-      '不会，而且这是设计边界。系统先判断问题出在内容、目标、视角还是节奏上，再给出对应的调法。',
-      '视角类问题（「这个视角看不清斗拱」）有可执行动作，会给一个「按这个调一下」的按钮；内容类问题（「讲得太复杂」）没有可自动执行的动作——讲什么由你决定，系统只会说明这一点，不会替你改写旁白。',
+    hint('创作反馈边界：视角调度 vs 文案叙述', [
+      '系统会先自动归因问题是视角遮挡、构图目标还是节奏时长，再提供对应的机位修正建议。',
+      '凡属画面/视角问题均有可一键应用的参数调整；旁白文风则完全保留给你亲自把控，不越俎代庖。',
     ]),
   ]);
 

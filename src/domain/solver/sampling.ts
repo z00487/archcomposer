@@ -20,11 +20,14 @@ import type {
 } from '../types/solver.ts';
 import type { Pose, Vec3 } from '../types/geometry.ts';
 import type { ComponentId } from '../types/component.ts';
+import { getSceneIndex } from './spatial.ts';
 import {
   aabbCenter,
+  aabbContainsPoint,
   aabbSize,
   clamp,
   quatLookAt,
+  rayAabbIntersect,
   v3add,
   v3dot,
   v3length,
@@ -81,7 +84,7 @@ export const DEFAULT_FOV_Y = Math.PI / 4;
  */
 export function sampleCandidates(request: SolveRequest): Pose[] {
   const focus = focusPoint(request.target, request.scene);
-  const scale = focusScale(request.target, request.scene);
+  const scale = samplingScale(request.target, request.scene);
   const up: Vec3 = [0, 1, 0];
 
   const candidates: Pose[] = [];
@@ -97,15 +100,20 @@ export function sampleCandidates(request: SolveRequest): Pose[] {
   }
 
   const limit = request.maxCandidates ?? Number.POSITIVE_INFINITY;
+  // 相机高度下限：避免低俯角（如 -0.35 rad）把相机采样到建筑地基/地面以下
+  const minCameraY = request.scene.boundsMin[1] + 0.15;
 
-  for (let i = 0; i < SAMPLING_GRID.azimuths; i += 1) {
-    const azimuth = (i / SAMPLING_GRID.azimuths) * Math.PI * 2;
-    for (const elevation of SAMPLING_GRID.elevations) {
-      for (const distanceFactor of SAMPLING_GRID.distanceFactors) {
-        for (const fovY of SAMPLING_GRID.fovs) {
+  // 把方位角放在最内层循环：即便受 maxCandidates 截断，也能优先覆盖完整 360° 环向视野，
+  // 不会像外层方位角那样把西侧 / 西北侧整片扇区裁成盲区。
+  for (const fovY of SAMPLING_GRID.fovs) {
+    for (const distanceFactor of SAMPLING_GRID.distanceFactors) {
+      for (const elevation of SAMPLING_GRID.elevations) {
+        for (let i = 0; i < SAMPLING_GRID.azimuths; i += 1) {
           if (candidates.length >= limit) return candidates;
+          const azimuth = (i / SAMPLING_GRID.azimuths) * Math.PI * 2;
           const distance = scale * distanceFactor;
           const position = offsetFromFocus(focus, azimuth, elevation, distance);
+          if (position[1] < minCameraY) position[1] = minCameraY;
           const direction = v3sub(focus, position);
           candidates.push({
             position,
@@ -122,11 +130,12 @@ export function sampleCandidates(request: SolveRequest): Pose[] {
 
 /** 采样焦点：单目标取构件中心，关系目标取两端中点。 */
 export function focusPoint(target: TargetRef, scene: SceneSummary): Vec3 {
+  const byId = getSceneIndex(scene).byId;
   const ids = target.form === 'single'
     ? [target.component.id]
     : [target.from.id, target.to.id];
   const centers = ids
-    .map((id) => scene.components.find((c) => c.id === id))
+    .map((id) => byId.get(id))
     .filter((c): c is SceneComponent => c !== undefined)
     .map((c) => aabbCenter({ min: c.aabbMin, max: c.aabbMax }));
 
@@ -148,11 +157,12 @@ export function focusPoint(target: TargetRef, scene: SceneSummary): Vec3 {
  * 距离自动适配这种情形。
  */
 export function focusScale(target: TargetRef, scene: SceneSummary): number {
+  const byId = getSceneIndex(scene).byId;
   const ids = target.form === 'single'
     ? [target.component.id]
     : [target.from.id, target.to.id];
   const comps = ids
-    .map((id) => scene.components.find((c) => c.id === id))
+    .map((id) => byId.get(id))
     .filter((c): c is SceneComponent => c !== undefined);
 
   if (comps.length === 0) {
@@ -169,6 +179,25 @@ export function focusScale(target: TargetRef, scene: SceneSummary): number {
     aabbCenter({ min: comps[1].aabbMin, max: comps[1].aabbMax }),
   ));
   return clamp(gap, 0.4, 40);
+}
+
+/**
+ * 实际采样距离基准：关系型目标若两个构件嵌套/同心（如大屋顶与下方台基，质心间距近但
+ * 各自宽 15~22m），仅用质心距 `focusScale` 会把相机放到 1m 处（钻进建筑内部）。
+ * 这里在保持 `focusScale()` 语义不变的前提下，取「质心距」与「联合包围盒尺度 × 0.85」的较大值。
+ */
+function samplingScale(target: TargetRef, scene: SceneSummary): number {
+  const base = focusScale(target, scene);
+  if (target.form !== 'relation') return base;
+  const byId = getSceneIndex(scene).byId;
+  const a = byId.get(target.from.id);
+  const b = byId.get(target.to.id);
+  if (!a || !b) return base;
+  const dx = Math.max(a.aabbMax[0], b.aabbMax[0]) - Math.min(a.aabbMin[0], b.aabbMin[0]);
+  const dy = Math.max(a.aabbMax[1], b.aabbMax[1]) - Math.min(a.aabbMin[1], b.aabbMin[1]);
+  const dz = Math.max(a.aabbMax[2], b.aabbMax[2]) - Math.min(a.aabbMin[2], b.aabbMin[2]);
+  const unionExtent = Math.max(dx, dy, dz);
+  return clamp(Math.max(base, unionExtent * 0.85), 0.4, 40);
 }
 
 /**
@@ -202,7 +231,7 @@ export function findOccluders(
   target: TargetRef,
   pose: Pose,
   scene: SceneSummary,
-  limit = 3,
+  limit = 6,
 ): ComponentId[] {
   const focus = focusPoint(target, scene);
   const targetIds = target.form === 'single'
@@ -211,24 +240,35 @@ export function findOccluders(
 
   const dir = v3normalize(v3sub(focus, pose.position));
   const distance = v3length(v3sub(focus, pose.position));
+  if (distance < 1e-5) return [];
   const scored: Array<{ id: ComponentId; t: number }> = [];
+  const seen = new Set<ComponentId>();
 
   for (const comp of scene.components) {
     if (targetIds.includes(comp.id)) continue;
     if (!comp.visible) continue;
-    const center = aabbCenter({ min: comp.aabbMin, max: comp.aabbMax });
+    const box = { min: comp.aabbMin, max: comp.aabbMax };
+    if (aabbContainsPoint(box, focus, 1e-3)) continue;
+
+    const hitT = rayAabbIntersect(pose.position, dir, box);
+    if (hitT !== null && hitT > 1e-3 && hitT < distance * 0.999) {
+      seen.add(comp.id);
+      scored.push({ id: comp.id, t: hitT / distance });
+      continue;
+    }
+
+    const center = aabbCenter(box);
     const rel = v3sub(center, pose.position);
     const t = v3dot(rel, dir);
     if (t <= 0 || t >= distance) continue; // 不在相机与目标之间
     const closest = v3add(pose.position, v3scale(dir, t));
     const perpendicular = v3length(v3sub(closest, center));
-    const scale = Math.max(
-      Math.max(...aabbSize({ min: comp.aabbMin, max: comp.aabbMax })),
-      0.1,
-    );
-    // 越靠近视线、越靠前，越算「挡路」
+    const scale = Math.max(Math.max(...aabbSize(box)), 0.1);
     const score = perpendicular / (scale * 0.5 + 1e-6);
-    if (score < 1.2) scored.push({ id: comp.id, t: t / distance });
+    if (score < 1.1 && !seen.has(comp.id)) {
+      seen.add(comp.id);
+      scored.push({ id: comp.id, t: t / distance });
+    }
   }
 
   scored.sort((a, b) => a.t - b.t);

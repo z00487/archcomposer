@@ -1,0 +1,5336 @@
+{
+  "schemaVersion": 1,
+  "prefix": "cathedral",
+  "unit": "m",
+  "params": {
+    "podiumHeight": 1,
+    "naveWidth": 10.6,
+    "naveLength": 24.5,
+    "naveHeight": 13.8,
+    "towerHeight": 20.5
+  },
+  "bounds": {
+    "min": [
+      -11.633333333333333,
+      -0.45,
+      -16.549999999999997
+    ],
+    "max": [
+      11.633333333333333,
+      29.675000000000004,
+      16.45
+    ]
+  },
+  "components": [
+    {
+      "id": "cathedral@1/plinth",
+      "nodeName": "plinth",
+      "semantics": {
+        "kind": "plinth",
+        "part": "",
+        "label": "台基"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                17.8,
+                1,
+                28.1
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                21.6,
+                1,
+                7.6
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              -5
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                18.2,
+                0.18,
+                28.5
+              ]
+            },
+            "offset": [
+              0,
+              0.41000000000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        0,
+        0.04999999999999999,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -10.8,
+          -0.45,
+          -14.25
+        ],
+        "max": [
+          10.8,
+          0.55,
+          14.25
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/steps_front__01",
+      "nodeName": "steps_front__01",
+      "semantics": {
+        "kind": "steps",
+        "part": "front",
+        "label": "前檐踏道"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                2.8
+              ]
+            },
+            "offset": [
+              0,
+              -0.4285714285714286,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                2.4
+              ]
+            },
+            "offset": [
+              0,
+              -0.2857142857142857,
+              -0.19999999999999996
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                2
+              ]
+            },
+            "offset": [
+              0,
+              -0.1428571428571429,
+              -0.3999999999999999
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                1.5999999999999999
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              -0.6
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                1.2
+              ]
+            },
+            "offset": [
+              0,
+              0.1428571428571428,
+              -0.7999999999999999
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                0.7999999999999999
+              ]
+            },
+            "offset": [
+              0,
+              0.2857142857142857,
+              -1
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                14.8,
+                0.14285714285714285,
+                0.40000000000000013
+              ]
+            },
+            "offset": [
+              0,
+              0.4285714285714285,
+              -1.1999999999999997
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        0,
+        0.04999999999999999,
+        15.05
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.4,
+          -0.45,
+          13.65
+        ],
+        "max": [
+          7.4,
+          0.5499999999999998,
+          16.45
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/column_w_upper__01",
+      "nodeName": "column_w_upper__01",
+      "semantics": {
+        "kind": "column",
+        "part": "w-upper",
+        "label": "西侧上檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.2,
+                20.5,
+                4.2
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              -1.9320000000000002,
+              0,
+              -1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -1.9320000000000002,
+              11.35,
+              -1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              -1.9320000000000002,
+              0,
+              1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -1.9320000000000002,
+              11.35,
+              1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              1.9320000000000002,
+              0,
+              -1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              1.9320000000000002,
+              11.35,
+              -1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              1.9320000000000002,
+              0,
+              1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              1.9320000000000002,
+              11.35,
+              1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.787999999999999,
+                0.34,
+                4.787999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -3.69,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.787999999999999,
+                0.34,
+                4.787999999999999
+              ]
+            },
+            "offset": [
+              0,
+              2.46,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.787999999999999,
+                0.34,
+                4.787999999999999
+              ]
+            },
+            "offset": [
+              0,
+              9.84,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                5.33,
+                0.22
+              ]
+            },
+            "offset": [
+              -0.756,
+              6.1499999999999995,
+              2.1420000000000003
+            ],
+            "materialKey": "woodDark"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                5.33,
+                0.22
+              ]
+            },
+            "offset": [
+              0.756,
+              6.1499999999999995,
+              2.1420000000000003
+            ],
+            "materialKey": "woodDark"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.08,
+              "radiusBottom": 2.016,
+              "height": 4.8,
+              "radialSegments": 8,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              12.65,
+              0
+            ],
+            "materialKey": "bronze"
+          }
+        ]
+      },
+      "position": [
+        -4.65,
+        10.8,
+        11.05
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.41355757467538,
+          0.34500000000000064,
+          8.286442425324621
+        ],
+        "max": [
+          -1.8864424253246201,
+          25.85,
+          13.81355757467538
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/column_e_upper__01",
+      "nodeName": "column_e_upper__01",
+      "semantics": {
+        "kind": "column",
+        "part": "e-upper",
+        "label": "东侧上檐柱"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.2,
+                20.5,
+                4.2
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              -1.9320000000000002,
+              0,
+              -1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -1.9320000000000002,
+              11.35,
+              -1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              -1.9320000000000002,
+              0,
+              1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -1.9320000000000002,
+              11.35,
+              1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              1.9320000000000002,
+              0,
+              -1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              1.9320000000000002,
+              11.35,
+              -1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                20.91,
+                1.008
+              ]
+            },
+            "offset": [
+              1.9320000000000002,
+              0,
+              1.9320000000000002
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.5880000000000001,
+              "height": 2.2,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              1.9320000000000002,
+              11.35,
+              1.9320000000000002
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.787999999999999,
+                0.34,
+                4.787999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -3.69,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.787999999999999,
+                0.34,
+                4.787999999999999
+              ]
+            },
+            "offset": [
+              0,
+              2.46,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.787999999999999,
+                0.34,
+                4.787999999999999
+              ]
+            },
+            "offset": [
+              0,
+              9.84,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                5.33,
+                0.22
+              ]
+            },
+            "offset": [
+              -0.756,
+              6.1499999999999995,
+              2.1420000000000003
+            ],
+            "materialKey": "woodDark"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.008,
+                5.33,
+                0.22
+              ]
+            },
+            "offset": [
+              0.756,
+              6.1499999999999995,
+              2.1420000000000003
+            ],
+            "materialKey": "woodDark"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.08,
+              "radiusBottom": 2.016,
+              "height": 4.8,
+              "radialSegments": 8,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              12.65,
+              0
+            ],
+            "materialKey": "bronze"
+          }
+        ]
+      },
+      "position": [
+        4.65,
+        10.8,
+        11.05
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          1.8864424253246201,
+          0.34500000000000064,
+          8.286442425324621
+        ],
+        "max": [
+          7.41355757467538,
+          25.85,
+          13.81355757467538
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/door_c_front_lower__01",
+      "nodeName": "door_c_front_lower__01",
+      "semantics": {
+        "kind": "door",
+        "part": "c-front-lower",
+        "label": "中央前檐下檐门"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.092,
+                4.8,
+                1.45
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              -0.29
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                3.1679999999999997,
+                4.224,
+                1.16
+              ]
+            },
+            "offset": [
+              0,
+              -0.192,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.244,
+                3.456,
+                1.015
+              ]
+            },
+            "offset": [
+              0,
+              -0.576,
+              0.2175
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 2.145,
+              "height": 2.016,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              3.168,
+              0.06
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        0,
+        2.95,
+        12.65
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.0334880912902893,
+          0.5500000000000003,
+          9.676511908709712
+        ],
+        "max": [
+          3.0334880912902893,
+          7.126,
+          15.74348809129029
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/door_w_front_lower__01",
+      "nodeName": "door_w_front_lower__01",
+      "semantics": {
+        "kind": "door",
+        "part": "w-front-lower",
+        "label": "西侧前檐下檐门"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.976,
+                4.1,
+                1.35
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              -0.27
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.304,
+                3.6079999999999997,
+                1.08
+              ]
+            },
+            "offset": [
+              0,
+              -0.16399999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.6320000000000001,
+                2.9519999999999995,
+                0.945
+              ]
+            },
+            "offset": [
+              0,
+              -0.49199999999999994,
+              0.2025
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 1.56,
+              "height": 1.7219999999999998,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              2.706,
+              0.06
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -4.65,
+        2.5999999999999996,
+        13.100000000000001
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -6.856173157302028,
+          0.5499999999999998,
+          10.953826842697973
+        ],
+        "max": [
+          -2.4438268426979723,
+          6.167,
+          15.366173157302029
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/door_e_front_lower__01",
+      "nodeName": "door_e_front_lower__01",
+      "semantics": {
+        "kind": "door",
+        "part": "e-front-lower",
+        "label": "东侧前檐下檐门"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.976,
+                4.1,
+                1.35
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              -0.27
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.304,
+                3.6079999999999997,
+                1.08
+              ]
+            },
+            "offset": [
+              0,
+              -0.16399999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.6320000000000001,
+                2.9519999999999995,
+                0.945
+              ]
+            },
+            "offset": [
+              0,
+              -0.49199999999999994,
+              0.2025
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 1.56,
+              "height": 1.7219999999999998,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              2.706,
+              0.06
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        4.65,
+        2.5999999999999996,
+        13.100000000000001
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.4438268426979723,
+          0.5499999999999998,
+          10.953826842697973
+        ],
+        "max": [
+          6.856173157302028,
+          6.167,
+          15.366173157302029
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/beam_c_lower__01",
+      "nodeName": "beam_c_lower__01",
+      "semantics": {
+        "kind": "beam",
+        "part": "c-lower",
+        "label": "中央下檐梁"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                5.4,
+                5.2,
+                2.2
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.16,
+              "height": 1.85,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              -2,
+              -1.75,
+              1.15
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.16,
+              "height": 1.85,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              -1,
+              -1.75,
+              1.15
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.16,
+              "height": 1.85,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              -1.75,
+              1.15
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.16,
+              "height": 1.85,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              1,
+              -1.75,
+              1.15
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.16,
+              "height": 1.85,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              2,
+              -1.75,
+              1.15
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                5.5,
+                0.34,
+                2.45
+              ]
+            },
+            "offset": [
+              0,
+              -0.75,
+              0.05
+            ],
+            "materialKey": "travertine"
+          }
+        ]
+      },
+      "position": [
+        0,
+        7.95,
+        11.55
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.75,
+          5.275,
+          10.375
+        ],
+        "max": [
+          2.75,
+          10.55,
+          12.860000000000001
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/window_c_front_upper__01",
+      "nodeName": "window_c_front_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "c-front-upper",
+        "label": "中央前檐上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 2.021,
+              "height": 0.273,
+              "radialSegments": 24,
+              "axis": "z"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 2.15,
+              "tube": 0.215,
+              "radialSegments": 10,
+              "tubularSegments": 32,
+              "axis": "z"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.989,
+              "tube": 0.11825,
+              "radialSegments": 8,
+              "tubularSegments": 24,
+              "axis": "z"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.085,
+                0.11825,
+                0.46799999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.085,
+                0.11825,
+                0.46799999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.5235987755982988
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.085,
+                0.11825,
+                0.46799999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              1.0471975511965976
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.085,
+                0.11825,
+                0.46799999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              1.5707963267948966
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.085,
+                0.11825,
+                0.46799999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              2.0943951023931953
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.085,
+                0.11825,
+                0.46799999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              2.6179938779914944
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        0,
+        9.950000000000001,
+        12.600000000000001
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -2.3649999999999998,
+          7.585000000000001,
+          12.366000000000001
+        ],
+        "max": [
+          2.3649999999999998,
+          12.315000000000001,
+          12.834000000000001
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/platform",
+      "nodeName": "platform",
+      "semantics": {
+        "kind": "platform",
+        "part": "",
+        "label": "平座"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                7.4,
+                13.8,
+                21.9
+              ]
+            },
+            "offset": [
+              0,
+              6.9,
+              -1.1
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.8,
+                7.176000000000001,
+                21.1
+              ]
+            },
+            "offset": [
+              -4.9,
+              3.5880000000000005,
+              -1.2
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.8,
+                7.176000000000001,
+                21.1
+              ]
+            },
+            "offset": [
+              4.9,
+              3.5880000000000005,
+              -1.2
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                18.4,
+                12.972,
+                5.2
+              ]
+            },
+            "offset": [
+              0,
+              6.486,
+              -5
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 4.1,
+              "height": 12.144,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              6.072,
+              -12.45
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        0,
+        0.55,
+        0
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -9.2,
+          0.55,
+          -16.549999999999997
+        ],
+        "max": [
+          9.2,
+          14.350000000000001,
+          9.85
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/window_w_mid_upper__01",
+      "nodeName": "window_w_mid_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-upper",
+        "label": "西侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        -3.76,
+        10.486,
+        6.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.9612499999999997,
+          8.567,
+          5.968155001834318
+        ],
+        "max": [
+          -3.55875,
+          12.270861733830218,
+          7.631844998165682
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_e_mid_upper__01",
+      "nodeName": "window_e_mid_upper__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-upper",
+        "label": "东侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        3.76,
+        10.486,
+        6.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.55875,
+          8.567,
+          5.968155001834318
+        ],
+        "max": [
+          3.9612499999999997,
+          12.270861733830218,
+          7.631844998165682
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_w_mid_upper__02",
+      "nodeName": "window_w_mid_upper__02",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-upper",
+        "label": "西侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        -3.76,
+        10.486,
+        3.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.9612499999999997,
+          8.567,
+          2.7681550018343177
+        ],
+        "max": [
+          -3.55875,
+          12.270861733830218,
+          4.4318449981656824
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_e_mid_upper__02",
+      "nodeName": "window_e_mid_upper__02",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-upper",
+        "label": "东侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        3.76,
+        10.486,
+        3.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.55875,
+          8.567,
+          2.7681550018343177
+        ],
+        "max": [
+          3.9612499999999997,
+          12.270861733830218,
+          4.4318449981656824
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_w_mid_upper__03",
+      "nodeName": "window_w_mid_upper__03",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-upper",
+        "label": "西侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        -3.76,
+        10.486,
+        0.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.9612499999999997,
+          8.567,
+          -0.4318449981656821
+        ],
+        "max": [
+          -3.55875,
+          12.270861733830218,
+          1.2318449981656823
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_e_mid_upper__03",
+      "nodeName": "window_e_mid_upper__03",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-upper",
+        "label": "东侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        3.76,
+        10.486,
+        0.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.55875,
+          8.567,
+          -0.4318449981656821
+        ],
+        "max": [
+          3.9612499999999997,
+          12.270861733830218,
+          1.2318449981656823
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_w_mid_upper__04",
+      "nodeName": "window_w_mid_upper__04",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-upper",
+        "label": "西侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        -3.76,
+        10.486,
+        -2.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.9612499999999997,
+          8.567,
+          -3.6318449981656817
+        ],
+        "max": [
+          -3.55875,
+          12.270861733830218,
+          -1.9681550018343177
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_e_mid_upper__04",
+      "nodeName": "window_e_mid_upper__04",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-upper",
+        "label": "东侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        3.76,
+        10.486,
+        -2.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.55875,
+          8.567,
+          -3.6318449981656817
+        ],
+        "max": [
+          3.9612499999999997,
+          12.270861733830218,
+          -1.9681550018343177
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_w_mid_upper__05",
+      "nodeName": "window_w_mid_upper__05",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-upper",
+        "label": "西侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        -3.76,
+        10.486,
+        -8.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.9612499999999997,
+          8.567,
+          -9.631844998165683
+        ],
+        "max": [
+          -3.55875,
+          12.270861733830218,
+          -7.968155001834319
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_e_mid_upper__05",
+      "nodeName": "window_e_mid_upper__05",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-upper",
+        "label": "东侧中间跨上檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              -0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.35,
+                2.964,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.38,
+              0.63
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.287,
+                3.23,
+                0.12
+              ]
+            },
+            "offset": [
+              0,
+              -0.22799999999999998,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.40249999999999997,
+                0.266,
+                1.62
+              ]
+            },
+            "offset": [
+              0,
+              -1.7859999999999998,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.147,
+                2.888,
+                1.1099999999999999
+              ]
+            },
+            "offset": [
+              0,
+              -0.304,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              -0.315
+            ],
+            "rotation": [
+              -0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.3675,
+                0.45599999999999996,
+                0.9750000000000001
+              ]
+            },
+            "offset": [
+              0,
+              1.292,
+              0.315
+            ],
+            "rotation": [
+              0.72,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.33,
+              "height": 0.1925,
+              "radialSegments": 12,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              1.064,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          }
+        ]
+      },
+      "position": [
+        3.76,
+        10.486,
+        -8.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.55875,
+          8.567,
+          -9.631844998165683
+        ],
+        "max": [
+          3.9612499999999997,
+          12.270861733830218,
+          -7.968155001834319
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_w_mid_lower__01",
+      "nodeName": "window_w_mid_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "w-mid-lower",
+        "label": "西侧中间跨下檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 1.645,
+              "height": 0.189,
+              "radialSegments": 24,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 1.75,
+              "tube": 0.17500000000000002,
+              "radialSegments": 10,
+              "tubularSegments": 32,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.805,
+              "tube": 0.09625,
+              "radialSegments": 8,
+              "tubularSegments": 24,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0.5235987755982988,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              1.0471975511965976,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              1.5707963267948966,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              2.0943951023931953,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              2.6179938779914944,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -9.25,
+        9.106000000000002,
+        -5
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -9.425,
+          7.181000000000002,
+          -6.925
+        ],
+        "max": [
+          -9.075,
+          11.031000000000002,
+          -3.075
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/window_e_mid_lower__01",
+      "nodeName": "window_e_mid_lower__01",
+      "semantics": {
+        "kind": "window",
+        "part": "e-mid-lower",
+        "label": "东侧中间跨下檐窗"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 1.645,
+              "height": 0.189,
+              "radialSegments": 24,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "stainedGlass"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 1.75,
+              "tube": 0.17500000000000002,
+              "radialSegments": 10,
+              "tubularSegments": 32,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "torus",
+              "radius": 0.805,
+              "tube": 0.09625,
+              "radialSegments": 8,
+              "tubularSegments": 24,
+              "axis": "x"
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0.5235987755982988,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              1.0471975511965976,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              1.5707963267948966,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              2.0943951023931953,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.324,
+                0.09625,
+                3.3249999999999997
+              ]
+            },
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              2.6179938779914944,
+              0,
+              0
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        9.25,
+        9.106000000000002,
+        -5
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          9.075,
+          7.181000000000002,
+          -6.925
+        ],
+        "max": [
+          9.425,
+          11.031000000000002,
+          -3.075
+        ]
+      },
+      "materialKey": "stainedGlass"
+    },
+    {
+      "id": "cathedral@1/bracket__01",
+      "nodeName": "bracket__01",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              -3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              -3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              -1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              -1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -3.6,
+        0.55,
+        6.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.775,
+          0.55,
+          6.149461761308376
+        ],
+        "max": [
+          -3.760235379905919,
+          12.029181927535067,
+          7.450538238691624
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__02",
+      "nodeName": "bracket__02",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        3.6,
+        0.55,
+        6.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.760235379905919,
+          0.55,
+          6.149461761308376
+        ],
+        "max": [
+          7.775,
+          12.029181927535067,
+          7.450538238691624
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__03",
+      "nodeName": "bracket__03",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              -3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              -3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              -1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              -1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -3.6,
+        0.55,
+        3.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.775,
+          0.55,
+          2.9494617613083767
+        ],
+        "max": [
+          -3.760235379905919,
+          12.029181927535067,
+          4.2505382386916235
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__04",
+      "nodeName": "bracket__04",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        3.6,
+        0.55,
+        3.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.760235379905919,
+          0.55,
+          2.9494617613083767
+        ],
+        "max": [
+          7.775,
+          12.029181927535067,
+          4.2505382386916235
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__05",
+      "nodeName": "bracket__05",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              -3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              -3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              -1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              -1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -3.6,
+        0.55,
+        0.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.775,
+          0.55,
+          -0.2505382386916236
+        ],
+        "max": [
+          -3.760235379905919,
+          12.029181927535067,
+          1.0505382386916238
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__06",
+      "nodeName": "bracket__06",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        3.6,
+        0.55,
+        0.4
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.760235379905919,
+          0.55,
+          -0.2505382386916236
+        ],
+        "max": [
+          7.775,
+          12.029181927535067,
+          1.0505382386916238
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__07",
+      "nodeName": "bracket__07",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              -3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              -3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              -1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              -1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -3.6,
+        0.55,
+        -1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.775,
+          0.55,
+          -2.2505382386916235
+        ],
+        "max": [
+          -3.760235379905919,
+          12.029181927535067,
+          -0.9494617613083765
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__08",
+      "nodeName": "bracket__08",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        3.6,
+        0.55,
+        -1.6
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.760235379905919,
+          0.55,
+          -2.2505382386916235
+        ],
+        "max": [
+          7.775,
+          12.029181927535067,
+          -0.9494617613083765
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__09",
+      "nodeName": "bracket__09",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              -3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              -3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              -3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              -1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              -1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        -3.6,
+        0.55,
+        -8.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -7.775,
+          0.55,
+          -9.450538238691625
+        ],
+        "max": [
+          -3.760235379905919,
+          12.029181927535067,
+          -8.149461761308377
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/bracket__10",
+      "nodeName": "bracket__10",
+      "semantics": {
+        "kind": "bracket",
+        "part": "",
+        "label": "支撑件"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.1,
+                9.14112,
+                0.9
+              ]
+            },
+            "offset": [
+              3.4,
+              4.57056,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.55,
+                3.4736256000000005,
+                1.1
+              ]
+            },
+            "offset": [
+              3.4,
+              1.7368128000000003,
+              0
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.46,
+              "height": 2.35,
+              "radialSegments": 4,
+              "axis": "y"
+            },
+            "offset": [
+              3.4,
+              10.291120000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0.7853981633974483,
+              0
+            ],
+            "materialKey": "limestone"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.393897691298695,
+                0.42,
+                0.46
+              ]
+            },
+            "offset": [
+              1.768,
+              7.3636800000000004,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "travertine"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                4.218141783646747,
+                0.36,
+                0.42
+              ]
+            },
+            "offset": [
+              1.768,
+              9.775920000000001,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.8499692278528362
+            ],
+            "materialKey": "limestone"
+          }
+        ]
+      },
+      "position": [
+        3.6,
+        0.55,
+        -8.8
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          3.760235379905919,
+          0.55,
+          -9.450538238691625
+        ],
+        "max": [
+          7.775,
+          12.029181927535067,
+          -8.149461761308377
+        ]
+      },
+      "materialKey": "limestone"
+    },
+    {
+      "id": "cathedral@1/roof_w_mid_upper__01",
+      "nodeName": "roof_w_mid_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-mid-upper",
+        "label": "西侧中间跨上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            1.975,
+            2.1999999999999993,
+            11.25
+          ],
+          [
+            1.975,
+            2.1999999999999993,
+            -11.25
+          ],
+          [
+            -1.975,
+            -2.1999999999999993,
+            -11.25
+          ],
+          [
+            -1.975,
+            -2.1999999999999993,
+            11.25
+          ]
+        ],
+        "thickness": 0.26,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -1.975,
+        16.55,
+        -1.5999999999999992
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -3.95,
+          14.220000000000002,
+          -12.85
+        ],
+        "max": [
+          0,
+          18.88,
+          9.65
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/roof_e_mid_upper__01",
+      "nodeName": "roof_e_mid_upper__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-mid-upper",
+        "label": "东侧中间跨上檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -1.975,
+            2.1999999999999993,
+            -11.25
+          ],
+          [
+            -1.975,
+            2.1999999999999993,
+            11.25
+          ],
+          [
+            1.975,
+            -2.1999999999999993,
+            11.25
+          ],
+          [
+            1.975,
+            -2.1999999999999993,
+            -11.25
+          ]
+        ],
+        "thickness": 0.26,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        1.975,
+        16.55,
+        -1.5999999999999996
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          0,
+          14.220000000000002,
+          -12.85
+        ],
+        "max": [
+          3.95,
+          18.88,
+          9.65
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/roof_w_mid_lower__01",
+      "nodeName": "roof_w_mid_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "w-mid-lower",
+        "label": "西侧中间跨下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            4.566666666666666,
+            3.133333333333333,
+            0
+          ],
+          [
+            -2.283333333333333,
+            -1.5666666666666664,
+            -2.8
+          ],
+          [
+            -2.283333333333333,
+            -1.5666666666666664,
+            2.8
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        -7.066666666666666,
+        15.216666666666669,
+        -5
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -11.633333333333333,
+          11.963333333333335,
+          -7.8
+        ],
+        "max": [
+          -2.5,
+          18.470000000000002,
+          -2.2
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/roof_e_mid_lower__01",
+      "nodeName": "roof_e_mid_lower__01",
+      "semantics": {
+        "kind": "roof",
+        "part": "e-mid-lower",
+        "label": "东侧中间跨下檐屋面"
+      },
+      "shape": {
+        "form": "plate",
+        "polygon": [
+          [
+            -4.566666666666666,
+            3.133333333333333,
+            0
+          ],
+          [
+            2.283333333333333,
+            -1.5666666666666664,
+            2.8
+          ],
+          [
+            2.283333333333333,
+            -1.5666666666666664,
+            -2.8
+          ]
+        ],
+        "thickness": 0.24,
+        "thicknessAxis": "y"
+      },
+      "position": [
+        7.066666666666666,
+        15.216666666666669,
+        -5
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          2.5,
+          11.963333333333335,
+          -7.8
+        ],
+        "max": [
+          11.633333333333333,
+          18.470000000000002,
+          -2.2
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/ridge_upper",
+      "nodeName": "ridge_upper",
+      "semantics": {
+        "kind": "ridge",
+        "part": "upper",
+        "label": "上檐正脊"
+      },
+      "shape": {
+        "form": "box",
+        "size": [
+          0.34,
+          0.44,
+          22.9
+        ]
+      },
+      "position": [
+        0,
+        18.89,
+        -1.5999999999999996
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.17,
+          18.67,
+          -13.049999999999999
+        ],
+        "max": [
+          0.17,
+          19.11,
+          9.85
+        ]
+      },
+      "materialKey": "bronze"
+    },
+    {
+      "id": "cathedral@1/finial",
+      "nodeName": "finial",
+      "semantics": {
+        "kind": "finial",
+        "part": "",
+        "label": "宝顶"
+      },
+      "shape": {
+        "form": "composite",
+        "parts": [
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.95,
+              "height": 2.2,
+              "radialSegments": 8,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              0.6,
+              0
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.06,
+              "radiusBottom": 0.95,
+              "height": 8.6,
+              "radialSegments": 8,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              5.9,
+              0
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.14,
+                1.35,
+                0.14
+              ]
+            },
+            "offset": [
+              0,
+              10.65,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.75,
+                0.14,
+                0.14
+              ]
+            },
+            "offset": [
+              0,
+              10.85,
+              0
+            ],
+            "materialKey": "gold"
+          }
+        ]
+      },
+      "position": [
+        0,
+        18.35,
+        -5
+      ],
+      "rotX": 0,
+      "aabb": {
+        "min": [
+          -0.95,
+          17.85,
+          -5.95
+        ],
+        "max": [
+          0.95,
+          29.675000000000004,
+          -4.05
+        ]
+      },
+      "materialKey": "bronze"
+    }
+  ]
+}

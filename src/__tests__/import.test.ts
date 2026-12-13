@@ -27,7 +27,17 @@ import {
   inspectGlbBytes,
   inspectGltfJson,
   inspectGltfText,
+  inspectObjText,
 } from '../runtime/model/external-file.ts';
+import {
+  mapBuildingNetComponentName,
+  parseBuildingNetLabelJson,
+} from '../runtime/model/buildingnet.ts';
+import {
+  hoistObjNormals,
+  parseMtlText,
+  parseObjModel,
+} from '../runtime/model/obj-loader.ts';
 import { disposeModelTree, normalizeExternalModel } from '../runtime/model/normalize.ts';
 import { summarizeNameReport, validateNames } from '../domain/naming/naming.ts';
 
@@ -425,5 +435,132 @@ describe('命名报告摘要：把「语义告警 26」压成一句话', () => {
     const before = JSON.stringify(report);
     summarizeNameReport(report);
     expect(JSON.stringify(report)).toBe(before);
+  });
+});
+
+describe('OBJ 预检与 BuildingNet 语义映射', () => {
+  it('inspectObjText 放行包含顶点与面的合法 OBJ，拦下空文本与无面片文件', () => {
+    expect(inspectObjText(null).ok).toBe(false);
+    expect(inspectObjText('mtllib foo.mtl\n').ok).toBe(false);
+    expect(inspectObjText('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n').ok).toBe(true);
+  });
+
+  it('parseBuildingNetLabelJson 只接受 0..31 整型标签字典', () => {
+    expect(parseBuildingNetLabelJson('{"0": 1, "1": 12, "2": 4}')).toEqual({ '0': 1, '1': 12, '2': 4 });
+    expect(parseBuildingNetLabelJson('[1,2,3]')).toBeNull();
+    expect(parseBuildingNetLabelJson('{"0": 99}')).toBeNull();
+  });
+
+  it('mapBuildingNetComponentName 把 column/window/roof 等映射为合规 ArchComposer 节点名', () => {
+    const labels = { '0': 1, '1': 12, '2': 2, '3': 4 };
+    expect(mapBuildingNetComponentName('1', labels, 1)).toBe('column__01');
+    expect(mapBuildingNetComponentName('2', labels, 12)).toBe('window__12');
+    expect(mapBuildingNetComponentName('3', labels, 105)).toBe('roof_g1__05');
+    expect(mapBuildingNetComponentName('0', labels)).toBe('bn_wall_0');
+  });
+
+  it('hoistObjNormals 与 parseObjModel 修复 vn 位于 f 之后的法线顺序并生成有限法线', () => {
+    const objText = [
+      'g wall_a',
+      'v 0 0 0',
+      'v 2 0 0',
+      'v 2 2 0',
+      'vt 0 0',
+      'vt 1 0',
+      'vt 1 1',
+      'f 1/1/1 2/2/1 3/3/1',
+      'vn 0 0 1',
+    ].join('\n');
+
+    const hoisted = hoistObjNormals(objText);
+    expect(hoisted.indexOf('vn 0 0 1')).toBeLessThan(hoisted.indexOf('f 1/1/1'));
+
+    const group = parseObjModel(objText);
+    let meshCount = 0;
+    group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      meshCount += 1;
+      const normalAttr = obj.geometry.getAttribute('normal');
+      expect(normalAttr).toBeDefined();
+      for (let i = 0; i < normalAttr.count; i += 1) {
+        const nx = normalAttr.getX(i);
+        const ny = normalAttr.getY(i);
+        const nz = normalAttr.getZ(i);
+        expect(Number.isFinite(nx)).toBe(true);
+        expect(Number.isFinite(ny)).toBe(true);
+        expect(Number.isFinite(nz)).toBe(true);
+        const len = Math.hypot(nx, ny, nz);
+        expect(len).toBeCloseTo(1, 3);
+      }
+    });
+    expect(meshCount).toBe(1);
+  });
+
+  it('parseMtlText 与 parseObjModel 保留多材质与漫反射贴图配置', () => {
+    const loadedUrls: string[] = [];
+    const fakeTextureLoader = {
+      load(url: string) {
+        loadedUrls.push(url);
+        return new THREE.Texture();
+      },
+    } as unknown as THREE.TextureLoader;
+
+    const mtlText = [
+      'newmtl brick',
+      'Kd 0.8 0.4 0.3 1.0',
+      'd 1.0',
+      'map_Kd ModelA/brick.jpg',
+      'newmtl glass',
+      'Kd 0.6 0.8 0.9 1.0',
+      'd 0.35',
+    ].join('\n');
+
+    const mats = parseMtlText(
+      mtlText,
+      (p) => `/api/buildingnet/asset/${p}`,
+      fakeTextureLoader,
+    );
+    expect(loadedUrls).toEqual(['/api/buildingnet/asset/ModelA/brick.jpg']);
+    const brick = mats.get('brick')!;
+    const glass = mats.get('glass')!;
+    expect(brick).toBeDefined();
+    expect(brick.side).toBe(THREE.DoubleSide);
+    expect(brick.map).toBeInstanceOf(THREE.Texture);
+    expect(brick.color.getHex()).toBe(0xffffff);
+    expect(glass.transparent).toBe(true);
+    expect(glass.opacity).toBeCloseTo(0.35, 3);
+
+    const objText = [
+      'g facade',
+      'v 0 0 0',
+      'v 1 0 0',
+      'v 1 1 0',
+      'v 0 1 0',
+      'vt 0 0',
+      'vt 1 0',
+      'vt 1 1',
+      'vt 0 1',
+      'vn 0 0 1',
+      'usemtl brick',
+      'f 1/1/1 2/2/1 3/3/1',
+      'usemtl glass',
+      'f 1/1/1 3/3/1 4/4/1',
+    ].join('\n');
+
+    const group = parseObjModel(objText, {
+      mtlText,
+      resolveTextureUrl: (p) => `/api/buildingnet/asset/${p}`,
+      textureLoader: fakeTextureLoader,
+    });
+
+    let foundMaterials: THREE.Material[] = [];
+    group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && Array.isArray(obj.material)) {
+        foundMaterials = obj.material;
+      }
+    });
+    expect(foundMaterials).toHaveLength(2);
+    expect((foundMaterials[0] as THREE.MeshStandardMaterial).name).toBe('brick');
+    expect((foundMaterials[1] as THREE.MeshStandardMaterial).name).toBe('glass');
   });
 });

@@ -214,3 +214,63 @@ describe('运镜的描述与预设', () => {
     expect(orbitMotion(90).kind).toBe(MotionKind.Orbit);
   });
 });
+
+describe('播放控制器（暂停续播与停止恢复）', () => {
+  it('pause 后再 play() 从暂停步骤继续，stop() 调用 effects.restoreAll()', async () => {
+    const { createPlaybackController } = await import('../app/playback/playback.ts');
+    const { createPlaybackStore, createCameraStore, createStoryboardStore } = await import('../app/stores/stores.ts');
+    const { createStoryboard } = await import('../domain/types/storyboard.ts');
+    const { addStep } = await import('../domain/storyboard/storyboard.ts');
+
+    const playback = createPlaybackStore();
+    const camera = createCameraStore();
+    const storyboard = createStoryboardStore();
+
+    let board = createStoryboard('t');
+    board = addStep(board, { ...createStep(singleTarget('hall@1/column_c__01'), '第一步'), camera: southPose() });
+    board = addStep(board, { ...createStep(singleTarget('hall@1/column_c__01'), '第二步'), camera: southPose() });
+    board = {
+      ...board,
+      steps: board.steps.map((s) => ({ ...s, solve: 'solved' as const })),
+    };
+    storyboard.set((st) => ({ ...st, storyboard: board }));
+
+    let restored = 0;
+    const origRaf = globalThis.requestAnimationFrame;
+    const origCancel = globalThis.cancelAnimationFrame;
+    globalThis.requestAnimationFrame = (() => 1) as typeof requestAnimationFrame;
+    globalThis.cancelAnimationFrame = (() => {}) as typeof cancelAnimationFrame;
+
+    try {
+      const ctrl = createPlaybackController({
+        playback,
+        camera,
+        storyboard,
+        effects: {
+          model: null,
+          apply: () => {},
+          restoreAll: () => { restored += 1; },
+          setOpacity: () => {},
+        } as never,
+        viewport: {
+          getPose: () => southPose(),
+          setPose: () => {},
+          setTarget: () => {},
+        } as never,
+      });
+
+      ctrl.play(1);
+      expect(playback.get().index).toBe(1);
+      ctrl.pause();
+      expect(playback.get().playing).toBe(false);
+      ctrl.play();
+      expect(playback.get().index).toBe(1);
+      ctrl.stop();
+      expect(playback.get().index).toBe(-1);
+      expect(restored).toBe(1);
+    } finally {
+      globalThis.requestAnimationFrame = origRaf;
+      globalThis.cancelAnimationFrame = origCancel;
+    }
+  });
+});

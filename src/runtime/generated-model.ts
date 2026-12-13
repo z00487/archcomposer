@@ -15,7 +15,9 @@
  *    漏了会直接编译报错，不会拖到运行时。
  */
 import * as THREE from 'three';
-import type { GeneratedComponent, MaterialKey, ShapeSpec } from '../domain/model/generate-hall.ts';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { PrimitiveShapeSpec } from '../domain/model/component-spec.ts';
+import type { GeneratedComponent, MaterialKey } from '../domain/model/generate-hall.ts';
 
 /** 生成器几何文件的顶层结构 */
 export interface GeometryFile {
@@ -36,26 +38,538 @@ export interface GeometryFile {
  * 「金」的宝顶用高亮暖色 + 低粗糙度表示，不做真金属——它与建筑其余部分在同一套
  * 光照下才协调。
  */
+function makeProceduralTexture(
+  size: number,
+  repeatX: number,
+  repeatY: number,
+  isColor: boolean,
+  draw: (ctx: CanvasRenderingContext2D, size: number) => void,
+): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  draw(ctx, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function makeMaterial(
+  options: Omit<THREE.MeshStandardMaterialParameters, 'map' | 'bumpMap' | 'roughnessMap'> & {
+    map?: THREE.Texture | null;
+    bumpMap?: THREE.Texture | null;
+    roughnessMap?: THREE.Texture | null;
+  },
+): THREE.MeshStandardMaterial {
+  const { map, bumpMap, roughnessMap, ...rest } = options;
+  const params: THREE.MeshStandardMaterialParameters = { ...rest };
+  if (map) params.map = map;
+  if (bumpMap) params.bumpMap = bumpMap;
+  if (roughnessMap) params.roughnessMap = roughnessMap;
+  return new THREE.MeshStandardMaterial(params);
+}
+
+function woodTextures(baseHex: string, grainHex: string, repeatX = 1, repeatY = 2): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(256, repeatX, repeatY, true, (ctx, s) => {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, s, s);
+    for (let x = 0; x < s; x += 4) {
+      const n = Math.sin(x * 0.14) * 0.5 + 0.5;
+      ctx.fillStyle = grainHex;
+      ctx.globalAlpha = 0.06 + n * 0.11;
+      ctx.fillRect(x, 0, 2 + (x % 3), s);
+    }
+    ctx.strokeStyle = grainHex;
+    for (let i = 0; i < 18; i += 1) {
+      const bx = (i + 0.5) * (s / 18);
+      ctx.globalAlpha = 0.12 + (i % 3) * 0.05;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let y = 0; y <= s; y += 16) {
+        const wave = Math.sin(y * 0.04 + i * 1.3) * 3;
+        if (y === 0) ctx.moveTo(bx + wave, y);
+        else ctx.lineTo(bx + wave, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  const bumpMap = makeProceduralTexture(256, repeatX, repeatY, false, (ctx, s) => {
+    ctx.fillStyle = '#888888';
+    ctx.fillRect(0, 0, s, s);
+    for (let x = 0; x < s; x += 5) {
+      ctx.fillStyle = x % 10 === 0 ? '#747474' : '#969696';
+      ctx.fillRect(x, 0, 2, s);
+    }
+  });
+
+  return { map, bumpMap };
+}
+
+function glazedTileTextures(
+  bodyHex: string,
+  highlightHex: string,
+  grooveHex: string,
+  glazed = true,
+): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+  roughnessMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(256, 4, 3, true, (ctx, s) => {
+    ctx.fillStyle = bodyHex;
+    ctx.fillRect(0, 0, s, s);
+    const cols = 10;
+    const cw = s / cols;
+    for (let i = 0; i < cols; i += 1) {
+      const x = i * cw;
+      const grad = ctx.createLinearGradient(x, 0, x + cw, 0);
+      grad.addColorStop(0, grooveHex);
+      grad.addColorStop(0.18, bodyHex);
+      grad.addColorStop(0.5, highlightHex);
+      grad.addColorStop(0.82, bodyHex);
+      grad.addColorStop(1, grooveHex);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, 0, cw, s);
+    }
+    // 叠瓦横向阴影节律（瓦垄重叠台阶）
+    const rows = 8;
+    const rh = s / rows;
+    for (let r = 0; r < rows; r += 1) {
+      const y = r * rh;
+      const rGrad = ctx.createLinearGradient(0, y, 0, y + rh);
+      rGrad.addColorStop(0, 'rgba(0,0,0,0.22)');
+      rGrad.addColorStop(0.18, 'rgba(0,0,0,0)');
+      rGrad.addColorStop(0.85, glazed ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.02)');
+      rGrad.addColorStop(1, 'rgba(0,0,0,0.12)');
+      ctx.fillStyle = rGrad;
+      ctx.fillRect(0, y, s, rh);
+    }
+  });
+
+  const bumpMap = makeProceduralTexture(256, 4, 3, false, (ctx, s) => {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, s, s);
+    const cols = 10;
+    const cw = s / cols;
+    for (let i = 0; i < cols; i += 1) {
+      const x = i * cw;
+      const grad = ctx.createLinearGradient(x, 0, x + cw, 0);
+      grad.addColorStop(0, '#262626');
+      grad.addColorStop(0.5, '#ededed');
+      grad.addColorStop(1, '#262626');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, 0, cw, s);
+    }
+    const rows = 8;
+    const rh = s / rows;
+    ctx.strokeStyle = '#303030';
+    ctx.lineWidth = 2;
+    for (let r = 0; r < rows; r += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * rh);
+      ctx.lineTo(s, r * rh);
+      ctx.stroke();
+    }
+  });
+
+  const roughnessMap = glazed
+    ? makeProceduralTexture(256, 4, 3, false, (ctx, s) => {
+        ctx.fillStyle = '#707070';
+        ctx.fillRect(0, 0, s, s);
+        const cols = 10;
+        const cw = s / cols;
+        for (let i = 0; i < cols; i += 1) {
+          const x = i * cw;
+          const grad = ctx.createLinearGradient(x, 0, x + cw, 0);
+          grad.addColorStop(0, '#b5b5b5');
+          grad.addColorStop(0.5, '#3b3b3b');
+          grad.addColorStop(1, '#b5b5b5');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, 0, cw, s);
+        }
+      })
+    : null;
+
+  return { map, bumpMap, roughnessMap };
+}
+
+function speckledStoneTextures(baseHex: string, repeat = 3): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(256, repeat, repeat, true, (ctx, s) => {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 4) {
+      for (let x = 0; x < s; x += 4) {
+        const h = (x * 41 + y * 97 + (x ^ y) * 13) % 23;
+        ctx.fillStyle = h < 8 ? 'rgba(255,252,245,0.09)' : h > 16 ? 'rgba(42,36,30,0.09)' : 'rgba(90,82,72,0.03)';
+        ctx.fillRect(x, y, 3, 3);
+      }
+    }
+    ctx.strokeStyle = 'rgba(85,78,68,0.16)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < s; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(s, y);
+      ctx.stroke();
+    }
+  });
+
+  const bumpMap = makeProceduralTexture(256, repeat, repeat, false, (ctx, s) => {
+    ctx.fillStyle = '#828282';
+    ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 4) {
+      for (let x = 0; x < s; x += 4) {
+        const h = (x * 41 + y * 97) % 19;
+        ctx.fillStyle = h < 7 ? '#969696' : '#6c6c6c';
+        ctx.fillRect(x, y, 3, 3);
+      }
+    }
+  });
+
+  return { map, bumpMap };
+}
+
+function marbleTextures(baseHex: string, veinHex: string): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(256, 2, 2, true, (ctx, s) => {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = veinHex;
+    for (let i = 0; i < 10; i += 1) {
+      ctx.globalAlpha = 0.16 + (i % 3) * 0.05;
+      ctx.lineWidth = 1 + (i % 2) * 0.8;
+      ctx.beginPath();
+      const y0 = 16 + i * 24;
+      ctx.moveTo(0, y0);
+      ctx.bezierCurveTo(s * 0.3, y0 - 14, s * 0.72, y0 + 16, s, y0 + 4);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = '#9a9082';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < s; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(s, y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  const bumpMap = makeProceduralTexture(256, 2, 2, false, (ctx, s) => {
+    ctx.fillStyle = '#888888';
+    ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#525252';
+    ctx.lineWidth = 2;
+    for (let y = 0; y < s; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(s, y);
+      ctx.stroke();
+    }
+  });
+
+  return { map, bumpMap };
+}
+
+function ashlarTextures(baseHex: string, mortarHex: string, cols = 4, rows = 6): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(256, 3, 2, true, (ctx, s) => {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, s, s);
+    const rh = s / rows;
+    const cw = s / cols;
+    for (let r = 0; r < rows; r += 1) {
+      const shift = (r % 2) * (cw * 0.5);
+      for (let c = -1; c <= cols; c += 1) {
+        const hash = ((r * 17 + c * 31 + 100) % 11) / 11;
+        ctx.fillStyle = hash > 0.5
+          ? `rgba(255,250,240,${(hash - 0.5) * 0.16})`
+          : `rgba(72,62,48,${(0.5 - hash) * 0.16})`;
+        ctx.fillRect(c * cw + shift + 1, r * rh + 1, cw - 2, rh - 2);
+      }
+    }
+    ctx.strokeStyle = mortarHex;
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = 1.5;
+    for (let r = 0; r <= rows; r += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * rh);
+      ctx.lineTo(s, r * rh);
+      ctx.stroke();
+      const shift = (r % 2) * (cw * 0.5);
+      for (let c = 0; c <= cols + 1; c += 1) {
+        const x = c * cw + shift;
+        ctx.beginPath();
+        ctx.moveTo(x, r * rh);
+        ctx.lineTo(x, (r + 1) * rh);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  const bumpMap = makeProceduralTexture(256, 3, 2, false, (ctx, s) => {
+    ctx.fillStyle = '#929292';
+    ctx.fillRect(0, 0, s, s);
+    const rh = s / rows;
+    const cw = s / cols;
+    ctx.strokeStyle = '#383838';
+    ctx.lineWidth = 2;
+    for (let r = 0; r <= rows; r += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * rh);
+      ctx.lineTo(s, r * rh);
+      ctx.stroke();
+      const shift = (r % 2) * (cw * 0.5);
+      for (let c = 0; c <= cols + 1; c += 1) {
+        const x = c * cw + shift;
+        ctx.beginPath();
+        ctx.moveTo(x, r * rh);
+        ctx.lineTo(x, (r + 1) * rh);
+        ctx.stroke();
+      }
+    }
+  });
+
+  return { map, bumpMap };
+}
+
+function bronzePatinaTextures(): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(256, 4, 2, true, (ctx, s) => {
+    ctx.fillStyle = '#476359';
+    ctx.fillRect(0, 0, s, s);
+    const seams = 12;
+    const sw = s / seams;
+    for (let i = 0; i < seams; i += 1) {
+      const x = i * sw;
+      const g = ctx.createLinearGradient(x, 0, x + sw, 0);
+      g.addColorStop(0, '#2e443c');
+      g.addColorStop(0.15, '#597a6e');
+      g.addColorStop(0.55, '#476359');
+      g.addColorStop(0.9, '#395249');
+      g.addColorStop(1, '#263932');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, 0, sw, s);
+    }
+  });
+  const bumpMap = makeProceduralTexture(256, 4, 2, false, (ctx, s) => {
+    ctx.fillStyle = '#787878';
+    ctx.fillRect(0, 0, s, s);
+    const seams = 12;
+    const sw = s / seams;
+    ctx.fillStyle = '#dedede';
+    for (let i = 0; i < seams; i += 1) {
+      ctx.fillRect(i * sw, 0, 3, s);
+    }
+  });
+  return { map, bumpMap };
+}
+
+function stainedGlassTexture(): THREE.CanvasTexture | null {
+  return makeProceduralTexture(512, 1, 1, true, (ctx, s) => {
+    const cx = s / 2;
+    const cy = s / 2;
+    const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, cx);
+    bg.addColorStop(0, '#ffe082');
+    bg.addColorStop(0.26, '#c83447');
+    bg.addColorStop(0.58, '#2659ab');
+    bg.addColorStop(1, '#163554');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, s, s);
+
+    const colors = ['#f5bd42', '#bd2f43', '#2a68bd', '#2a8f6f', '#7a3eb1'];
+    for (let i = 0; i < 16; i += 1) {
+      const a0 = (i / 16) * Math.PI * 2;
+      const a1 = ((i + 1) / 16) * Math.PI * 2;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, cx * 0.94, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#1d1b24';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 16; i += 1) {
+      const a = (i / 16) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * cx, cy + Math.sin(a) * cy);
+      ctx.stroke();
+    }
+    for (const r of [0.2, 0.42, 0.66, 0.88]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx * r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+}
+
 export function createMaterials(): Record<MaterialKey, THREE.MeshStandardMaterial> {
+  const tileMain = glazedTileTextures('#364659', '#4c5f75', '#1d2632', false);
+  const tileDark = glazedTileTextures('#232d3b', '#334052', '#121821', false);
+  const tileGlazedGold = glazedTileTextures('#c68416', '#f2c456', '#744708', true);
+  const tileGlazedBlue = glazedTileTextures('#153d82', '#356fcb', '#091d42', true);
+
+  const stoneTex = speckledStoneTextures('#c4bcad', 3);
+  const wallTex = speckledStoneTextures('#e6dfd0', 3);
+  const woodTex = woodTextures('#b56f36', '#693616', 1, 2);
+  const woodDarkTex = woodTextures('#522c16', '#2b1307', 1, 2);
+  const lacquerTex = woodTextures('#8f221b', '#54100b', 1, 2);
+  const marbleTex = marbleTextures('#e3ddd0', '#bab09e');
+  const travertineTex = ashlarTextures('#cbb89b', '#9d896c', 4, 6);
+  const graniteTex = speckledStoneTextures('#857c74', 2);
+  const limestoneTex = ashlarTextures('#c8bca7', '#998e7b', 6, 8);
+  const stainedTex = stainedGlassTexture();
+  const bronzeTex = bronzePatinaTextures();
+
   return {
-    stone: new THREE.MeshStandardMaterial({ color: '#b9b3a7', roughness: 0.92 }),
-    wood: new THREE.MeshStandardMaterial({ color: '#a9693c', roughness: 0.72 }),
-    woodDark: new THREE.MeshStandardMaterial({ color: '#7a462a', roughness: 0.68 }),
-    roofTile: new THREE.MeshStandardMaterial({ color: '#4b5563', roughness: 0.85 }),
-    wall: new THREE.MeshStandardMaterial({ color: '#d8d2c6', roughness: 0.9 }),
-    ridge: new THREE.MeshStandardMaterial({ color: '#3a424d', roughness: 0.8 }),
-    tileDark: new THREE.MeshStandardMaterial({ color: '#323a45', roughness: 0.88 }),
-    lacquer: new THREE.MeshStandardMaterial({ color: '#8e3b32', roughness: 0.62 }),
-    gold: new THREE.MeshStandardMaterial({ color: '#c9a227', roughness: 0.38 }),
+    stone: makeMaterial({
+      color: stoneTex.map ? '#ffffff' : '#c4bcad',
+      map: stoneTex.map,
+      bumpMap: stoneTex.bumpMap,
+      bumpScale: 0.022,
+      roughness: 0.88,
+    }),
+    wood: makeMaterial({
+      color: woodTex.map ? '#ffffff' : '#b56f36',
+      map: woodTex.map,
+      bumpMap: woodTex.bumpMap,
+      bumpScale: 0.015,
+      roughness: 0.64,
+    }),
+    woodDark: makeMaterial({
+      color: woodDarkTex.map ? '#ffffff' : '#522c16',
+      map: woodDarkTex.map,
+      bumpMap: woodDarkTex.bumpMap,
+      bumpScale: 0.016,
+      roughness: 0.6,
+    }),
+    roofTile: makeMaterial({
+      color: tileMain.map ? '#ffffff' : '#364659',
+      map: tileMain.map,
+      bumpMap: tileMain.bumpMap,
+      bumpScale: 0.04,
+      roughness: 0.72,
+    }),
+    wall: makeMaterial({
+      color: wallTex.map ? '#ffffff' : '#e6dfd0',
+      map: wallTex.map,
+      bumpMap: wallTex.bumpMap,
+      bumpScale: 0.014,
+      roughness: 0.86,
+    }),
+    ridge: makeMaterial({ color: '#2b3544', roughness: 0.66 }),
+    tileDark: makeMaterial({
+      color: tileDark.map ? '#ffffff' : '#232d3b',
+      map: tileDark.map,
+      bumpMap: tileDark.bumpMap,
+      bumpScale: 0.032,
+      roughness: 0.74,
+    }),
+    lacquer: makeMaterial({
+      color: lacquerTex.map ? '#ffffff' : '#8f221b',
+      map: lacquerTex.map,
+      bumpMap: lacquerTex.bumpMap,
+      bumpScale: 0.012,
+      roughness: 0.42,
+    }),
+    gold: makeMaterial({ color: '#dda92c', metalness: 0.68, roughness: 0.24 }),
+    glazedGold: makeMaterial({
+      color: tileGlazedGold.map ? '#ffffff' : '#c68416',
+      map: tileGlazedGold.map,
+      bumpMap: tileGlazedGold.bumpMap,
+      roughnessMap: tileGlazedGold.roughnessMap,
+      bumpScale: 0.055,
+      roughness: 0.42,
+      metalness: 0.16,
+    }),
+    glazedBlue: makeMaterial({
+      color: tileGlazedBlue.map ? '#ffffff' : '#153d82',
+      map: tileGlazedBlue.map,
+      bumpMap: tileGlazedBlue.bumpMap,
+      roughnessMap: tileGlazedBlue.roughnessMap,
+      bumpScale: 0.055,
+      roughness: 0.4,
+      metalness: 0.16,
+    }),
+    marble: makeMaterial({
+      color: marbleTex.map ? '#ffffff' : '#e3ddd0',
+      map: marbleTex.map,
+      bumpMap: marbleTex.bumpMap,
+      bumpScale: 0.018,
+      roughness: 0.54,
+    }),
+    travertine: makeMaterial({
+      color: travertineTex.map ? '#ffffff' : '#cbb89b',
+      map: travertineTex.map,
+      bumpMap: travertineTex.bumpMap,
+      bumpScale: 0.032,
+      roughness: 0.84,
+    }),
+    granite: makeMaterial({
+      color: graniteTex.map ? '#ffffff' : '#857c74',
+      map: graniteTex.map,
+      bumpMap: graniteTex.bumpMap,
+      bumpScale: 0.02,
+      roughness: 0.58,
+      metalness: 0.06,
+    }),
+    limestone: makeMaterial({
+      color: limestoneTex.map ? '#ffffff' : '#c8bca7',
+      map: limestoneTex.map,
+      bumpMap: limestoneTex.bumpMap,
+      bumpScale: 0.028,
+      roughness: 0.84,
+    }),
+    stainedGlass: makeMaterial({
+      color: stainedTex ? '#ffffff' : '#3a5c9e',
+      map: stainedTex,
+      roughness: 0.2,
+      metalness: 0.1,
+      emissive: new THREE.Color('#4b3563'),
+      emissiveIntensity: 0.45,
+    }),
+    bronze: makeMaterial({
+      color: bronzeTex.map ? '#ffffff' : '#476359',
+      map: bronzeTex.map,
+      bumpMap: bronzeTex.bumpMap,
+      bumpScale: 0.04,
+      roughness: 0.38,
+      metalness: 0.58,
+    }),
   };
 }
 
 /**
- * 依 ShapeSpec 建 geometry。
- *
- * 圆柱用 `axis` 指定轴向；`plate` 用顶点扇形三角化成一个有厚度的板。
+ * 依基本 ShapeSpec 建 geometry（不含 composite）。
  */
-function buildGeometry(shape: ShapeSpec): THREE.BufferGeometry {
+function buildPrimitiveGeometry(shape: PrimitiveShapeSpec): THREE.BufferGeometry {
   switch (shape.form) {
     case 'box':
       return new THREE.BoxGeometry(shape.size[0], shape.size[1], shape.size[2]);
@@ -66,9 +580,40 @@ function buildGeometry(shape: ShapeSpec): THREE.BufferGeometry {
         shape.height,
         shape.radialSegments,
       );
-      // CylinderGeometry 默认沿 +Y；按 axis 转到目标方向
       if (shape.axis === 'x') g.rotateZ(-Math.PI / 2);
       else if (shape.axis === 'z') g.rotateX(Math.PI / 2);
+      return g;
+    }
+    case 'frustum': {
+      const g = new THREE.CylinderGeometry(
+        shape.radiusTop,
+        shape.radiusBottom,
+        shape.height,
+        shape.radialSegments,
+      );
+      if (shape.axis === 'x') g.rotateZ(-Math.PI / 2);
+      else if (shape.axis === 'z') g.rotateX(Math.PI / 2);
+      return g;
+    }
+    case 'dome':
+      return buildDomeGeometry(
+        shape.radius,
+        shape.height,
+        shape.radialSegments,
+        shape.heightSegments,
+        shape.openTopRatio ?? 0,
+        shape.curvePower ?? 1,
+      );
+    case 'torus': {
+      const g = new THREE.TorusGeometry(
+        shape.radius,
+        shape.tube,
+        shape.radialSegments,
+        shape.tubularSegments,
+      );
+      // TorusGeometry 默认绕 Z 轴环形展开
+      if (shape.axis === 'y') g.rotateX(Math.PI / 2);
+      else if (shape.axis === 'x') g.rotateY(Math.PI / 2);
       return g;
     }
     case 'prism': {
@@ -90,14 +635,87 @@ function buildGeometry(shape: ShapeSpec): THREE.BufferGeometry {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
       g.setIndex(idx);
-      g.computeVertexNormals();
-      return g;
+      const sharp = g.toNonIndexed();
+      sharp.computeVertexNormals();
+      assignPlanarUv(sharp, 'x');
+      g.dispose();
+      return sharp;
     }
     case 'sphere':
       return new THREE.SphereGeometry(shape.radius, shape.widthSegments, shape.heightSegments);
     case 'plate':
       return buildPlateGeometry(shape.polygon, shape.thickness, shape.thicknessAxis ?? 'y');
   }
+}
+
+/** 构造闭壳车削穹顶 / 中式攒尖凹曲线屋面（y ∈ [-height/2, +height/2]）。 */
+function buildDomeGeometry(
+  radius: number,
+  height: number,
+  radialSegments: number,
+  heightSegments: number,
+  openTopRatio: number,
+  curvePower: number,
+): THREE.BufferGeometry {
+  const segs = Math.max(heightSegments, 4);
+  const clampedOpen = Math.max(0, Math.min(openTopRatio, 0.45));
+  const halfH = height / 2;
+  const pts: THREE.Vector2[] = [];
+
+  if (Math.abs(curvePower - 1) < 1e-3) {
+    // 罗马半球/椭球穹顶：θ ∈ [0, θ_max]
+    const thetaMax = Math.acos(clampedOpen);
+    const sinMax = Math.max(Math.sin(thetaMax), 1e-3);
+    for (let i = 0; i <= segs; i += 1) {
+      const t = i / segs;
+      const theta = t * thetaMax;
+      const r = radius * Math.cos(theta);
+      const y = -halfH + height * (Math.sin(theta) / sinMax);
+      pts.push(new THREE.Vector2(Math.max(0, r), y));
+    }
+    if (clampedOpen > 0.01) {
+      // 给顶部 Oculus 留一圈厚实内壁檐口，避免从下方看穿孔
+      const rimR = radius * clampedOpen * 0.92;
+      pts.push(new THREE.Vector2(rimR, halfH));
+      pts.push(new THREE.Vector2(rimR, halfH - Math.min(height * 0.14, 0.35)));
+    }
+  } else {
+    // 中式攒尖 / 凹曲线飞檐屋面
+    const minTopR = radius * Math.max(clampedOpen, 0.02);
+    for (let i = 0; i <= segs; i += 1) {
+      const t = i / segs;
+      const r = radius * (1 - t) + minTopR * t;
+      const y = -halfH + height * Math.pow(t, curvePower);
+      pts.push(new THREE.Vector2(r, y));
+    }
+    // 闭合下沿封底，从任意仰角观察都实心
+    const shell = Math.min(height * 0.08, 0.16);
+    for (let i = segs; i >= 0; i -= 1) {
+      const t = i / segs;
+      const r = (radius * (1 - t) + minTopR * t) * 0.96;
+      const y = Math.max(-halfH, -halfH + height * Math.pow(t, curvePower) - shell);
+      pts.push(new THREE.Vector2(r, y));
+    }
+    pts.push(new THREE.Vector2(radius, -halfH));
+  }
+
+  return new THREE.LatheGeometry(pts, Math.max(radialSegments, 6));
+}
+
+function normalizeForMerge(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry;
+  if (g !== geometry) geometry.dispose();
+  if (!g.getAttribute('normal')) g.computeVertexNormals();
+  if (!g.getAttribute('uv')) {
+    const count = g.getAttribute('position')?.count ?? 0;
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+  }
+  for (const name of Object.keys(g.attributes)) {
+    if (name !== 'position' && name !== 'normal' && name !== 'uv') {
+      g.deleteAttribute(name);
+    }
+  }
+  return g;
 }
 
 /**
@@ -121,12 +739,36 @@ function buildGeometry(shape: ShapeSpec): THREE.BufferGeometry {
  * 且结果确定、不依赖三角化的实现细节。这也是当初不选「按平面投影后三角化」的原因：
  * 那样必须先决定往哪个平面投影，而扭曲板上没有自然的投影面。
  */
+function polygonSignedArea2D(
+  polygon: Array<[number, number, number]>,
+  axis: 'x' | 'y' | 'z',
+): number {
+  let area2 = 0;
+  const n = polygon.length;
+  for (let i = 0; i < n; i += 1) {
+    const a = polygon[i];
+    const b = polygon[(i + 1) % n];
+    if (axis === 'y') {
+      // +X × -Z = +Y：投影到 (x, -z) 平面判逆时针
+      area2 += a[0] * -b[2] - b[0] * -a[2];
+    } else if (axis === 'x') {
+      // +Y × +Z = +X：投影到 (y, z) 平面
+      area2 += a[1] * b[2] - b[1] * a[2];
+    } else {
+      // +X × +Y = +Z：投影到 (x, y) 平面
+      area2 += a[0] * b[1] - b[0] * a[1];
+    }
+  }
+  return area2 * 0.5;
+}
+
 function buildPlateGeometry(
   polygon: Array<[number, number, number]>,
   thickness: number,
   axis: 'x' | 'y' | 'z',
 ): THREE.BufferGeometry {
-  const n = polygon.length;
+  const ordered = polygonSignedArea2D(polygon, axis) < 0 ? [...polygon].reverse() : polygon;
+  const n = ordered.length;
   const half = thickness / 2;
   // 厚度方向的单位向量：上表面沿 +axis，下表面沿 -axis
   const up: [number, number, number] =
@@ -136,12 +778,12 @@ function buildPlateGeometry(
   const indices: number[] = [];
 
   // 上下面各一套顶点：i 与 i+n
-  for (const [x, y, z] of polygon) positions.push(x + up[0], y + up[1], z + up[2]);
-  for (const [x, y, z] of polygon) positions.push(x - up[0], y - up[1], z - up[2]);
+  for (const [x, y, z] of ordered) positions.push(x + up[0], y + up[1], z + up[2]);
+  for (const [x, y, z] of ordered) positions.push(x - up[0], y - up[1], z - up[2]);
 
   // 质心（上下各一个），索引分别为 2n 与 2n+1
   let cx = 0, cy = 0, cz = 0;
-  for (const [x, y, z] of polygon) { cx += x; cy += y; cz += z; }
+  for (const [x, y, z] of ordered) { cx += x; cy += y; cz += z; }
   cx /= n; cy /= n; cz /= n;
   positions.push(cx + up[0], cy + up[1], cz + up[2], cx - up[0], cy - up[1], cz - up[2]);
 
@@ -158,8 +800,34 @@ function buildPlateGeometry(
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   g.setIndex(indices);
-  g.computeVertexNormals();
-  return g;
+  // 非索引化后计算硬边法线，避免 90° 侧壁与屋面顶面共享顶点导致棱角发暗
+  const sharp = g.toNonIndexed();
+  sharp.computeVertexNormals();
+  assignPlanarUv(sharp, axis);
+  g.dispose();
+  return sharp;
+}
+
+function assignPlanarUv(geometry: THREE.BufferGeometry, axis: 'x' | 'y' | 'z'): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos) return;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (axis === 'y') {
+      uvs[i * 2] = x * 0.45;
+      uvs[i * 2 + 1] = z * 0.45;
+    } else if (axis === 'x') {
+      uvs[i * 2] = z * 0.4;
+      uvs[i * 2 + 1] = y * 0.4;
+    } else {
+      uvs[i * 2] = x * 0.4;
+      uvs[i * 2 + 1] = y * 0.4;
+    }
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
 /** 把一个构件转成 THREE.Mesh（名字严格沿用节点名，规范 §3） */
@@ -167,11 +835,44 @@ export function buildComponentMesh(
   c: GeneratedComponent,
   materials: Record<MaterialKey, THREE.MeshStandardMaterial>,
 ): THREE.Mesh {
-  const mesh = new THREE.Mesh(buildGeometry(c.shape), materials[c.materialKey]);
+  let mesh: THREE.Mesh;
+  if (c.shape.form === 'composite') {
+    const parts = c.shape.parts;
+    if (parts.length === 0) {
+      mesh = new THREE.Mesh(new THREE.BufferGeometry(), materials[c.materialKey]);
+    } else {
+      const subGeos: THREE.BufferGeometry[] = [];
+      const subMats: THREE.Material[] = [];
+      const euler = new THREE.Euler(0, 0, 0, 'ZYX');
+      const mat4 = new THREE.Matrix4();
+      for (const part of parts) {
+        const g = normalizeForMerge(buildPrimitiveGeometry(part.shape));
+        const [rx, ry, rz] = part.rotation ?? [0, 0, 0];
+        const [ox, oy, oz] = part.offset ?? [0, 0, 0];
+        if (rx !== 0 || ry !== 0 || rz !== 0) {
+          euler.set(rx, ry, rz, 'ZYX');
+          mat4.makeRotationFromEuler(euler);
+          g.applyMatrix4(mat4);
+        }
+        if (ox !== 0 || oy !== 0 || oz !== 0) {
+          g.translate(ox, oy, oz);
+        }
+        subGeos.push(g);
+        subMats.push(materials[part.materialKey ?? c.materialKey]);
+      }
+      const merged = mergeGeometries(subGeos, true);
+      for (const g of subGeos) g.dispose();
+      mesh = new THREE.Mesh(merged ?? new THREE.BufferGeometry(), subMats);
+    }
+  } else {
+    mesh = new THREE.Mesh(buildPrimitiveGeometry(c.shape), materials[c.materialKey]);
+  }
+
   mesh.name = c.nodeName; // ← 语义的唯一来源：名字
   mesh.position.set(c.position[0], c.position[1], c.position[2]);
-  // rotX 由领域层算好（generate-hall.ts / generate-pavilion.ts），这里原样施加，不重新推导
-  mesh.rotation.x = c.rotX;
+  mesh.rotation.set(c.rotX, c.rotY ?? 0, c.rotZ ?? 0, 'ZYX');
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   return mesh;
 }
 

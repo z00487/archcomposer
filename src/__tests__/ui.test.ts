@@ -699,8 +699,39 @@ describe('模型导入区', () => {
     // 文件框放行、代码拒绝（或反过来）会让作者以为「换个格式就好了」
     expect(accept).toContain('.glb');
     expect(accept).toContain('.gltf');
-    expect(accept).not.toContain('.obj');
+    expect(accept).toContain('.obj');
     expect(accept).not.toContain('.fbx');
+  });
+});
+
+describe('构件面板的类型过滤条', () => {
+  it('多种类型构件时渲染过滤 chip，点击可筛选并更新计数', () => {
+    const selection = createSelectionStore();
+    const col: RegisteredComponent = {
+      ...fakeComponent('m@1/column_e__01', '柱 e 1'),
+      semantics: semantics('column', 'e'),
+    };
+    const beam: RegisteredComponent = {
+      ...fakeComponent('m@1/beam_c__01', '梁 c 1'),
+      semantics: semantics('beam', 'c'),
+    };
+    const panel = createComponentPanel({
+      selection,
+      list: () => [col, beam],
+      onPick: () => {},
+      onSearch: () => {},
+      labelOf: (id) => id,
+    });
+    document.body.append(panel.root);
+    panel.render();
+
+    const chips = panel.root.querySelectorAll<HTMLButtonElement>('.kind-chip');
+    expect(chips.length).toBe(3); // 全部 + 柱 + 梁
+    const beamChip = [...chips].find((c) => c.dataset.kind === 'beam')!;
+    beamChip.click();
+
+    expect(panel.root.querySelectorAll('.component-row').length).toBe(1);
+    expect(byId('component-count').textContent).toBe('1');
   });
 });
 

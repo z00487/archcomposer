@@ -91,16 +91,24 @@ export interface ParseResult {
  * 词表外的词命中不了，结果是「没听懂」而不是「猜错了」——这是可以接受的。
  */
 const KIND_WORDS: Array<{ kind: string; words: string[] }> = [
-  { kind: 'dougong', words: ['斗拱', '斗栱', '铺作', '斗拱层'] },
-  { kind: 'column', words: ['柱子', '檐柱', '金柱', '立柱', '柱', '柱子'] },
+  { kind: 'dougong', words: ['斗拱', '斗栱', '铺作', '斗拱层', '雕饰', '浮雕'] },
   { kind: 'columnbase', words: ['柱础', '柱墩', '础石'] },
-  { kind: 'beam', words: ['梁', '横梁', '抬梁', '大梁', '柱梁'] },
-  { kind: 'purlin', words: ['檩条', '檩', '桁', '脊檩', '檐檩'] },
-  { kind: 'rafter', words: ['椽', '椽子', '檐椽', '飞椽'] },
-  { kind: 'roof', words: ['屋顶', '屋面', '瓦面', '房顶'] },
+  { kind: 'column', words: ['柱子', '檐柱', '金柱', '立柱', '柱廊', '券柱', '列柱', '雕塑', '石雕', '柱'] },
+  { kind: 'beam', words: ['横梁', '抬梁', '大梁', '柱梁', '桁架', '挑梁', '梁'] },
+  { kind: 'purlin', words: ['檩条', '脊檩', '檐檩', '线缆', '檩', '桁'] },
+  { kind: 'rafter', words: ['椽子', '檐椽', '飞椽', '椽'] },
+  { kind: 'door', words: ['大门', '午门', '拱门', '门楼', '门廊', '入口', '门'] },
+  { kind: 'window', words: ['玫瑰窗', '彩色花窗', '花窗', '玻璃窗', '高窗', '橱窗', '窗'] },
+  { kind: 'finial', words: ['耶稣主塔', '宣礼塔', '宝顶', '塔尖', '尖塔', '主塔', '钟塔', '高塔', '尖顶'] },
+  { kind: 'upturn', words: ['翼角', '飞檐', '翘角', '檐角', '使徒群塔', '雨棚'] },
+  { kind: 'hipridge', words: ['垂脊', '戗脊'] },
   { kind: 'ridge', words: ['正脊', '屋脊', '脊'] },
-  { kind: 'gable', words: ['山墙', '山面'] },
-  { kind: 'plinth', words: ['台基', '基座', '台阶', '地台'] },
+  { kind: 'roof', words: ['屋顶', '屋面', '瓦面', '房顶', '穹顶', '圆顶', '拱顶', '大殿', '宫殿', '主陵', '祈年殿'] },
+  { kind: 'gable', words: ['山墙', '山面', '外墙', '围墙', '城墙', '砖墙', '宫墙', '立面', '扶壁', '飞扶壁', '清真寺'] },
+  { kind: 'platform', words: ['平座', '平台', '广场', '庭院', '角斗场', '园林', '台面', '祭坛'] },
+  { kind: 'steps', words: ['踏道', '阶梯', '观众席', '丹陛', '水池', '护城河', '电车', '铁轨'] },
+  { kind: 'railing', words: ['栏杆', '护栏', '阳台', '绿植', '古柏'] },
+  { kind: 'plinth', words: ['台基', '基座', '底座', '地台', '台阶', '基台'] },
 ];
 
 /** 方位词 → 站位（'e' / 'w' / 'c'）。 */
@@ -142,20 +150,33 @@ export function resolveComponents(
   kinds: string[],
   locators: { sides: string[]; eaves: string[] },
   scene: SceneSummary | null,
+  clauseText?: string,
 ): ComponentId[] {
-  if (!scene || kinds.length === 0) return [];
+  if (!scene) return [];
   const out: ComponentId[] = [];
-  for (const c of scene.components) {
-    if (!c.visible) continue;
-    if (!kinds.includes(c.semantics.kind)) continue;
-    const part = c.semantics.part ?? '';
-    // 方位限定：作者说了方位就必须对上；一个字都没说则整类全收
-    if (locators.sides.length > 0 || locators.eaves.length > 0) {
-      const sideOk = locators.sides.length === 0 || part.split('_').some((seg) => locators.sides.includes(seg));
-      const eaveOk = locators.eaves.length === 0 || part.split('_').some((seg) => locators.eaves.includes(seg));
-      if (!sideOk || !eaveOk) continue;
+  if (kinds.length > 0) {
+    for (const c of scene.components) {
+      if (!c.visible) continue;
+      if (!kinds.includes(c.semantics.kind)) continue;
+      const part = c.semantics.part ?? '';
+      // 方位限定：作者说了方位就必须对上；一个字都没说则整类全收
+      if (locators.sides.length > 0 || locators.eaves.length > 0) {
+        const sideOk = locators.sides.length === 0 || part.split('_').some((seg) => locators.sides.includes(seg));
+        const eaveOk = locators.eaves.length === 0 || part.split('_').some((seg) => locators.eaves.includes(seg));
+        if (!sideOk || !eaveOk) continue;
+      }
+      if (!out.includes(c.id)) out.push(c.id);
     }
-    if (!out.includes(c.id)) out.push(c.id);
+  }
+  if (out.length === 0 && clauseText) {
+    const cleanClause = clauseText.trim();
+    for (const c of scene.components) {
+      if (!c.visible) continue;
+      const lbl = c.semantics.label ?? '';
+      if (lbl.length >= 2 && cleanClause.includes(lbl)) {
+        out.push(c.id);
+      }
+    }
   }
   return out;
 }
@@ -196,11 +217,11 @@ const DURATION_WORDS = ['时长', '停', '停留', '持续', '秒'];
  * `SHOW_OVERVIEW` > `REDUCE_OCCLUSION` > `EMPHASIZE`（最泛的默认项）。
  */
 const INTENT_WORD_MAP: Array<{ kind: IntentKind; words: string[]; priority: number }> = [
-  { kind: 'REVEAL_RELATION', words: ['关系', '连接', '承托', '搭接', '之间', '支撑', '受力'], priority: 5 },
-  { kind: 'KEEP_CONTEXT', words: ['保留结构', '保留上下文', '留作参照', '整体结构', '保留周围'], priority: 4 },
-  { kind: 'SHOW_OVERVIEW', words: ['俯瞰', '鸟瞰', '整体', '全局', '概览', '全景', '大局'], priority: 3 },
-  { kind: 'REDUCE_OCCLUSION', words: ['减少遮挡', '看不到', '看不清', '被挡住', '遮挡'], priority: 2 },
-  { kind: 'EMPHASIZE', words: ['强调', '突出', '重点讲', '重点看', '重点介绍'], priority: 1 },
+  { kind: 'REVEAL_RELATION', words: ['关系', '连接', '承托', '搭接', '之间', '支撑', '受力', '对比', '呼应', '对照'], priority: 5 },
+  { kind: 'KEEP_CONTEXT', words: ['保留结构', '保留上下文', '留作参照', '整体结构', '保留周围', '周边', '周围', '周遭', '语境', '结合整体'], priority: 4 },
+  { kind: 'SHOW_OVERVIEW', words: ['俯瞰', '鸟瞰', '整体', '全局', '概览', '全景', '大局', '全貌', '俯视', '总览', '环顾'], priority: 3 },
+  { kind: 'REDUCE_OCCLUSION', words: ['减少遮挡', '看不到', '看不清', '被挡住', '遮挡', '透视', '穿透', '去遮挡', '看内部', '看里面', '半透明'], priority: 2 },
+  { kind: 'EMPHASIZE', words: ['强调', '突出', '重点讲', '重点看', '重点介绍', '特写', '聚焦', '拉近', '细看'], priority: 1 },
 ];
 
 /** 抽取时长（毫秒）。「3 秒」→ 3000；「停 2 秒」→ 2000。 */
@@ -294,7 +315,7 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
   if (moveWord && ordinal !== null) {
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
-    const ids = resolveComponents(kinds, locators, context.scene);
+    const ids = resolveComponents(kinds, locators, context.scene, clause);
     const sourceIndex = ids.length > 0 ? findStepIndexByTarget(context.storyboard, ids) : indexOfActive(context);
     const sourceText = sourceIndex !== null
       ? `第 ${sourceIndex} 步`
@@ -359,7 +380,7 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
   if (keepWord || hideNegated) {
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
-    const ids = resolveComponents(kinds, locators, context.scene);
+    const ids = resolveComponents(kinds, locators, context.scene, clause);
     const confidence = ids.length > 0 ? 0.86 : 0.45;
     const why = keepWord ? `"${keepWord}"` : '否定式「不要…隐藏」';
     return {
@@ -381,7 +402,7 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
   if (hideWord) {
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
-    const ids = resolveComponents(kinds, locators, context.scene);
+    const ids = resolveComponents(kinds, locators, context.scene, clause);
     return {
       command: {
         kind: EditCommandKind.HideComponents,
@@ -401,7 +422,7 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
   if (hlWord) {
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
-    const ids = resolveComponents(kinds, locators, context.scene);
+    const ids = resolveComponents(kinds, locators, context.scene, clause);
     return {
       command: {
         kind: EditCommandKind.HighlightComponents,
@@ -429,7 +450,7 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
     const winner = intentHits[0];
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
-    const ids = resolveComponents(kinds, locators, context.scene);
+    const ids = resolveComponents(kinds, locators, context.scene, clause);
     const others = intentHits.slice(1).map((h) => INTENT_LABELS[h.kind]);
     return {
       command: {

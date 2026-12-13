@@ -23,7 +23,7 @@ import type { StoryboardStep } from '../../domain/types/storyboard.ts';
 import type { Pose } from '../../domain/types/geometry.ts';
 import type { SceneSummary } from '../../domain/types/solver.ts';
 import { poseAtMotion, resolveMotionPivot } from '../../domain/motion/motion.ts';
-import { clonePose, lerp, quatSlerp } from '../../core/math.ts';
+import { clonePose, lerp, poseDistance, quatSlerp } from '../../core/math.ts';
 
 export interface PlaybackDeps {
   playback: PlaybackStore;
@@ -75,6 +75,7 @@ function ease(t: number): number {
 export function createPlaybackController(deps: PlaybackDeps): PlaybackController {
   let rafId = 0;
   let cancelled = false;
+  let pausedIndex: number | null = null;
 
   function cancelLoop(): void {
     cancelled = true;
@@ -142,6 +143,9 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
     const effectiveDuration = step.transition === 'cut' ? Math.min(180, duration) : duration;
 
     const sceneSummary = deps.scene?.() ?? null;
+    // 带环绕运镜的步骤如果当前相机不在起点位姿上，先留出短暂前导段平滑过渡到起点，避免第 0 帧跳切
+    const hasLeadIn = Boolean(step.motion && step.transition !== 'cut' && poseDistance(from, to) > 0.05);
+    const leadRatio = hasLeadIn ? Math.min(0.25, Math.max(0.15, 700 / effectiveDuration)) : 0;
 
     cancelled = false;
     const tick = (): void => {
@@ -154,8 +158,13 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       //   若这里仍用 interpolatePose(from, to, e)，环绕会被压成一条弦，
       //   表现为「绕不过去、直接从起点飘到终点」。
       if (step.motion) {
-        const m = poseAtMotion(step, sceneSummary, e);
-        if (m) deps.viewport.setPose(m);
+        if (hasLeadIn && t < leadRatio) {
+          deps.viewport.setPose(interpolatePose(from, to, ease(t / leadRatio)));
+        } else {
+          const motionT = hasLeadIn ? ease((t - leadRatio) / (1 - leadRatio)) : e;
+          const m = poseAtMotion(step, sceneSummary, motionT);
+          if (m) deps.viewport.setPose(m);
+        }
       } else {
         deps.viewport.setPose(interpolatePose(from, to, e));
       }
@@ -246,25 +255,33 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
   }
 
   return {
-    play(fromIndex = 0): void {
+    play(fromIndex?: number): void {
       const sb = deps.storyboard.get().storyboard;
       if (sb.steps.length === 0) {
         setBlocked('分镜还没有步骤，无法播放');
         return;
       }
+      const startIndex = fromIndex !== undefined
+        ? Math.max(0, fromIndex)
+        : (pausedIndex !== null && pausedIndex < sb.steps.length ? pausedIndex : 0);
+      pausedIndex = null;
       cancelLoop();
       // ★ 纪律 1：播放不改数据。这里从前一步的机位出发，但不写回 step.camera
-      deps.playback.set((s) => ({ ...s, playing: true, index: fromIndex, blockedReason: null }));
-      stepTo(Math.max(0, fromIndex));
+      deps.playback.set((s) => ({ ...s, playing: true, index: startIndex, blockedReason: null }));
+      stepTo(startIndex);
     },
 
     pause(): void {
+      const cur = deps.playback.get().index;
+      pausedIndex = cur >= 0 ? cur : null;
       cancelLoop();
       deps.playback.set((s) => ({ ...s, playing: false }));
     },
 
     stop(): void {
+      pausedIndex = null;
       cancelLoop();
+      deps.effects.restoreAll();
       deps.playback.set((s) => ({ ...s, playing: false, index: -1, blockedReason: null, narration: '' }));
     },
 
@@ -272,6 +289,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       const sb = deps.storyboard.get().storyboard;
       const step = sb.steps[index];
       if (!step || !step.camera) return;
+      pausedIndex = null;
       cancelLoop();
       deps.effects.apply(step.effects);
       deps.viewport.setPose(step.camera);

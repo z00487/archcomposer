@@ -37,45 +37,54 @@ npm run preview      # 用静态服务器托管 dist/，打开 http://localhost:
 ### 大语言模型（可选）
 
 生成端默认就能用：**没有配置任何 API key 时走离线知识表**，功能完整、结果确定。
-想接真实大模型，给 `npm run dev` 一个环境变量即可：
+想接真实大模型，可以通过环境变量传给 `npm run dev`，也可以直接写入仓库根目录的 `.env.local`（已加入 `.gitignore`，支持热加载，无需每次重启服务）：
 
 ```bash
-$env:DEEPSEEK_API_KEY="sk-2b7c90b6ba8144f5ab0c821f2f51a78f"
+# 方式一：环境变量
+$env:LLM_API_KEY="sk-..."
+$env:LLM_UPSTREAM="https://api.chat.csu.edu.cn/v1/chat/completions"
+$env:LLM_MODEL="DeepSeek"
 npm run dev
+
+# 方式二：写入 .env.local（推荐）
+# LLM_API_KEY=sk-...
+# LLM_UPSTREAM=https://api.chat.csu.edu.cn/v1/chat/completions
+# LLM_MODEL=DeepSeek
 ```
 
 启动横幅会相应地打印：
 
 ```
-➜  LLM 代理：/api/llm → 已配置 API key（服务端环境变量）
+➜  LLM 代理：/api/llm → 已配置 API key（服务端环境变量 / .env.local）
 ➜  LLM 代理：/api/llm → 未配置 API key，前端将回退到离线生成（设置 LLM_API_KEY 可启用大模型）
 ```
 
-**key 不进浏览器。** 前端只发同源的 `/api/llm` 请求，由 dev server 的中间件
-（`scripts/llm-proxy.mjs`）带上环境变量里的 key 转发给上游厂商。因此 key 不出现在
-前端代码、本地存储或 DevTools 的网络面板里，也不受 CORS 限制。
+**key 不进浏览器。** 前端只发同源的 `/api/llm` 请求，由 dev / preview server 的中间件
+（`scripts/llm-proxy.mjs`）读取环境变量或 `.env.local` 里的 key 转发给上游厂商。因此 key 不出现在
+前端代码、本地存储或 DevTools 的网络面板里，也不受 CORS 限制；探活 `/api/llm` 后前端还会自动同步代理侧的默认模型名（当模型输入仍为默认值时）。
 
 （`DEEPSEEK_API_KEY` 也可以，是兼容别名；两个都设了时 `LLM_API_KEY` 优先。）
 
-代理也可独立起进程（供 `npm run preview` 或纯静态部署用）：
+代理也可独立起进程（供静态托管使用；`npm run dev` 与 `npm run preview` 已内置挂载）：
 
 ```bash
 npm run llm:proxy    # 默认 http://127.0.0.1:8787/api/llm，端口由 LLM_PROXY_PORT 指定
 ```
 
 **它不绑定 DeepSeek。** 代理说的是 OpenAI 兼容的 Chat Completions 协议，DeepSeek
-只是默认值。换厂商**改一个环境变量**就行，代码一行不用动：
+只是默认值。换厂商**改一个环境变量或 `.env.local`** 就行，代码一行不用动：
 
 ```bash
 LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_MODEL=kimi-k3.1-pro npm run dev
 ```
 
-| 厂商           | `LLM_UPSTREAM`                                                       | 常用模型名                                |
-| ------------ | -------------------------------------------------------------------- | ------------------------------------ |
-| DeepSeek（默认） | `https://api.deepseek.com/v1/chat/completions`                       | `deepseek-flash` / `deepseek-v4-pro` |
-| 月之暗面 Kimi    | `https://api.moonshot.cn/v1/chat/completions`                        | `kimi-k3.1-pro` / `kimi-k3`          |
-| 智谱 GLM       | `https://open.bigmodel.cn/api/paas/v4/chat/completions`              | `glm-5.3` / `glm-5.2`                |
-| 阿里云百炼 · 千问   | `https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions` | `qwen4-max` / `qwen3.7-plus`         |
+| 厂商               | `LLM_UPSTREAM`                                                       | 常用模型名                                |
+| ---------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| 中南大学大模型平台（CSU）   | `https://api.chat.csu.edu.cn/v1/chat/completions`                    | `DeepSeek` / `Qwen` / `GLM`          |
+| DeepSeek（官方）     | `https://api.deepseek.com/v1/chat/completions`                       | `deepseek-flash` / `deepseek-v4-pro` |
+| 月之暗面 Kimi        | `https://api.moonshot.cn/v1/chat/completions`                        | `kimi-k3.1-pro` / `kimi-k3`          |
+| 智谱 GLM           | `https://open.bigmodel.cn/api/paas/v4/chat/completions`              | `glm-5.3` / `glm-5.2`                |
+| 阿里云百炼 · 千问       | `https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions` | `qwen4-max` / `qwen3.7-plus`         |
 
 表里没列出的厂商不等于不支持：任何提供 `POST /chat/completions`、响应里带
 `choices[0].message.content` 的服务都能接，填进 `LLM_UPSTREAM` 即可。
@@ -85,40 +94,42 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 请求会带着别家的模型名打到 DeepSeek，拿到的是「模型不存在」——**这不是降级**，
 它是一次成功的 HTTP 请求，只是上游不认这个名字。
 
-界面上的「模型」页签（`data-tab="model"`）有设置面板：代理地址、模型名、key、
-温度，以及一个探活按钮。模型名那一栏是**自由输入框 + 预设提示**（HTML `datalist`），
-不是只能选的枚举——预设表会随厂商改版过期，自由输入不会。探活之后状态行会显示
+界面「编创台」底部的 **AI 生成引擎配置（可选）** 面板支持：代理地址、预设切换（含中南大学 CSU 预设）、自由模型名输入与探活按钮。模型名一栏为**自由输入框 + 预设提示**，不是只能选的枚举——预设表会随厂商改版过期，自由输入不会。探活之后状态行会显示
 **当前上游是谁**，模型名与上游错配时两行字摆在一起就能看出来。
 
 温度会被夹到 `[0, 1.5]`；坏 JSON 静默退回默认值；
 **代码里不存在任何硬编码凭据**（有断言 `normalizeLlmSettings({}).apiKey === ''`）。
 
-### 首屏之后：两条路径，任选一条
+### 首屏与场景库：三类模型来源
 
-首屏会自动加载内置模型「单层三开间悬山厅堂」（86 个构件，程序化生成）。
-默认停在 **创作** 页签，四个页签依次是 创作 / 分镜 / 构件 / 模型。
+右侧工作区共四个页签：**编创台 / 分镜 / 构件 / 场景库**。首屏默认加载 **微缩东京街区木构角楼（`littlest-tokyo.glb`）** 实景模型，也可在 **场景库** 页签随时切换以下三类建筑来源：
 
-### 内置了两个形制，可以随时切换
+1. **8 座世界实景建筑 `.glb`（`public/showcase/` + 本地 Draco 解码器 `public/draco/`）**
+   包含：`德沃纳博伊宣礼寺建筑群`、`微缩东京街区木构角楼`（默认首屏）、`北京天坛建筑群`、`北京故宫紫禁城宫殿群`、`巴黎圣母院主座教堂`、`巴塞罗那圣家堂`、`罗马斗兽场`、`阿格拉泰姬陵建筑群`。加载后自动经过 `src/runtime/model/semantic-mapper.ts`（`applyShowcaseSemantics`）映射为符合命名规范的节点 ID 与中文建筑标签，全量无命名告警。
+2. **7 个程序化内置形制（`BUILTIN_MODELS`，`public/models/*.json`）**
 
-**模型** 页签的最上面有两个卡片：**简化厅堂（悬山）** 与 **重檐歇山楼阁**。
-两个模型都是程序化生成的（不是外部资产），共用同一套命名规范与语义体系，
-点一下就换过来。楼阁有 220 个构件、两层屋檐，多了两个可讲的几何要点：
+| 形制             | 构件  | 说明                                                               |
+| -------------- | --- | ---------------------------------------------------------------- |
+| 重檐庑殿大殿（太和殿式）   | 145 | 东方宫殿地标：三层汉白玉须弥座、丹陛御路、七开间朱红廊柱、立体斗拱与黄琉璃重檐庑殿顶                       |
+| 三重檐攒尖圆殿（祈年殿式）  | 82  | 东方祭坛地标：三层白石圆形祭坛、四向石阶、朱红十二柱廊与深蓝琉璃三重攒尖顶                           |
+| 多层飞檐名楼（黄鹤楼式）   | 91  | 东方名楼地标：高台城座、三层八角递进挑台平座、环楼汉白玉栏杆与反宇飞檐塔刹                            |
+| 古典穹顶神殿（万神殿式）   | 32  | 西方古典地标：八柱科林斯柱廊、三角山花与青铜大门、巨型鼓座、阶梯半球穹顶及顶部天窗                        |
+| 双塔玫瑰窗主座教堂（哥特式） | 38  | 西方哥特地标：对称双钟楼、三重尖券拱门、彩绘玫瑰花窗、外侧飞扶壁与交叉尖塔                            |
+| 简化厅堂（悬山）       | 86  | 基础教学形制：单檐悬山顶、10 个构件类型，适合讲「斗拱—梁—檩—椽」传力顺序                          |
+| 重檐歇山楼阁         | 220 | 基础教学形制：两层屋檐、18 个构件类型，带举折与翼角起翘                                    |
 
-| 形制 | 构件 | 特有的讲点 |
-| --- | --- | --- |
-| 简化厅堂（悬山） | 86 | 单檐、10 个类型；结构关系清楚，适合讲「斗拱—梁—檩—椽」的传力顺序 |
-| 重檐歇山楼阁 | 220 | 两层屋檐、18 个类型；**举折**（屋面越靠屋脊越陡）与**翼角起翘**（四角向上翘起），另有一圈平座栏杆 |
+3. **BuildingNet 本地数据集与外部 GLB/GLTF/OBJ 导入**
+   dev / preview 服务器挂载 `scripts/buildingnet-server.mjs` 提供 `/api/buildingnet` 接口，直接浏览并加载本地 BuildingNet 数据集（支持 OBJ/MTL 贴图修复）；外部拖入或上传的 `.glb` / `.gltf` 模型会经过 `applyExternalSemantics` 容错语义归类，尽最大可能将英文网格名转换为可参与分镜编排的构件。
 
 两处如实说明，写在界面上也写在这里：
 
-- 两个形制都标注为**「简化示意形制」**——它们是按规范程序化生成的示意几何，
+- 上述 7 个程序化形制仍严格标注为**「简化示意形制」**——它们是按规范程序化生成的示意几何，
   尺寸取自常见量级，**不是对任何一处真实古建的测绘成果**；
-- 切换会重新载入模型。若当前分镜引用的是另一个形制的构件，系统会提示
+- 切换模型会重新载入场景。若当前分镜引用的是另一个模型的构件，系统会提示
   「当前分镜与模型不匹配」——分镜是按构件 ID 记的，换了模型那些 ID 就不存在了。
-  已经存过档的分镜仍然可以随时打开（切回对应形制即可）。
+  已经存过档的分镜仍然可以随时打开（切回对应模型即可）。
 
-载入外部 GLB / GLTF 之后，两个内置卡片都**不再高亮**：场上站着的已经不是
-任何内置形制了，这一点如实呈现，而不是让上一个形制继续亮着。
+载入实景 GLB 或外部模型之后，内置示意形制卡片不再保持误亮，当前生效来源会在「场景库」对应分区如实高亮。
 
 ---
 
@@ -220,62 +231,64 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 
 | 命令                                                   | 作用                                               |
 | ---------------------------------------------------- | ------------------------------------------------ |
-| `npm run dev`                                        | 开发服务器（默认 http://localhost:5173），含 `/api/llm` 代理  |
+| `npm run dev`                                        | 开发服务器（默认 http://localhost:5173），含 `/api/llm` 与 `/api/buildingnet` 代理 |
 | `npm run build`                                      | 类型检查 + 生产构建（输出到 `dist/`）                         |
-| `npm run preview`                                    | 静态服务器托管 `dist/`（默认 http://localhost:4173），预览构建产物 |
+| `npm run preview`                                    | 静态服务器托管 `dist/`（默认 http://localhost:4173），同步挂载代理中间件 |
 | `npm run verify`                                     | **一条命令跑完全部校验**（见下）                               |
 | `npm run test` / `test:watch`                        | 单元测试                                             |
-| `npm run llm:proxy`                                  | 单独起 LLM 代理进程（默认端口 8787），供 preview 或静态部署用         |
-| `npm run gen:model` / `gen:pavilion`                 | 重新生成模型资产（确定性，重复跑应无差异）——厅堂 / 楼阁两个形制           |
+| `npm run llm:proxy`                                  | 单独起 LLM 代理进程（默认端口 8787）                          |
+| `npm run gen:model` / `gen:pavilion` / `gen:landmarks` | 重新生成厅堂 / 楼阁 / 五座东西方地标模型资产（确定性）              |
 | `npm run gen:example`                                | 重新生成内置示例分镜                                       |
 | `npm run demo:redirect`                              | **端到端演示**：在真实 86 构件模型上跑六组重定向，打印保真度表格             |
+| `npm run test:buildingnet`                           | **BuildingNet 数据集基准**：在 7 个本地建筑模型上批量测试导入与求解     |
 | `npm run walkthrough`                                | **文档走查**：把路径 B 的五步在真实模型上跑一遍并断言（防止 README 悄悄过期）   |
 | `npm run smoke:generate`                             | 生成器自检：知识表完整性、离线生成、确定性、LLM 输出的校验与两条降级路径、提示词       |
 | `npm run check` / `check:layering` / `verify:output` | 单独跑验证链里的某一步（调试时用）                                |
 | `npm run smoke:naming` / `smoke:model` / `smoke:pavilion` | 命名规范 / 厅堂生成器 / 楼阁生成器的冒烟断言                    |
 
-**注意 `npm run verify` 要跑几分钟**：八步里含**两个形制**的完整模型再生成与 430 项测试。
+**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 458 项测试。
 只想快速确认代码没坏时，`npm run check`（类型，约 10 秒）或 `npm run test` 就够。
 
 ---
 
 ## 验证链
 
-`npm run verify` 依次执行八步，任一步失败即中止：
+`npm run verify` 依次执行以下八个阶段，任一阶段失败即中止：
 
 | 步骤      | 命令                             | 检查什么                                              |
 | ------- | ------------------------------ | ------------------------------------------------- |
 | ① 类型    | `tsc --noEmit`                 | 类型正确性；`erasableSyntaxOnly` 禁用 `enum`；无未使用变量       |
-| ② 分层    | `check-layering.ts`            | **31 个领域层文件零越界引用**（L3 不许碰 three，也不许反向依赖上层）        |
-| ③ 生成    | `gen:model` + `gen:pavilion`   | 重新生成**两个形制**的模型——确定性意味着这一步应当**无差异**              |
-| ④ 交付物   | `verify-output.ts`             | 内置形制清单 ↔ 磁盘文件；**两个形制**各 86 / 220 构件、**三链一致**（命名链 / 几何链 / 语义链）、零警告；示例分镜与模型一致且可复现 |
+| ② 分层    | `check-layering.ts`            | **38 个领域层文件零越界引用**（L3 不许碰 three，也不许反向依赖上层）        |
+| ③ 生成    | `gen:model` + `gen:pavilion` + `gen:landmarks` | 重新生成 **7 个程序化形制** 模型（确定性生成）              |
+| ④ 交付物   | `verify-output.ts`             | 内置形制清单 ↔ 磁盘文件；7 个形制 **三链一致**（命名链 / 几何链 / 语义链）、零警告；示例分镜与模型一致且可复现 |
 | ⑤ 冒烟    | `smoke:naming` + `smoke:model` + `smoke:pavilion` | 37 + 38 + 77 项手写断言                                |
-| ⑥ 生成器自检 | `smoke:generate`               | 18 项：知识表、离线生成、确定性、LLM 输出校验、两条降级路径、提示词             |
+| ⑥ 生成器自检 | `smoke:generate`               | 知识表、离线生成、确定性、LLM 输出校验、降级路径、提示词                   |
 | ⑦ 文档走查  | `walkthrough`                  | 路径 B 的五步在真实模型上跑通（含「意图逐字段未变」的断言）                   |
-| ⑧ 测试    | `vitest run`                   | **430 项单元测试**（15 个文件）                             |
+| ⑧ 测试    | `vitest run`                   | **458 项单元测试**（17 个文件）                             |
 
-当前状态：**八步全绿**（含两个形制）。构建产物 778 kB / 208 kB gzip（一条 chunk 体积警告，
-已把阈值调到 900 以匹配 three 的实际体积）。
+当前状态：**全绿通过**。`npm run build` 生产构建约 490 ms，主包 `949.65 kB`（`262.81 kB gzip`），随附本地 Draco WASM/JS 解码资产。
 
 ### 测试分布
 
-| 文件                   | 项数  | 覆盖                       |
-| -------------------- | --- | ------------------------ |
-| `predicates.test.ts` | 20  | 谓词求值                     |
-| `solver.test.ts`     | 31  | 采样求解器                    |
-| `storyboard.test.ts` | 29  | 分镜完整性与不变量                |
-| `analyze.test.ts`    | 24  | 示范意图推断                   |
-| `redirect.test.ts`   | 19  | 意图保持重定向                  |
-| `io.test.ts`         | 20  | 存取往返                     |
-| `import.test.ts`     | 34  | **外部模型导入**（预检 / 归一化 / 命名报告） |
-| `commands.test.ts`   | 37  | 命令层（唯一写入口）               |
-| `ui.test.ts`         | 43  | L5 界面（唯一用 happy-dom 的文件） |
-| `framing.test.ts`    | 14  | **取景与落地**（曾经因居中算法写错而整体下沉） |
-| `motion.test.ts`     | 22  | 运镜                       |
-| `language.test.ts`   | 42  | 指令解析与反馈归因                |
-| `generate.test.ts`   | 39  | **生成端的接缝**               |
-| `pavilion-naming.test.ts` | 38 | 楼阁的词表与命名规则，含「只增不改」的逐字段钉死 |
-| `builtin-models.test.ts`  | 18 | 内置形制清单（L2）、资产路径、**按钮文案里的类型种数**、**装配顺序（先写当前形制再装配）** |
+| 文件                        | 项数  | 覆盖                                    |
+| ------------------------- | --- | ------------------------------------- |
+| `motion.test.ts`          | 23  | 运镜                                    |
+| `predicates.test.ts`      | 22  | 谓词求值                                  |
+| `pavilion-naming.test.ts` | 38  | 楼阁词表与命名规则                             |
+| `language.test.ts`        | 42  | 指令解析与反馈归因                             |
+| `builtin-models.test.ts`  | 18  | 内置形制清单（L2）、资产路径、按钮种数与装配顺序             |
+| `storyboard.test.ts`      | 29  | 分镜完整性与不变量                             |
+| `analyze.test.ts`         | 24  | 示范意图推断                                |
+| `io.test.ts`              | 20  | 存取往返                                  |
+| `import.test.ts`          | 39  | **外部模型导入**（预检 / 归一化 / 命名报告）           |
+| `framing.test.ts`         | 14  | **取景与落地**                             |
+| `showcase-models.test.ts` | 7   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射        |
+| `redirect.test.ts`        | 19  | 意图保持重定向                               |
+| `generate.test.ts`        | 39  | **生成端的接缝**                            |
+| `solver.test.ts`          | 35  | 采样求解器（含遮挡射线、关系采样与边界条件）                |
+| `landmarks.test.ts`       | 7   | 五座东西方地标形制生成与语义校验                      |
+| `commands.test.ts`        | 38  | 命令层（唯一写入口）                            |
+| `ui.test.ts`              | 44  | L5 界面（`happy-dom`）                    |
 
 `generate.test.ts` 刻意补的是**接缝**而不是单元，文件头注释写明了理由：
 `smoke:generate` 已经把「生成器本身」测透了，但真正会出事的地方在**接缝处**——
@@ -322,29 +335,14 @@ cd archcomposer/dist && python3 -m http.server 8080
 > 「重定向很好用」的证据，它只能证明**流程跑得通、结果可复现**。正式的 E1 需要做
 > 穷举替换的批量评估（论文的工作）。
 
-### 浏览器内人工走查（已补）
+### 浏览器与基准测试实测（阶段四最新）
 
-用无头 Chromium 走通了完整的一条链：
-
-**生成 → 采纳 → 分镜求解 → 语言解析 → 执行 → 反馈归因 → 执行 → 播放**
-
-全程零意外控制台错误（唯一一条 console error 是代理探活预期之内的 501）。实测关键值：
-
-| 观测点      | 实测                           |
-| -------- | ---------------------------- |
-| 模型状态     | `86 个构件 · 语义告警 0`            |
-| 草稿来源     | `离线知识表`                      |
-| 草稿步骤     | 3 步（整体 / 屋顶 / 斗拱）            |
-| 运镜落地     | 环绕 360° / 环绕 180° / —        |
-| 分镜统计     | `3 步 · 已求解 3 · 待重算 0 · 失败 0` |
-| 指令解析     | 设置运镜 / 置信度 86%               |
-| 指令执行     | `✓ 第 3 步已设置环绕 360°`          |
-| 环绕后状态    | `待重算` 仍为 0（运镜不污染求解状态）        |
-| 反馈归因     | 观察视点                         |
-| 内容类反馈    | 可执行动作数 = 0（明确拒绝）             |
-| 无 key 降级 | 2 步 + 完整说明，无空面板              |
-| 代理探活     | 代理可达，但服务端没有配置 API key        |
-| 播放       | 旁白正常，时钟 `3:00 · 3 步`         |
+1. **BuildingNet 数据集基准（`npm run test:buildingnet`）**：
+   - 测试 `7` 个建筑模型（构件数 `106–1965`），累计 `49` 次分镜求解：**48/49 通过**，地下相机数 **0**，平均求解耗时 **20.2 ms**（P95 **45.7 ms**）。
+2. **真实浏览器实测（`巴黎圣母院主座教堂` + 中南大学大模型 `DeepSeek`）**：
+   - 顶栏与「构件」面板：`10 个构件 · 命名规范 ✓`（零告警）。
+   - 「编创台」实时生成并采纳进「分镜」：生成 `10` 步分镜，**10/10 已求解（0 失败）**，包含双目标关系镜头 `REVEAL_RELATION` 与去遮挡透视镜头 `REDUCE_OCCLUSION`，各步保真度 **94%–100%**。
+   - 响应式布局：桌面端 `1440x900` 下 3D 画布 `1003x699`、右侧边栏 `400x818`；窄屏 `800x900` 下视口（`766x468`）与面板正常上下堆叠，控制台与页面报错均为 **0**。
 
 ---
 
@@ -354,18 +352,21 @@ cd archcomposer/dist && python3 -m http.server 8080
 archcomposer/
 ├─ src/
 │  ├─ core/            L1 基础设施：向量/四元数/投影、ID、Store、稳定序列化（零依赖）
-│  ├─ runtime/         L2 运行时：**唯一碰 three 的地方**；几何装配、拾取、特效、示范录制
-│  ├─ domain/          L3 领域：命名与语义、意图谓词、求解器、保真度、分镜完整性、
-│  │                   生成器（generator/：知识表 + LLM 生成器 + 规则生成器）、
+│  ├─ runtime/         L2 运行时：**唯一碰 three 的地方**；实景 GLB/地标形制清单（showcase.ts / builtin.ts）、
+│  │                   语义映射（semantic-mapper.ts）、BuildingNet 与 OBJ 加载、拾取、特效、示范录制
+│  ├─ domain/          L3 领域：命名与语义、意图谓词、求解器（solver/ + spatial.ts）、保真度、
+│  │                   程序化形制生成（generate-*.ts / landmark-parts.ts）、生成器（generator/）、
 │  │                   语言（language/：指令解析 + 反馈归因）、运镜（motion/）（**不 import three**）
 │  ├─ app/             L4 应用：命令层（唯一写入口）、Store 装配、播放、存取、
 │  │                   LLM 客户端与设置（llm/）、生成编排（generate/）
-│  ├─ ui/              L5 界面：面板（创作/分镜/构件/模型/设置）、时间轴、意图对话框
-│  └─ __tests__/       430 项测试（15 个文件）
-├─ scripts/            生成器、分层守卫、交付物自检、端到端演示、文档走查、
-│                      生成器自检、LLM 代理（llm-proxy.mjs）
+│  ├─ ui/              L5 界面：面板（编创台/分镜/构件/场景库/设置）、时间轴、意图对话框
+│  └─ __tests__/       458 项测试（17 个文件）
+├─ scripts/            生成器（emit-landmarks.ts 等）、分层守卫、交付物自检、BuildingNet 服务与基准、
+│                      文档走查、生成器自检、LLM 代理（llm-proxy.mjs）
 └─ public/
-   ├─ models/          demohall.*.json（厅堂，86 构件）+ pavilion.*.json（楼阁，220 构件），均为程序化生成
+   ├─ showcase/        8 座世界实景建筑 .glb（东京街区 / 宣礼寺 / 天坛 / 故宫 / 圣母院 / 圣家堂 / 斗兽场 / 泰姬陵）
+   ├─ draco/           本地 Three.js Draco 解码器（WASM/JS）
+   ├─ models/          7 个程序化形制几何与语义文件（palace/rotunda/tower/pantheon/cathedral/demohall/pavilion）
    └─ examples/        入口厅堂讲解.storyboard.json（内置示例分镜）
 ```
 
@@ -463,8 +464,8 @@ Navisworks 这类现有工具的视点**没有等价物**——它们的视点�
 | 渲染  | Three.js           | `^0.186.1` | 只出现在 L2                                                                                          |
 | 构建  | Vite               | `^8.3.0`   | `base: './'` 让产物可放在任意子路径下；**不能**用 `file://` 直接打开（模型靠 `fetch` 载入，会被 CORS 拦），预览用 `npm run preview` |
 | 测试  | Vitest             | `^5.1.1`   | 默认环境 `node`；只有 `ui.test.ts` 用 `happy-dom`                                                        |
-| 模型  | 程序化生成              | —          | 不用外部资产，仓库自包含；86 构件、确定性                                                                           |
-| 大模型 | 任意 OpenAI 兼容服务（可选） | —          | 默认 DeepSeek，换厂商只改 `LLM_UPSTREAM`；只经服务端代理访问，key 不进浏览器；不配也能跑                                       |
+| 模型  | 实景 GLB + 程序化形制 + BuildingNet | —          | 内置 8 座实景 GLB（含本地 Draco 解码）与 7 个程序化示意形制，并支持本地 BuildingNet OBJ/MTL 与外部 GLB/GLTF 上传               |
+| 大模型 | 任意 OpenAI 兼容服务（可选） | —          | 默认接入环境变量 / `.env.local` 配置（已实测 DeepSeek 与中南大学 CSU 平台）；只经服务端代理访问，key 不进浏览器；不配也能跑 |
 
 **测试环境为什么默认 `node`**：这是「L3 不碰 three」这条架构约束的直接体现。
 如果哪天有算法测试必须用 DOM 才能跑，那说明有渲染依赖漏进了领域层——
@@ -553,3 +554,25 @@ chip 知道自己是哪个构件、模型组知道自己的几何、结果槽知
 而调用点传的是 `.draft-title` 这类 CSS 选择器，于是走查日志里这些字段全是 `null`。
 改成 `document.querySelector` 后全部有值。它不属于产品缺陷，但值得记一笔：
 **验证脚本本身也需要被验证**——第一版走查打印出一屏 `null`，不细看会以为是功能没生效。
+
+---
+
+## 阶段四（Stage 4）功能增强与问题修复记录
+
+在阶段四开发与真机联调过程中，围绕**实景展示表现力、模型语义互通、真实大模型分镜质量、求解稳定性及工作室界面排版**完成了以下重点升级：
+
+1. **BuildingNet 数据集与贴图渲染修复**：
+   - 新增 `scripts/buildingnet-server.mjs` 与 `src/runtime/model/buildingnet.ts` / `obj-loader.ts`，支持加载本地 BuildingNet OBJ/MTL 资产并修复早期模型全黑无贴图的问题；新增 `npm run test:buildingnet` 自动化基准。
+2. **景致地标、8 座实景 GLB 与本地 Draco 解码器**：
+   - 新增东西方五座程序化地标形制（`emit-landmarks.ts`）以及 8 座实景 `.glb` 建筑资产（`public/showcase/`），并引入本地 Draco 解码资产（`public/draco/`）确保离线环境秒级解码。
+   - 优化户外日照与草地环境材质着色（含高俯角下草坪地面连续可见性），重构面向创作者的 Studio 顶栏、拖拽分栏与工具抽屉交互（`编创台 / 分镜 / 构件 / 场景库`）。
+3. **跨模型构件语义映射（解决实景模型命名告警与无法入镜）**：
+   - 新增 `src/runtime/model/semantic-mapper.ts`，对 8 座实景 `.glb` 与外部上传 `.glb/.gltf` 模型自动生成规范节点名及中文建筑构件标签（`userData.archDisplayName`），接入 `registerModel` 与模型加载链路，实景模型实现「命名规范 ✓」零告警。
+4. **大模型代理与分镜意图理解增强**：
+   - `scripts/llm-proxy.mjs` 支持 `.env.local` 热加载与占位符过滤；`src/app/llm/client.ts` 与 `src/main.ts` 接入中南大学大模型平台预设并自动同步代理默认模型名。
+   - 增强 `GenerationComponent` 的空间尺度上下文（`modelLabel` / `scale` / `heightRatio`）、重塑系统提示词与目录排序（`llm-generator.ts`）、增加自关系与单目标 `REVEAL_RELATION` 校验护栏，并扩充自然语言同义词表（`instructions.ts`）。
+5. **相机求解器防遮挡与关系镜头稳定性升级**：
+   - `src/domain/solver/spatial.ts` 与 `src/domain/intent/predicates.ts` 改进射线遮挡判定（跳过包裹目标中心的外壳盒，并对 `unoccluded` 采用连续评分、满足阈值 `>= 0.65`）。
+   - `src/domain/solver/sampling.ts` 改进遮挡剔除与关系取景尺度；`src/app/commands/commands.ts` 在 `adoptDraft` 中为同心关系放宽画面间距下限，对单目标 `REVEAL_RELATION` 自动规范为 `KEEP_CONTEXT`，并对遮挡失败步自动切换 `REDUCE_OCCLUSION` 重解，显著提升实景复杂模型求解成功率。
+6. **响应式网格与顶栏防挤压修复**：
+   - 修复 `src/style.css` 中 `@media (max-width:980px)` 选择器权重低于桌面端 `.workspace > .side-panel` 导致窄屏视口被压缩、`快捷键` 按钮折行的问题，确保桌面宽屏与窄屏双端排版稳健。

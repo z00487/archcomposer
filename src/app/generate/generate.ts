@@ -39,6 +39,8 @@ export interface GenerateDeps {
   scene(): SceneSummary | null;
   /** 取当前设置（每次现读，改了设置立刻生效） */
   settings(): LlmSettings;
+  /** 当前建筑展示名（可选） */
+  modelLabel?: () => string;
   /** 刻意留出的注入点：单测可以塞一个假的 complete，不打网络 */
   complete?: import('../../domain/generator/llm-generator.ts').Complete;
 }
@@ -52,17 +54,31 @@ export interface GenerateOutcome {
 }
 
 /** 从请求与设置里拼出生成请求。**构件清单来自当前模型，生成器不得引用清单外的 ID。** */
-export function buildGenerationRequest(scene: SceneSummary, input: GenerateInput): GenerationRequest {
+export function buildGenerationRequest(
+  scene: SceneSummary,
+  input: GenerateInput,
+  modelLabel?: string,
+): GenerationRequest {
+  const minY = scene.boundsMin[1];
+  const spanY = Math.max(scene.boundsMax[1] - minY, 1e-4);
   return {
     goal: input.goal.trim(),
     audience: input.audience.trim(),
     targetDurationMs: input.minutes ? Math.round(input.minutes * 60000) : null,
-    components: toGenerationComponents(scene.components.map((c) => ({
-      id: c.id,
-      semantics: c.semantics,
-      visible: true,
-    }))),
+    components: scene.components.map((c) => {
+      const [base] = toGenerationComponents([{ id: c.id, semantics: c.semantics, visible: true }]);
+      const sx = c.aabbMax[0] - c.aabbMin[0];
+      const sy = c.aabbMax[1] - c.aabbMin[1];
+      const sz = c.aabbMax[2] - c.aabbMin[2];
+      const cy = (c.aabbMin[1] + c.aabbMax[1]) * 0.5;
+      return {
+        ...base,
+        scale: Number(Math.max(sx, sy, sz).toFixed(2)),
+        heightRatio: Number(Math.max(0, Math.min(1, (cy - minY) / spanY)).toFixed(2)),
+      };
+    }),
     modelPrefix: scene.modelPrefix,
+    modelLabel: modelLabel?.trim() || undefined,
   };
 }
 
@@ -89,7 +105,7 @@ export async function generateDraft(input: GenerateInput, deps: GenerateDeps): P
     };
   }
 
-  const request = buildGenerationRequest(scene, input);
+  const request = buildGenerationRequest(scene, input, deps.modelLabel?.());
 
   // ① 没勾大模型 → 规则通道。这条路径不碰网络，因此离线可用、结果确定。
   if (!input.useLlm) {

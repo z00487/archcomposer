@@ -14,6 +14,8 @@
  * 语义是通的」，不能保证「按钮确实接上了」。
  */
 import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createAppStores } from '../src/app/stores/stores.ts';
 import { createDefaultRegistry } from '../src/domain/solver/registry.ts';
 import {
@@ -30,9 +32,9 @@ import type { ComponentSemantics } from '../src/domain/types/component.ts';
 import type { ComponentId } from '../src/domain/types/component.ts';
 import type { SceneSummary } from '../src/domain/types/solver.ts';
 
-const root = new URL('../', import.meta.url).pathname;
-const geo = JSON.parse(readFileSync(`${root}public/models/demohall.geometry.json`, 'utf8'));
-const sem = JSON.parse(readFileSync(`${root}public/models/demohall.semantics.json`, 'utf8'));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const geo = JSON.parse(readFileSync(join(root, 'public', 'models', 'demohall.geometry.json'), 'utf8'));
+const sem = JSON.parse(readFileSync(join(root, 'public', 'models', 'demohall.semantics.json'), 'utf8'));
 
 const byNode = new Map<string, ComponentSemantics>(
   sem.components.map((c: { node: string; kind: string; part: string; label: string }) =>

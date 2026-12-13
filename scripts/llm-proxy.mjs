@@ -1,3 +1,58 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PLACEHOLDER_KEYS = new Set(['sk-在此填入你的key', 'your-api-key']);
+
+/** 解析 `.env` 文本，支持注释、引号与可选 `export ` 前缀。 */
+export function parseEnvText(text) {
+  const result = {};
+  const cleaned = String(text ?? '').replace(/^\uFEFF/, '');
+  for (const rawLine of cleaned.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const line = trimmed.replace(/^export\s+/, '');
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+    let value = line.slice(eq + 1).trim();
+    if (value.startsWith('"') || value.startsWith("'")) {
+      const quote = value[0];
+      const end = value.indexOf(quote, 1);
+      if (end > 0 && /^\s*(#.*)?$/.test(value.slice(end + 1))) {
+        value = value.slice(1, end);
+      }
+    } else {
+      value = value.replace(/\s+#.*$/, '').trim();
+    }
+    result[key] = value;
+  }
+  return result;
+}
+
+function sanitizeApiKey(raw) {
+  const val = typeof raw === 'string' ? raw.trim() : '';
+  if (!val || PLACEHOLDER_KEYS.has(val.toLowerCase()) || PLACEHOLDER_KEYS.has(val)) return '';
+  return val;
+}
+
+/** 读取项目根目录下的 `.env` 与 `.env.local`（后者覆盖前者）。 */
+export function loadLocalEnv(rootDir = PROJECT_ROOT) {
+  const merged = {};
+  for (const name of ['.env', '.env.local']) {
+    const filePath = join(rootDir, name);
+    if (!existsSync(filePath)) continue;
+    try {
+      Object.assign(merged, parseEnvText(readFileSync(filePath, 'utf8')));
+    } catch {
+      // 文件不可读时忽略，避免阻断离线演示与其它测试
+    }
+  }
+  return merged;
+}
+
 /**
  * 本地 LLM 代理（开发中间件 + 独立服务器，二者共用同一份处理逻辑）
  *
@@ -27,16 +82,26 @@
  * `https://api.moonshot.cn/v1/chat/completions`），代码一行都不用动。
  * 模型名由请求体透传，也不在这里校验。
  */
-export function readProxyConfig(env = process.env) {
+export function readProxyConfig(env = process.env, rootDir = PROJECT_ROOT) {
+  const source = env === process.env ? mergeEnv(loadLocalEnv(rootDir), env) : env;
+  const apiKey = sanitizeApiKey(source.LLM_API_KEY) || sanitizeApiKey(source.DEEPSEEK_API_KEY);
   return {
     // LLM_API_KEY 是通用名，优先；DEEPSEEK_API_KEY 作为兼容别名保留。
     // 通用名优先是有意的：若同时存在（如换了厂商却留着旧变量），
     // 应该是作者新配的那个生效，而不是残留的旧 key。
-    apiKey: env.LLM_API_KEY || env.DEEPSEEK_API_KEY || '',
-    upstream: env.LLM_UPSTREAM || 'https://api.deepseek.com/v1/chat/completions',
-    defaultModel: env.LLM_MODEL || 'deepseek-flash',
-    timeoutMs: Number(env.LLM_TIMEOUT_MS || 60000),
+    apiKey,
+    upstream: source.LLM_UPSTREAM || 'https://api.deepseek.com/v1/chat/completions',
+    defaultModel: source.LLM_MODEL || 'deepseek-flash',
+    timeoutMs: Number(source.LLM_TIMEOUT_MS || 60000),
   };
+}
+
+function mergeEnv(fileEnv, runtimeEnv) {
+  const out = { ...fileEnv };
+  for (const [k, v] of Object.entries(runtimeEnv)) {
+    if (typeof v === 'string' && v.trim().length > 0) out[k] = v;
+  }
+  return out;
 }
 
 /** 读取请求体（Node 原生 http 的 IncomingMessage 不是流式的便利对象）。 */
@@ -232,29 +297,36 @@ export async function handleLlmRequest(req, res, pathname) {
   }
 }
 
-/** Vite 插件：把 `/api/llm` 挂到 dev server 上。 */
+/** Vite 插件：把 `/api/llm` 挂到 dev 与 preview server 上。 */
+function attachProxy(server) {
+  server.middlewares.use((req, res, next) => {
+    const pathname = (req.url || '').split('?')[0];
+    handleLlmRequest(req, res, pathname)
+      .then((handled) => {
+        if (!handled) next();
+      })
+      .catch((err) => {
+        sendJson(res, 500, { ok: false, error: `代理内部错误：${err?.message ?? String(err)}` });
+      });
+  });
+}
+
 export function llmProxyPlugin() {
   return {
     name: 'archcomposer-llm-proxy',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const pathname = (req.url || '').split('?')[0];
-        handleLlmRequest(req, res, pathname)
-          .then((handled) => {
-            if (!handled) next();
-          })
-          .catch((err) => {
-            sendJson(res, 500, { ok: false, error: `代理内部错误：${err?.message ?? String(err)}` });
-          });
-      });
+      attachProxy(server);
 
       // 启动时把「有没有配 key」打出来——**只打布尔值，绝不打 key 本身**。
       const config = readProxyConfig();
       server.config.logger.info(
         config.apiKey
-          ? '  ➜  LLM 代理：/api/llm → 已配置 API key（服务端环境变量）'
-          : '  ➜  LLM 代理：/api/llm → 未配置 API key，前端将回退到离线生成（设置 LLM_API_KEY 可启用大模型）',
+          ? '  ➜  LLM 代理：/api/llm → 已配置 API key（环境变量或 .env.local）'
+          : '  ➜  LLM 代理：/api/llm → 未配置 API key，前端将回退到离线生成（在 .env.local 填入 LLM_API_KEY 即可热生效）',
       );
+    },
+    configurePreviewServer(server) {
+      attachProxy(server);
     },
   };
 }
@@ -262,7 +334,7 @@ export function llmProxyPlugin() {
 // ── 独立运行：`node scripts/llm-proxy.mjs` ─────────────────────
 //
 // 用 `import.meta.url` 判断是不是被直接执行——被 import 时不启服务器。
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'))) {
+if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const { createServer } = await import('node:http');
   const port = Number(process.env.LLM_PROXY_PORT || 8787);
   const config = readProxyConfig();

@@ -389,3 +389,34 @@ export function describeLoadFailure(fileName: string, error: unknown, fileSize =
     hint: '可以先用在线 glTF 校验工具（如 gltf-validator）检查这份文件；导出时选「glTF 2.0 二进制（.glb）」通常最省事。',
   };
 }
+
+/**
+ * 预检 `.obj` 文本（用于 BuildingNet 等外部建筑网格模型）。
+ *
+ * 检查文件中是否至少包含顶点行（`v `）与面片行（`f `），避免把空文件或 HTML 误传给 OBJLoader。
+ */
+export function inspectObjText(text: string | null): ExternalFileCheck {
+  if (text === null) {
+    return {
+      ok: false,
+      message: '读不出这个 .obj 文件的内容。',
+      hint: '文件可能正被其它程序占用，或已被移动/删除。换一份文件再试。',
+      externalResources: [],
+      unsupportedExtensions: [],
+    };
+  }
+
+  const hasVertex = /^\s*v\s+[-+\d.]/m.test(text);
+  const hasFace = /^\s*f\s+\d+/m.test(text);
+  if (!hasVertex || !hasFace) {
+    return {
+      ok: false,
+      message: !hasVertex ? '这个 .obj 文件里没有找到顶点坐标（v）。' : '这个 .obj 文件里没有找到面片定义（f）。',
+      hint: '请确认导入的是包含三角/多边形网格的 Wavefront .obj 文件，而不是纯材质（.mtl）或点云文件。',
+      externalResources: [],
+      unsupportedExtensions: [],
+    };
+  }
+
+  return { ...emptyCheck(), ok: true };
+}

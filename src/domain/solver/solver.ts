@@ -17,6 +17,7 @@
 import type {
   ConstraintConflict,
   FidelityInput,
+  FidelityReport,
   SceneSummary,
   SolveRequest,
   SolveResult,
@@ -68,6 +69,7 @@ export interface ScoredCandidate {
   /** 含先验的综合分，用于排序 */
   score: number;
   fidelity: number;
+  perPredicate: FidelityReport['perPredicate'];
   conflicts: ConstraintConflict[];
 }
 
@@ -148,8 +150,10 @@ export function scoreCandidate(
   const scale = focusScale(request.target, request.scene);
   const prior = priorScore(pose, focus, scale);
 
-  // 先验与意图分加权：意图分占大头（1 - PRIOR_WEIGHT），先验只做微微的偏置
-  const score = report.overall * (1 - PRIOR_WEIGHT) + prior * PRIOR_WEIGHT;
+  // 先验与意图分加权：意图分占大头（1 - PRIOR_WEIGHT），先验只做微微的偏置；
+  // 附带轻微透明化代价，让「天然无遮挡」的机位永远优先于「需要把前面构件调透明」的机位。
+  const transparencyCost = Math.min(effects.transparent.length, 3) * 0.02;
+  const score = clamp(report.overall * (1 - PRIOR_WEIGHT) + prior * PRIOR_WEIGHT - transparencyCost, 0, 1);
 
   return {
     pose,
@@ -157,6 +161,7 @@ export function scoreCandidate(
     intentScore: report.overall,
     score,
     fidelity: report.overall,
+    perPredicate: report.perPredicate,
     conflicts: report.conflicts,
   };
 }
@@ -210,8 +215,8 @@ export class SamplingSolver implements ViewSolver {
     const winnerPose = canonicalizePose(winner.pose);
     const ok = winner.fidelity >= SOLVE_ACCEPT_THRESHOLD;
 
-    // ★ FR-19：不管成败都如实汇报冲突清单，**绝不用「尽力而为 + 沉默」代替**
-    const conflicts = ok ? [] : winner.conflicts;
+    // ★ FR-19：不管成败都如实汇报冲突清单与逐条谓词得分，绝不因为 ok === true 就隐瞒残余冲突
+    const conflicts = winner.conflicts;
 
     return {
       ok,
@@ -221,7 +226,7 @@ export class SamplingSolver implements ViewSolver {
       effects: winner.effects,
       fidelity: {
         overall: winner.fidelity,
-        perPredicate: [],
+        perPredicate: winner.perPredicate,
         conflicts,
       },
       conflicts,

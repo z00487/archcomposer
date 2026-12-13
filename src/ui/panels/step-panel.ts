@@ -102,7 +102,7 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
 
   const root = el('section', { class: 'side-section step-section' }, [
     el('div', { class: 'section-title' }, [
-      el('strong', { text: '分镜步骤' }),
+      el('strong', { text: '分镜序列' }),
       statsLine,
     ]),
     addButton,
@@ -230,7 +230,7 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       toggle,
     ]);
 
-    // ── 目标与意图摘要 ──
+    // ── 目标与意图摘要（折叠态也可扫到运镜与保真度）──
     const targetText = step.target.form === 'single'
       ? deps.labelOf(step.target.component.id)
       : `${deps.labelOf(step.target.from.id)} ↔ ${deps.labelOf(step.target.to.id)}`;
@@ -238,9 +238,23 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       ? `${step.intent.kind}${step.intent.provenance.confirmedByUser ? '（已确认）' : '（未确认）'}`
       : '未指定意图';
 
+    const metaPills: Node[] = [];
+    if (step.motion?.kind === 'orbit') {
+      metaPills.push(el('span', { class: 'step-meta-pill', text: `↻ ${Math.round(step.motion.degrees)}°` }));
+    }
+    const fidelityMatch = step.solve === 'solved' && step.solveNote
+      ? /(\d+%)/.exec(step.solveNote)
+      : null;
+    if (fidelityMatch) {
+      metaPills.push(el('span', { class: 'step-meta-pill is-ok', text: `保真 ${fidelityMatch[1]}` }));
+    }
+
     const summary = el('div', { class: 'step-summary' }, [
       el('span', { class: 'step-target', text: `目标：${targetText}`, title: targetText }),
-      el('span', { class: 'step-intent', text: `意图：${intentText}` }),
+      el('div', { class: 'step-intent-row' }, [
+        el('span', { class: 'step-intent', text: `意图：${intentText}` }),
+        ...metaPills,
+      ]),
     ]);
 
     // ── 旁白编辑 ──

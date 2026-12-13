@@ -17,13 +17,14 @@
  * 可执行形式，若两个形制各有一份实现，就会出现「楼阁那条链的检查被改松了而
  * 厅堂没有」——而这正是最容易发生、也最难发现的偏差。
  */
-import { readFileSync, rmSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, readSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { deriveComponentId, deriveSemantics, validateNames } from '../src/domain/naming/naming.ts';
 import { BUILTIN_MODELS, DEFAULT_BUILTIN_ID } from '../src/runtime/model/builtin.ts';
+import { SHOWCASE_MODELS } from '../src/runtime/model/showcase.ts';
 import type { GeometryFile } from '../src/runtime/generated-model.ts';
 import { parseStoryboard } from '../src/app/io/io.ts';
 import { checkModelCompatibility, validateStoryboard } from '../src/domain/storyboard/storyboard.ts';
@@ -35,7 +36,7 @@ let problems = 0;
 const bad = (msg: string) => { problems++; console.log(`  ✗ ${msg}`); };
 
 /** 一个形制的产出名。**厅堂必须在第一个**——示例分镜那一节假定 `models[0]` 是它。 */
-const PREFIXES = ['demohall', 'pavilion'] as const;
+const PREFIXES = ['demohall', 'pavilion', 'palace', 'rotunda', 'tower', 'pantheon', 'cathedral'] as const;
 
 interface ChainResult {
   geo: GeometryFile;
@@ -64,8 +65,8 @@ function checkChain(prefix: string): ChainResult | null {
     geo = JSON.parse(readFileSync(join(dir, `${prefix}.geometry.json`), 'utf8')) as GeometryFile;
     sem = JSON.parse(readFileSync(join(dir, `${prefix}.semantics.json`), 'utf8')) as ChainResult['sem'];
   } catch (err) {
-    bad(`${prefix} 产出文件读取失败：${(err as Error).message}（请运行 npm run gen:${
-      prefix === 'demohall' ? 'model' : 'pavilion'
+    bad(`${prefix} 产出文件读取失败：${(err as Error).message}（请运行 npm run ${
+      prefix === 'demohall' ? 'gen:model' : prefix === 'pavilion' ? 'gen:pavilion' : 'gen:landmarks'
     }）`);
     return null;
   }
@@ -259,7 +260,8 @@ if (hall) {
           ['--experimental-strip-types', join(here, 'emit-example.ts'), regenPath],
           { cwd: join(here, '..'), stdio: 'pipe' },
         );
-        const strip = (t: string) => t.replace(/"updatedAt":\s*"[^"]+"/, '');
+        const strip = (t: string) =>
+          t.replace(/\r\n/g, '\n').replace(/"updatedAt":\s*"[^"]+"/, '');
         if (strip(readFileSync(regenPath, 'utf8')) !== strip(readFileSync(exampleFile, 'utf8'))) {
           bad('示例分镜与「重新生成一遍」的结果不一致——它可能被手工改过（请运行 npm run gen:example）');
         }
@@ -282,6 +284,43 @@ if (hall) {
 const unchecked = BUILTIN_MODELS.filter((m) => !results.has(m.prefix)).map((m) => m.id);
 if (unchecked.length > 0) {
   bad(`内置形制 ${unchecked.join('、')} 在清单里，但没有被三链核对覆盖（见 PREFIXES）`);
+}
+
+// ── 7. 实景 GLB 典藏与本地 Draco 解码器校验 ───────────────────────
+const publicDir = join(dir, '..');
+for (const model of SHOWCASE_MODELS) {
+  const fullPath = join(publicDir, model.file);
+  try {
+    const stat = statSync(fullPath);
+    if (stat.size <= 100 * 1024) {
+      bad(`实景模型 ${model.file} 体积异常（${stat.size} bytes）`);
+      continue;
+    }
+    const fd = openSync(fullPath, 'r');
+    try {
+      const header = Buffer.alloc(12);
+      readSync(fd, header, 0, 12, 0);
+      const magic = header.readUInt32LE(0);
+      const version = header.readUInt32LE(4);
+      const totalLength = header.readUInt32LE(8);
+      if (magic !== 0x46546c67 || version !== 2 || totalLength !== stat.size) {
+        bad(`实景模型 ${model.file} 的 GLB 文件头校验失败（magic=${magic}, version=${version}, totalLength=${totalLength}, size=${stat.size}）`);
+      }
+    } finally {
+      closeSync(fd);
+    }
+  } catch (err) {
+    bad(`实景模型 ${model.file} 读取失败：${(err as Error).message}`);
+  }
+}
+for (const dracoFile of ['draco_decoder.js', 'draco_decoder.wasm', 'draco_wasm_wrapper.js']) {
+  const fullPath = join(publicDir, 'draco', dracoFile);
+  try {
+    const stat = statSync(fullPath);
+    if (stat.size <= 1024) bad(`Draco 解码器 ${dracoFile} 体积异常`);
+  } catch {
+    bad(`缺少本地 Draco 解码器文件 public/draco/${dracoFile}`);
+  }
 }
 
 console.log(

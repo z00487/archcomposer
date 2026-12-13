@@ -16,6 +16,7 @@ import type { ComponentId } from '../../domain/types/component.ts';
 import type { ImportReport, LoadFailure } from '../../runtime/model/external-file.ts';
 import type { BuiltinModelId } from '../../runtime/model/builtin.ts';
 import { BUILTIN_MODELS } from '../../runtime/model/builtin.ts';
+import { SHOWCASE_MODELS, type ShowcaseModelGroup, type ShowcaseModelId } from '../../runtime/model/showcase.ts';
 import { el, fill } from '../components/dom.ts';
 
 export interface InspectorDeps {
@@ -38,12 +39,21 @@ export interface InspectorDeps {
   demoNarration(): string;
   onDemoNarration(text: string): void;
 
-  /** 模型加载 */
-  onPickModel(file: File): void;
+  /** 模型加载（可同时附带 BuildingNet 标签 JSON / MTL / 贴图文件） */
+  onPickModel(file: File, companionLabel?: File, extraFiles?: File[]): void;
+  /** 切到某个世界实景建筑典藏（高精 GLB） */
+  onSelectShowcase?(id: ShowcaseModelId): void;
+  /** 当前载入的是哪个实景 GLB；非实景 GLB 时为 null */
+  currentShowcase?(): ShowcaseModelId | null;
   /** 切到某个内置形制（厅堂 / 楼阁） */
   onSelectBuiltin(id: BuiltinModelId): void;
   /** 当前载入的是哪个内置形制；载入的是外部模型时为 null */
   currentBuiltin(): BuiltinModelId | null;
+
+  /** 本地 BuildingNet 数据集浏览（可选；仅在本地桥接服务可用时显示） */
+  buildingNetState?(): BuildingNetBrowserView;
+  onSelectBuildingNet?(modelName: string): void;
+  onSearchBuildingNet?(query: string): void;
 
   /** 新建步骤（把当前视觉状态记入步骤） */
   onCommitToStep(): void;
@@ -65,6 +75,35 @@ export interface InspectorDeps {
    * 与 `saveInfo()` 同一套写法：面板不持有状态，每次 `render()` 去问。
    */
   importState(): ImportView;
+}
+
+export interface BuildingNetModelItem {
+  name: string;
+  sizeBytes: number;
+  hasMtl: boolean;
+}
+
+export interface BuildingNetBrowserView {
+  available: boolean;
+  total: number;
+  query: string;
+  loading: boolean;
+  activeModel: string | null;
+  models: BuildingNetModelItem[];
+}
+
+/** 数字格式化：把 `COMMERCIALcity_hall_mesh0527` 整理成可读标题与分类标签。 */
+function formatBuildingNetLabel(raw: string): { category: string; title: string } {
+  const m = /^(COMMERCIAL|RELIGIOUS|RESIDENTIAL)(.+?)_mesh(\d+)$/i.exec(raw);
+  if (!m) return { category: 'MODEL', title: raw };
+  const catMap: Record<string, string> = {
+    COMMERCIAL: '公共/商业',
+    RELIGIOUS: '宗教建筑',
+    RESIDENTIAL: '住宅办公',
+  };
+  const category = catMap[m[1].toUpperCase()] ?? m[1];
+  const title = `${m[2].replace(/_/g, ' ')} #${m[3]}`;
+  return { category, title };
 }
 
 /** 面板要画出来的导入状态。四种情形互斥。 */
@@ -119,13 +158,34 @@ export function createInspectorPanel(deps: InspectorDeps): InspectorPanel {
   const fileInput = el('input', {
     id: 'model-file',
     type: 'file',
-    // ★ 只接受 .glb / .gltf。这一栏与 `loadExternalModel()` 里的扩展名检查
-    //   必须一致：文件框放行、代码拒绝（或反过来）会让作者以为「换了格式就好了」。
-    //   MIME 一并写上，因为某些系统从「最近文件」里选时只按 MIME 过滤。
-    accept: '.glb,.gltf,model/gltf-binary,model/gltf+json',
+    multiple: true,
+    accept: '.glb,.gltf,.obj,.mtl,.jpg,.jpeg,.png,.webp,.json,model/gltf-binary,model/gltf+json',
     hidden: true,
   }) as HTMLInputElement;
-  const uploadLabel = el('label', { class: 'upload-button', for: 'model-file', text: '＋ 选择 GLB / GLTF 文件' });
+  const uploadLabel = el('label', {
+    class: 'upload-button',
+    for: 'model-file',
+    text: '＋ 选择 GLB / GLTF / OBJ（可连同 MTL、贴图、标签 JSON 一起多选）',
+  });
+
+  const bnSearchInput = el('input', {
+    id: 'bn-search',
+    class: 'search-input',
+    type: 'search',
+    placeholder: '搜索 BuildingNet 建筑（castle / church / city_hall…）',
+    'aria-label': '搜索 BuildingNet 建筑',
+  }) as HTMLInputElement;
+  const bnCountPill = el('span', { class: 'count-pill', id: 'bn-count', text: '0' });
+  const bnListHost = el('div', { class: 'bn-list', id: 'bn-list' });
+  const bnBrowserHost = el('div', { class: 'bn-browser', id: 'bn-browser', hidden: true }, [
+    el('div', { class: 'section-title', style: 'margin-top:16px' }, [
+      el('strong', { text: 'BuildingNet 本地建筑库' }),
+      bnCountPill,
+    ]),
+    bnSearchInput,
+    bnListHost,
+  ]);
+  bnSearchInput.addEventListener('input', () => deps.onSearchBuildingNet?.(bnSearchInput.value));
 
   /** 导入状态区：进度 / 成功报告 / 失败原因，三者共用这一个宿主。 */
   const importHost = el('div', { id: 'import-report', class: 'import-host', role: 'status', 'aria-live': 'polite' });
@@ -138,24 +198,67 @@ export function createInspectorPanel(deps: InspectorDeps): InspectorPanel {
    *   而导入是**不可逆的**（换了就回不到刚才那个内置形制，除非再点一次）。
    *   把零风险的放在前面，作者才愿意先点一下看看楼阁长什么样。
    */
+  const showcaseHost = el('div', { id: 'showcase-models', class: 'showcase-host' });
+  const showcaseButtons = new Map<ShowcaseModelId, HTMLButtonElement>();
+  const showcaseGroups: Array<{ key: ShowcaseModelGroup; label: string }> = [
+    { key: 'featured', label: '精细实景典藏（手工 / PBR 高精 GLB）' },
+    { key: 'eastern', label: '东方古建实测（高精 GLB）' },
+    { key: 'world', label: '世界名胜地标实测（高精 GLB）' },
+  ];
+  for (const group of showcaseGroups) {
+    const list = SHOWCASE_MODELS.filter((m) => m.group === group.key);
+    if (list.length === 0) continue;
+    showcaseHost.append(el('div', { class: 'builtin-group-title', text: group.label }));
+    for (const model of list) {
+      const button = el('button', {
+        class: 'showcase-button',
+        type: 'button',
+        'data-showcase': model.id,
+      }) as HTMLButtonElement;
+      const head = el('div', { class: 'showcase-card-head' }, [
+        el('strong', { text: model.title }),
+        el('span', { class: 'showcase-badge', text: model.badge }),
+      ]);
+      button.append(
+        head,
+        el('span', { class: 'showcase-blurb', text: model.blurb }),
+        el('span', { class: 'showcase-credit', text: model.credit }),
+      );
+      button.addEventListener('click', () => deps.onSelectShowcase?.(model.id));
+      showcaseButtons.set(model.id, button);
+      showcaseHost.append(button);
+    }
+  }
+
   const builtinHost = el('div', { id: 'builtin-models', class: 'builtin-host' });
 
   // 按钮在创建时就绑好事件（面板不重新创建按钮，只切 `is-active`）——
   // 与 `render()` 里重建整个列表相比，这样按钮的焦点与 DOM 身份在刷新之间保持稳定。
   const builtinButtons = new Map<BuiltinModelId, HTMLButtonElement>();
-  for (const model of BUILTIN_MODELS) {
-    const button = el('button', {
-      class: 'builtin-button',
-      type: 'button',
-      'data-builtin': model.id,
-    }) as HTMLButtonElement;
-    button.append(
-      el('strong', { text: model.buttonLabel }),
-      el('span', { class: 'builtin-blurb', text: model.blurb }),
-    );
-    button.addEventListener('click', () => deps.onSelectBuiltin(model.id));
-    builtinButtons.set(model.id, button);
-    builtinHost.append(button);
+  const groups: Array<{ key: 'eastern' | 'western' | 'study'; label: string }> = [
+    { key: 'eastern', label: '东方古典名胜' },
+    { key: 'western', label: '西方经典建筑' },
+    { key: 'study', label: '结构教学形制' },
+  ];
+  for (const group of groups) {
+    const list = BUILTIN_MODELS.filter((m) => m.group === group.key);
+    if (list.length === 0) continue;
+    builtinHost.append(el('div', { class: 'builtin-group-title', text: group.label }));
+    for (const model of list) {
+      const button = el('button', {
+        class: 'builtin-button',
+        type: 'button',
+        'data-builtin': model.id,
+      }) as HTMLButtonElement;
+      const head = el('div', { class: 'builtin-card-head' }, [
+        el('strong', { text: model.buttonLabel }),
+        el('span', { class: 'builtin-badge', text: model.badge }),
+      ]);
+      button.append(head, el('span', { class: 'builtin-blurb', text: model.blurb }));
+      button.addEventListener('click', () => deps.onSelectBuiltin(model.id));
+      builtinButtons.set(model.id, button);
+      builtinHost.append(button);
+    }
   }
 
   // ── 存档区（FR-10）──────────────────────────────────────────
@@ -190,68 +293,105 @@ export function createInspectorPanel(deps: InspectorDeps): InspectorPanel {
     if (file) deps.onOpenStoryboard(file);
     openInput.value = '';
   });
+  const dispatchPickedFiles = (files: FileList | null | undefined): void => {
+    if (!files || files.length === 0) return;
+    const list = [...files];
+    const labelFile = list.find((f) => f.name.toLowerCase().endsWith('.json'));
+    const modelFile =
+      list.find((f) => /\.(glb|gltf|obj)$/i.test(f.name)) ??
+      list.find((f) => !f.name.toLowerCase().endsWith('.json')) ??
+      list[0];
+    const extraFiles = list.filter((f) => f !== modelFile && f !== labelFile);
+    deps.onPickModel(
+      modelFile,
+      modelFile === labelFile ? undefined : labelFile,
+      extraFiles.length > 0 ? extraFiles : undefined,
+    );
+  };
+
   fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0];
-    if (file) deps.onPickModel(file);
+    dispatchPickedFiles(fileInput.files);
     fileInput.value = '';
   });
 
-  const root = el('div', {}, [
+  uploadLabel.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    uploadLabel.classList.add('is-dragover');
+  });
+  uploadLabel.addEventListener('dragleave', () => {
+    uploadLabel.classList.remove('is-dragover');
+  });
+  uploadLabel.addEventListener('drop', (event) => {
+    event.preventDefault();
+    uploadLabel.classList.remove('is-dragover');
+    dispatchPickedFiles(event.dataTransfer?.files);
+  });
+
+  const root = el('div', { class: 'inspector-root' }, [
+    el('section', { class: 'side-section model-section' }, [
+      el('div', { class: 'section-title' }, [
+        el('strong', { text: '典藏建筑库' }),
+        el('span', { class: 'live-label', text: 'SCENES' }),
+      ]),
+      showcaseHost,
+      el('div', { class: 'section-title', style: 'margin-top:18px' }, [
+        el('strong', { text: '程序化建筑形制（带完整构件语义）' }),
+      ]),
+      builtinHost,
+      bnBrowserHost,
+      el('div', { class: 'section-title', style: 'margin-top:16px' }, [el('strong', { text: '自定义三维资产' })]),
+      el('p', {
+        class: 'muted small',
+        text: '支持 .glb / .gltf / .obj（可直接拖入舞台；多选 .mtl / 贴图 / _label.json 可还原完整材质与语义）。',
+      }),
+      uploadLabel,
+      fileInput,
+      importHost,
+    ]),
     el('section', { class: 'side-section selected-section' }, [
       el('div', { class: 'section-title' }, [
-        el('strong', { text: '当前构件' }),
+        el('strong', { text: '选中构件调校' }),
         el('span', { class: 'live-label', text: 'LIVE' }),
       ]),
       nameNode,
       typeNode,
       el('div', { class: 'control-block' }, [
         el('div', { class: 'control-label' }, [
-          el('label', { for: 'opacity', text: '透明度' }),
+          el('label', { for: 'opacity', text: '构件透明度' }),
           opacityValue,
         ]),
         opacitySlider,
-        el('div', { class: 'range-ends' }, [el('span', { text: '更透明' }), el('span', { text: '不透明' })]),
+        el('div', { class: 'range-ends' }, [el('span', { text: '透视' }), el('span', { text: '实体' })]),
       ]),
       el('div', { class: 'action-grid' }, [highlightButton, visibilityButton]),
       restoreButton,
     ]),
-    el('section', { class: 'side-section demo-section' }, [
-      el('div', { class: 'section-title' }, [
-        el('strong', { text: '示范录制' }),
-        demoCount,
+    el('details', { class: 'tool-drawer' }, [
+      el('summary', { text: '📦 工程文件存取与示例' }),
+      el('div', { class: 'side-section save-section' }, [
+        saveInfoNode,
+        saveBlockNode,
+        saveButton,
+        el('div', { class: 'action-grid' }, [openLabel, exampleButton]),
+        openInput,
       ]),
-      el('p', { class: 'muted small', text: '点「开始示范录制」，然后像平时一样选构件、转相机、调透明度。结束后系统会从你的操作里推断意图，交给你确认。' }),
-      el('div', { class: 'control-label' }, [
-        el('label', { for: 'demo-narration', text: '旁白 / 意图描述' }),
-        el('span', { class: 'muted small', text: '参与推断' }),
+    ]),
+    el('details', { class: 'tool-drawer' }, [
+      el('summary', { text: '🎬 示范运镜采集录制' }),
+      el('div', { class: 'side-section demo-section' }, [
+        el('div', { class: 'section-title' }, [
+          el('strong', { text: '示范录制' }),
+          demoCount,
+        ]),
+        el('p', { class: 'muted small', text: '点击「开始示范录制」，随后直接在三维舞台选构件、推拉视角与调透明度，结束时将自动反推镜头意图。' }),
+        el('div', { class: 'control-label' }, [
+          el('label', { for: 'demo-narration', text: '导演注释 / 旁白线索' }),
+          el('span', { class: 'muted small', text: '辅助意图推断' }),
+        ]),
+        narrationInput,
+        demoButton,
+        commitButton,
       ]),
-      narrationInput,
-      demoButton,
-      commitButton,
-    ]),
-    el('section', { class: 'side-section save-section' }, [
-      el('div', { class: 'section-title' }, [el('strong', { text: '分镜存档' })]),
-      saveInfoNode,
-      saveBlockNode,
-      saveButton,
-      el('div', { class: 'action-grid' }, [openLabel, exampleButton]),
-      openInput,
-    ]),
-    el('section', { class: 'side-section model-section' }, [
-      el('div', { class: 'section-title' }, [el('strong', { text: '内置模型' })]),
-      el('p', {
-        class: 'muted small',
-        text: '两个形制共用同一套命名规范与语义体系，可以随时切换。切换会重新载入模型，当前未保存的分镜可能与之不匹配（系统会提示）。',
-      }),
-      builtinHost,
-      el('div', { class: 'section-title', style: 'margin-top:14px' }, [el('strong', { text: '加载自定义模型' })]),
-      el('p', {
-        class: 'muted small',
-        text: '导入本地 .glb / .gltf，用来替换内置模型。模型名必须遵循《命名与语义标注规范》才能被识别成语义（斗拱、柱子…）；外部模型的构件名几乎都不合规范，因此语义会如实显示为 unknown，而不会猜一个标签。',
-      }),
-      uploadLabel,
-      fileInput,
-      importHost,
     ]),
   ]);
 
@@ -289,11 +429,56 @@ export function createInspectorPanel(deps: InspectorDeps): InspectorPanel {
     // ★ **载入外部模型时，两个内置按钮都不高亮**（`currentBuiltin()` 返回 null）。
     //   这一点必须如实呈现——若让上一个内置形制继续亮着，作者会以为「现在是厅堂 +
     //   我刚导入的东西」，而实际场上只剩导入的那个模型。
+    const activeShowcase = deps.currentShowcase?.() ?? null;
+    for (const [id, button] of showcaseButtons) {
+      const active = id === activeShowcase;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+
     const activeBuiltin = deps.currentBuiltin();
     for (const [id, button] of builtinButtons) {
       const active = id === activeBuiltin;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
+    }
+
+    const bnView = deps.buildingNetState?.();
+    if (bnView && bnView.available) {
+      bnBrowserHost.hidden = false;
+      bnCountPill.textContent = `${bnView.total} 栋`;
+      if (bnSearchInput.value !== bnView.query && document.activeElement !== bnSearchInput) {
+        bnSearchInput.value = bnView.query;
+      }
+      if (bnView.loading && bnView.models.length === 0) {
+        fill(bnListHost, [el('div', { class: 'empty-state', text: '正在索引 BuildingNet 数据集…' })]);
+      } else if (bnView.models.length === 0) {
+        fill(bnListHost, [el('div', { class: 'empty-state', text: '没有匹配的 BuildingNet 建筑' })]);
+      } else {
+        fill(
+          bnListHost,
+          bnView.models.map((m) => {
+            const active = bnView.activeModel === m.name;
+            const parsed = formatBuildingNetLabel(m.name);
+            const btn = el('button', {
+              class: `bn-item${active ? ' is-active' : ''}`,
+              type: 'button',
+              title: m.name,
+              'data-bn-model': m.name,
+            }, [
+              el('div', { class: 'bn-item-main' }, [
+                el('strong', { text: parsed.title }),
+                el('span', { class: 'bn-item-meta', text: `${parsed.category} · ${(m.sizeBytes / 1048576).toFixed(1)} MB${m.hasMtl ? ' · 含贴图' : ''}` }),
+              ]),
+              el('span', { class: 'bn-item-action', text: active ? '当前' : '载入' }),
+            ]);
+            btn.addEventListener('click', () => deps.onSelectBuildingNet?.(m.name));
+            return btn;
+          }),
+        );
+      }
+    } else {
+      bnBrowserHost.hidden = true;
     }
   }
 

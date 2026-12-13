@@ -18,6 +18,7 @@ import {
   buildSolveRequest,
   candidateCandidates,
   clearIntent,
+  commitCurrentViewToStep,
   deleteStep,
   duplicateStep,
   finishDemo,
@@ -638,5 +639,24 @@ describe('命令层不依赖 three（约束 C-1 的可测性体现）', () => {
     expect(typeof computeContextIds).toBe('function');
     expect(typeof deriveSemantics).toBe('function');
     expect(typeof candidateCandidates).toBe('function');
+  });
+
+  it('buildSolveRequest 不再把候选截断在 640，commitCurrentViewToStep 通过命令层写入当前视口状态', () => {
+    const h = harness();
+    h.ctx.stores.selection.set((s) => ({ ...s, selectedId: 'hall@1/column_c__01' }));
+    const pose = { position: [1, 2, 5] as [number, number, number], quaternion: [0, 0, 0, 1] as [number, number, number, number], fovY: Math.PI / 4 };
+    const id = commitCurrentViewToStep(h.ctx, pose, { highlight: ['hall@1/column_c__01'], transparent: [], hidden: [] })!;
+    const step = stepOf(h, id);
+    expect(step.solve).toBe('solved');
+    expect(step.camera?.position).toEqual([1, 2, 5]);
+    expect(step.effects.highlight).toEqual(['hall@1/column_c__01']);
+
+    const req = buildSolveRequest(h.ctx, step, {
+      id: 'i1',
+      kind: IntentKind.Emphasize,
+      predicates: defaultPredicatesFor(IntentKind.Emphasize),
+      provenance: { source: 'manual', confidence: 1, rationale: 'test', confirmedByUser: true },
+    })!;
+    expect(req.maxCandidates).toBeUndefined();
   });
 });

@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "model": "cathedral.geometry.json",
+  "unit": "m",
+  "note": "由程序化生成器自动写出（规范 §8.1），非人工标注",
+  "components": [
+    {
+      "node": "plinth",
+      "kind": "plinth",
+      "part": "",
+      "label": "台基",
+      "confidence": "generated"
+    },
+    {
+      "node": "steps_front__01",
+      "kind": "steps",
+      "part": "front",
+      "label": "前檐踏道",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_w_upper__01",
+      "kind": "column",
+      "part": "w-upper",
+      "label": "西侧上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "column_e_upper__01",
+      "kind": "column",
+      "part": "e-upper",
+      "label": "东侧上檐柱",
+      "confidence": "generated"
+    },
+    {
+      "node": "door_c_front_lower__01",
+      "kind": "door",
+      "part": "c-front-lower",
+      "label": "中央前檐下檐门",
+      "confidence": "generated"
+    },
+    {
+      "node": "door_w_front_lower__01",
+      "kind": "door",
+      "part": "w-front-lower",
+      "label": "西侧前檐下檐门",
+      "confidence": "generated"
+    },
+    {
+      "node": "door_e_front_lower__01",
+      "kind": "door",
+      "part": "e-front-lower",
+      "label": "东侧前檐下檐门",
+      "confidence": "generated"
+    },
+    {
+      "node": "beam_c_lower__01",
+      "kind": "beam",
+      "part": "c-lower",
+      "label": "中央下檐梁",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_c_front_upper__01",
+      "kind": "window",
+      "part": "c-front-upper",
+      "label": "中央前檐上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "platform",
+      "kind": "platform",
+      "part": "",
+      "label": "平座",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_upper__01",
+      "kind": "window",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_upper__01",
+      "kind": "window",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_upper__02",
+      "kind": "window",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_upper__02",
+      "kind": "window",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_upper__03",
+      "kind": "window",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_upper__03",
+      "kind": "window",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_upper__04",
+      "kind": "window",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_upper__04",
+      "kind": "window",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_upper__05",
+      "kind": "window",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_upper__05",
+      "kind": "window",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_w_mid_lower__01",
+      "kind": "window",
+      "part": "w-mid-lower",
+      "label": "西侧中间跨下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "window_e_mid_lower__01",
+      "kind": "window",
+      "part": "e-mid-lower",
+      "label": "东侧中间跨下檐窗",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__01",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__02",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__03",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__04",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__05",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__06",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__07",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__08",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__09",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "bracket__10",
+      "kind": "bracket",
+      "part": "",
+      "label": "支撑件",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_w_mid_upper__01",
+      "kind": "roof",
+      "part": "w-mid-upper",
+      "label": "西侧中间跨上檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_e_mid_upper__01",
+      "kind": "roof",
+      "part": "e-mid-upper",
+      "label": "东侧中间跨上檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_w_mid_lower__01",
+      "kind": "roof",
+      "part": "w-mid-lower",
+      "label": "西侧中间跨下檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "roof_e_mid_lower__01",
+      "kind": "roof",
+      "part": "e-mid-lower",
+      "label": "东侧中间跨下檐屋面",
+      "confidence": "generated"
+    },
+    {
+      "node": "ridge_upper",
+      "kind": "ridge",
+      "part": "upper",
+      "label": "上檐正脊",
+      "confidence": "generated"
+    },
+    {
+      "node": "finial",
+      "kind": "finial",
+      "part": "",
+      "label": "宝顶",
+      "confidence": "generated"
+    }
+  ]
+}

@@ -33,6 +33,8 @@ export interface GenerationRequest {
   components: GenerationComponent[];
   /** 模型前缀，用于拼稳定 ID */
   modelPrefix: string;
+  /** 模型展示标题（含形制/建筑名称），帮助大模型结合建筑背景策划分镜 */
+  modelLabel?: string;
 }
 
 /** 生成时可引用的构件（求解器的 `SceneComponent` 精简版，只留生成需要的字段）。 */
@@ -42,6 +44,10 @@ export interface GenerationComponent {
   /** 部位定位，如 `e` / `w` / `c_front` / `se` */
   part: string;
   label: string;
+  /** 构件最长边尺度（米），用于提示模型区分主体与微末细部 */
+  scale?: number;
+  /** 构件中心在建筑整体高度中的相对比例 [0, 1]（0 接近地面，1 接近屋顶/塔尖） */
+  heightRatio?: number;
 }
 
 /**

@@ -98,6 +98,11 @@ export const MODEL_PRESETS: ModelPreset[] = [
     upstream: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
     models: ['qwen4-max', 'qwen3.7-plus'],
   },
+  {
+    provider: '中南大学大模型平台',
+    upstream: 'https://api.chat.csu.edu.cn/v1/chat/completions',
+    models: ['DeepSeek', 'Qwen', 'GLM'],
+  },
 ];
 
 /** 代理层返回的 JSON 形状（成功与失败共用）。 */

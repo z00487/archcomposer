@@ -311,6 +311,7 @@ export function summarizeNameReport(report: NameReport): NameReportSummary {
   }
 
   const total = report.entries.length;
+  const warnedEntryCount = report.entries.filter((entry) => entry.warnings.length > 0).length;
   let headline: string;
   if (report.warnings.length === 0) {
     headline = `${total} 个构件名全部符合命名规范`;
@@ -318,6 +319,9 @@ export function summarizeNameReport(report: NameReport): NameReportSummary {
     headline = `${total} 个构件名都不符合命名规范`;
   } else if (malformedCount > 0) {
     headline = `${total} 个构件中 ${malformedCount} 个名字不符合命名规范`;
+  } else if (warnedEntryCount < total && total > 0) {
+    const matchedCount = total - warnedEntryCount;
+    headline = `${total} 个构件中 ${matchedCount} 个命中词表（${warnedEntryCount} 个未收录）`;
   } else {
     headline = `${total} 个构件名都不在词表内`;
   }

@@ -10,6 +10,7 @@
  */
 import type { SelectionStore } from '../../app/stores/stores.ts';
 import type { ComponentId } from '../../domain/types/component.ts';
+import { KIND_LABELS, type ComponentKind } from '../../domain/types/vocabulary.ts';
 import type { RegisteredComponent } from '../../runtime/model/registry.ts';
 import { el, fill } from '../components/dom.ts';
 
@@ -34,23 +35,27 @@ export interface ComponentPanel {
 
 export function createComponentPanel(deps: ComponentPanelDeps): ComponentPanel {
   const listHost = el('div', { class: 'component-list' });
+  const filterHost = el('div', { class: 'kind-filter-bar', id: 'component-kind-filters', hidden: true });
   const searchInput = el('input', {
     id: 'component-search',
     class: 'search-input',
     type: 'search',
-    placeholder: '搜索构件名 / 类型 / ID…',
+    placeholder: '按名称 / 语义类型 / ID 筛选…',
     'aria-label': '搜索构件',
   });
   const countPill = el('span', { class: 'count-pill', id: 'component-count', text: '0' });
 
   const root = el('section', { class: 'side-section' }, [
     el('div', { class: 'section-title' }, [
-      el('strong', { text: '构件列表' }),
+      el('strong', { text: '构件大纲' }),
       countPill,
     ]),
     searchInput,
+    filterHost,
     listHost,
   ]);
+
+  let activeKind: string = 'all';
 
   searchInput.addEventListener('input', () => {
     deps.onSearch(searchInput.value);
@@ -61,14 +66,50 @@ export function createComponentPanel(deps: ComponentPanelDeps): ComponentPanel {
   function render(): void {
     const items = deps.list();
     const selectedId = deps.selection.get().selectedId;
-    countPill.textContent = String(items.length);
 
-    if (items.length === 0) {
+    // 统计各语义类型分布，生成可点击过滤条（当模型只有 0~1 种类型时自动隐藏）
+    const kindCounts = new Map<string, number>();
+    for (const item of items) {
+      kindCounts.set(item.semantics.kind, (kindCounts.get(item.semantics.kind) ?? 0) + 1);
+    }
+    if (activeKind !== 'all' && !kindCounts.has(activeKind)) {
+      activeKind = 'all';
+    }
+
+    if (kindCounts.size > 1) {
+      filterHost.hidden = false;
+      const sortedKinds = [...kindCounts.entries()].sort((a, b) => b[1] - a[1]);
+      const chips: Node[] = [
+        makeKindChip('all', `全部 ${items.length}`, activeKind === 'all', () => {
+          activeKind = 'all';
+          render();
+        }),
+        ...sortedKinds.slice(0, 10).map(([kind, count]) => {
+          const label = KIND_LABELS[kind as ComponentKind] ?? kind;
+          return makeKindChip(kind, `${label} ${count}`, activeKind === kind, () => {
+            activeKind = activeKind === kind ? 'all' : kind;
+            render();
+          });
+        }),
+      ];
+      fill(filterHost, chips);
+    } else {
+      filterHost.hidden = true;
+      fill(filterHost, []);
+    }
+
+    const visibleItems = activeKind === 'all'
+      ? items
+      : items.filter((item) => item.semantics.kind === activeKind);
+
+    countPill.textContent = String(visibleItems.length);
+
+    if (visibleItems.length === 0) {
       fill(listHost, [el('div', { class: 'empty-state', text: '没有匹配的构件' })]);
       return;
     }
 
-    const rows = items.map((component) => {
+    const rows = visibleItems.map((component) => {
       const active = component.id === selectedId;
       const hidden = !component.object.visible;
       const status = deps.statusOf?.(component.id) ?? '';
@@ -94,6 +135,23 @@ export function createComponentPanel(deps: ComponentPanelDeps): ComponentPanel {
   }
 
   return { root, render };
+}
+
+function makeKindChip(
+  kind: string,
+  text: string,
+  active: boolean,
+  onClick: () => void,
+): HTMLButtonElement {
+  const chip = el('button', {
+    class: `kind-chip${active ? ' is-active' : ''}`,
+    type: 'button',
+    'data-kind': kind,
+    'aria-pressed': String(active),
+    text,
+  }) as HTMLButtonElement;
+  chip.addEventListener('click', onClick);
+  return chip;
 }
 
 /**
