@@ -264,10 +264,10 @@ export function parseEditInstruction(text: string, context: ParseContext): Parse
   const commands: EditCommand[] = [];
 
   // ★ 按标点与连接词切句。作者常一口气说两件事。
-  //   只按「，。；、,.;」与「并且/然后/再/同时」切，避免把「斗拱和屋檐」这种
-  //   并列名词切开（它们没有出现在连接词表里）。
+  //   只按「，。；！？,.;!?」与「并且/然后/同时/接着」切，避免把「斗拱和屋檐」这种
+  //   并列名词切开；同时用零宽断言保留数字中的小数点（如「2.5 秒」里的 `.`）。
   const clauses = raw
-    .split(/[，。；！？,.;!?]+|并且|然后|同时|接着/)
+    .split(/[，。；！？;!?]+|,|(?<!\d)\.|\.(?!\d)|并且|然后|同时|接着/)
     .map((c) => c.trim())
     .filter(Boolean);
 

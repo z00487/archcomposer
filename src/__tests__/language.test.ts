@@ -226,6 +226,29 @@ describe('★ 开题报告 §3.3 的原话能不能听懂', () => {
     const result = parseEditInstruction('删掉第二步', ctx());
     for (const c of result.commands) expect(c.confidence).toBeGreaterThanOrEqual(MIN_COMMAND_CONFIDENCE);
   });
+
+  it('小数时长不会被 ASCII 小数点切碎（A-2 回归）', () => {
+    const cases: Array<[string, number]> = [
+      ['时长改成 2.5 秒', 2500],
+      ['把这一步的时长改成 2.5 秒', 2500],
+      ['时长改成 3 秒', 3000],
+      ['停 1.5s', 1500],
+    ];
+    for (const [text, expectedMs] of cases) {
+      const result = parseEditInstruction(text, ctx());
+      expect(result.recognized).toBe(true);
+      expect(result.commands).toHaveLength(1);
+      expect(result.commands[0].kind).toBe('set-duration');
+      expect(result.commands[0].payload?.durationMs).toBe(expectedMs);
+    }
+
+    const twoClauses = parseEditInstruction('不要隐藏柱子.时长改成 2.5 秒', ctx());
+    expect(twoClauses.recognized).toBe(true);
+    expect(twoClauses.commands).toHaveLength(2);
+    expect(twoClauses.commands[0].kind).toBe('keep-components');
+    expect(twoClauses.commands[1].kind).toBe('set-duration');
+    expect(twoClauses.commands[1].payload?.durationMs).toBe(2500);
+  });
 });
 
 // ── 反向查找：从构件找步骤 ─────────────────────────────────────
