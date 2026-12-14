@@ -341,12 +341,33 @@ export function isSameKind(a: ComponentSemantics, b: ComponentSemantics): boolea
 }
 
 /** 转角词分解（§5.2.3）：首字母表示檐面（n=后檐/s=前檐），末字母表示侧向（e=东/w=西） */
-const CORNER_DECOMPOSED: Record<string, { eave: 'front' | 'back'; side: Side }> = {
+export const CORNER_DECOMPOSED: Record<string, { eave: 'front' | 'back'; side: Side }> = {
   se: { eave: 'front', side: 'e' },
   sw: { eave: 'front', side: 'w' },
   ne: { eave: 'back', side: 'e' },
   nw: { eave: 'back', side: 'w' },
 };
+
+/**
+ * 把连字符分隔的 part 字符串拆成侧向集合与檐面集合，并将转角词（se/sw/ne/nw）
+ * 分解为对应的侧向（e/w）与檐面（front/back），便于自然语言定位与一对多匹配。
+ */
+export function decomposePart(part: string): { sides: Set<string>; eaves: Set<string> } {
+  const sides = new Set<string>();
+  const eaves = new Set<string>();
+  if (!part) return { sides, eaves };
+  for (const seg of part.split('-')) {
+    if (!seg) continue;
+    sides.add(seg);
+    eaves.add(seg);
+    const corner = CORNER_DECOMPOSED[seg];
+    if (corner) {
+      sides.add(corner.side);
+      eaves.add(corner.eave);
+    }
+  }
+  return { sides, eaves };
+}
 
 /** 侧向词的对侧映射（§5.2.1 与 §5.2.3 合并，用于 §7.3 排序规则 1） */
 const OPPOSITE_SIDE: Record<string, string> = {

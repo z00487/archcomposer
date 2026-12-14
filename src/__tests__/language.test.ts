@@ -22,6 +22,10 @@ import {
 import type { ParseContext } from '../domain/language/instructions.ts';
 import { diagnoseFeedback, FeedbackAspect } from '../domain/language/feedback.ts';
 import { extractOrdinal, parseChineseNumber, toChineseNumber, toHalfWidth } from '../domain/language/chinese.ts';
+import { generateHall } from '../domain/model/generate-hall.ts';
+import { deriveComponentId, deriveSemantics } from '../domain/naming/naming.ts';
+import { REPLACEABLE_KINDS } from '../domain/types/vocabulary.ts';
+import type { SceneSummary } from '../domain/types/solver.ts';
 import { createStep, createStoryboard } from '../domain/types/storyboard.ts';
 import { addStep } from '../domain/storyboard/storyboard.ts';
 import type { Storyboard } from '../domain/types/storyboard.ts';
@@ -342,5 +346,87 @@ describe('★ 反馈归因（开题报告 §3.6）', () => {
   it('每条归因都带 rationale', () => {
     const result = diagnoseFeedback('这个视角看不清', ctx());
     expect(result.diagnoses[0].rationale.length).toBeGreaterThan(0);
+  });
+});
+
+// ── ★ 真实 86 构件 demohall 方位限定回归（A-4）───────────────────
+
+describe('★ 真实 demohall 模型方位限定解析（A-4 回归）', () => {
+  function demohallContext(): ParseContext {
+    const hall = generateHall();
+    const components = hall.components.map((c) => {
+      const semantics = deriveSemantics(c.nodeName);
+      return {
+        id: deriveComponentId(hall.prefix, c.nodeName),
+        semantics,
+        aabbMin: [...c.aabb.min] as [number, number, number],
+        aabbMax: [...c.aabb.max] as [number, number, number],
+        visible: true,
+        replaceable: REPLACEABLE_KINDS.has(semantics.kind),
+      };
+    });
+    const scene: SceneSummary = {
+      components,
+      boundsMin: [...hall.bounds.min] as [number, number, number],
+      boundsMax: [...hall.bounds.max] as [number, number, number],
+      aspect: 16 / 9,
+      modelPrefix: hall.prefix,
+    };
+    const sb = addStep(createStoryboard('入口厅堂'), createStep(singleTarget(components[0].id, components[0].semantics.kind), '第1步'));
+    return {
+      scene,
+      storyboard: sb,
+      activeStepId: sb.steps[0].id,
+      labelOf: (id) => components.find((c) => c.id === id)?.semantics.label ?? id,
+    };
+  }
+
+  it('7 组真实方位限定指令均命中准确构件', () => {
+    const c = demohallContext();
+    const byId = new Map(c.scene!.components.map((comp) => [comp.id, comp]));
+
+    const r1 = parseEditInstruction('隐藏西侧柱', c);
+    expect(r1.recognized).toBe(true);
+    expect(r1.commands[0].componentIds).toHaveLength(2);
+
+    const r2 = parseEditInstruction('保留东侧檩', c);
+    expect(r2.recognized).toBe(true);
+    expect(r2.commands[0].componentIds.length).toBeGreaterThan(0);
+    for (const id of r2.commands[0].componentIds) {
+      expect(byId.get(id)!.semantics.part.split('-')).toContain('e');
+    }
+
+    const r3 = parseEditInstruction('保留前檐檩', c);
+    expect(r3.recognized).toBe(true);
+    expect(r3.commands[0].componentIds.length).toBeGreaterThan(0);
+    for (const id of r3.commands[0].componentIds) {
+      expect(byId.get(id)!.semantics.part.split('-')).toContain('front');
+    }
+
+    const r4 = parseEditInstruction('保留东侧椽', c);
+    expect(r4.recognized).toBe(true);
+    expect(r4.commands[0].componentIds.length).toBeGreaterThan(0);
+
+    const r5 = parseEditInstruction('保留东侧斗拱', c);
+    expect(r5.recognized).toBe(true);
+    expect(r5.commands[0].componentIds).toHaveLength(2);
+    expect(r5.commands[0].componentIds.map((id) => byId.get(id)!.semantics.part).sort()).toEqual(['ne', 'se']);
+
+    const r6 = parseEditInstruction('保留东南转角斗拱', c);
+    expect(r6.recognized).toBe(true);
+    expect(r6.commands[0].componentIds).toHaveLength(1);
+    expect(byId.get(r6.commands[0].componentIds[0])!.semantics.part).toBe('se');
+
+    const r7 = parseEditInstruction('保留前檐屋面', c);
+    expect(r7.recognized).toBe(true);
+    expect(r7.commands[0].componentIds).toHaveLength(1);
+  });
+
+  it('方位与类型存在但模型中无匹配构件时显式失败且不产出空候选', () => {
+    const c = demohallContext();
+    const res = parseEditInstruction('保留东侧正脊', c);
+    expect(res.recognized).toBe(false);
+    expect(res.commands).toEqual([]);
+    expect(res.evidence.some((e) => e.includes('模型里没有位于「东侧」的「正脊」'))).toBe(true);
   });
 });

@@ -25,6 +25,8 @@ import type { SceneSummary } from '../types/solver.ts';
 import type { Storyboard, StoryboardStep } from '../types/storyboard.ts';
 import { extractOrdinal, toChineseNumber } from './chinese.ts';
 import { INTENT_LABELS } from '../types/intent.ts';
+import { KIND_LABELS } from '../types/vocabulary.ts';
+import { decomposePart } from '../naming/naming.ts';
 
 /** 低于此置信度的解析结果不执行，改为提示用户换一种说法。 */
 export const MIN_COMMAND_CONFIDENCE = 0.4;
@@ -111,6 +113,14 @@ const KIND_WORDS: Array<{ kind: string; words: string[] }> = [
   { kind: 'plinth', words: ['台基', '基座', '底座', '地台', '台阶', '基台'] },
 ];
 
+/** 转角词 → (side, eave)。先于单向方位词匹配，避免「东南」误触发单侧/单檐词。 */
+const CORNER_WORDS: Array<{ side: string; eave: string; words: string[] }> = [
+  { side: 'e', eave: 'front', words: ['东南转角', '东南角', '东南'] },
+  { side: 'w', eave: 'front', words: ['西南转角', '西南角', '西南'] },
+  { side: 'e', eave: 'back', words: ['东北转角', '东北角', '东北'] },
+  { side: 'w', eave: 'back', words: ['西北转角', '西北角', '西北'] },
+];
+
 /** 方位词 → 站位（'e' / 'w' / 'c'）。 */
 const SIDE_WORDS: Array<{ side: string; words: string[] }> = [
   { side: 'e', words: ['东侧', '东边', '东面', '东向', '左侧'] },
@@ -124,6 +134,9 @@ const EAVE_WORDS: Array<{ eave: string; words: string[] }> = [
   { eave: 'back', words: ['后檐', '背面', '后面', '北侧'] },
 ];
 
+const SIDE_LABELS: Record<string, string> = { e: '东侧', w: '西侧', c: '中间' };
+const EAVE_LABELS: Record<string, string> = { front: '前檐', back: '后檐' };
+
 /** 从一句话里找出它想指的类型（可能有多个，如「斗拱和屋檐」）。 */
 export function matchKinds(text: string): string[] {
   const found: string[] = [];
@@ -133,10 +146,26 @@ export function matchKinds(text: string): string[] {
   return found;
 }
 
-/** 从一句话里找方位限定（东侧/西侧/中间 + 前檐/后檐）。 */
+/** 从一句话里找方位限定（转角 + 东侧/西侧/中间 + 前檐/后檐）。 */
 export function matchLocators(text: string): { sides: string[]; eaves: string[] } {
-  const sides = SIDE_WORDS.filter(({ words }) => words.some((w) => text.includes(w))).map((s) => s.side);
-  const eaves = EAVE_WORDS.filter(({ words }) => words.some((w) => text.includes(w))).map((s) => s.eave);
+  const sides: string[] = [];
+  const eaves: string[] = [];
+  let rest = text;
+  for (const { side, eave, words } of CORNER_WORDS) {
+    for (const w of words) {
+      if (rest.includes(w)) {
+        if (!sides.includes(side)) sides.push(side);
+        if (!eaves.includes(eave)) eaves.push(eave);
+        rest = rest.split(w).join('');
+      }
+    }
+  }
+  for (const { side, words } of SIDE_WORDS) {
+    if (words.some((w) => rest.includes(w)) && !sides.includes(side)) sides.push(side);
+  }
+  for (const { eave, words } of EAVE_WORDS) {
+    if (words.some((w) => rest.includes(w)) && !eaves.includes(eave)) eaves.push(eave);
+  }
   return { sides, eaves };
 }
 
@@ -161,14 +190,15 @@ export function resolveComponents(
       const part = c.semantics.part ?? '';
       // 方位限定：作者说了方位就必须对上；一个字都没说则整类全收
       if (locators.sides.length > 0 || locators.eaves.length > 0) {
-        const sideOk = locators.sides.length === 0 || part.split('_').some((seg) => locators.sides.includes(seg));
-        const eaveOk = locators.eaves.length === 0 || part.split('_').some((seg) => locators.eaves.includes(seg));
+        const decomposed = decomposePart(part);
+        const sideOk = locators.sides.length === 0 || locators.sides.some((s) => decomposed.sides.has(s));
+        const eaveOk = locators.eaves.length === 0 || locators.eaves.some((e) => decomposed.eaves.has(e));
         if (!sideOk || !eaveOk) continue;
       }
       if (!out.includes(c.id)) out.push(c.id);
     }
   }
-  if (out.length === 0 && clauseText) {
+  if (out.length === 0 && clauseText && locators.sides.length === 0 && locators.eaves.length === 0) {
     const cleanClause = clauseText.trim();
     for (const c of scene.components) {
       if (!c.visible) continue;
@@ -179,6 +209,24 @@ export function resolveComponents(
     }
   }
   return out;
+}
+
+function formatLocatorLabel(locators: { sides: string[]; eaves: string[] }): string {
+  return [
+    ...locators.sides.map((s) => SIDE_LABELS[s] ?? s),
+    ...locators.eaves.map((e) => EAVE_LABELS[e] ?? e),
+  ].join('');
+}
+
+function componentMismatchMessage(
+  kinds: string[],
+  locators: { sides: string[]; eaves: string[] },
+): string | null {
+  if (kinds.length === 0) return null;
+  if (locators.sides.length === 0 && locators.eaves.length === 0) return null;
+  const kindText = kinds.map((k) => KIND_LABELS[k as keyof typeof KIND_LABELS] ?? k).join('、');
+  const locText = formatLocatorLabel(locators);
+  return `模型里没有位于「${locText}」的「${kindText}」`;
 }
 
 // ── 动词识别 ───────────────────────────────────────────────────
@@ -381,7 +429,8 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
     const ids = resolveComponents(kinds, locators, context.scene, clause);
-    const confidence = ids.length > 0 ? 0.86 : 0.45;
+    const mismatch = ids.length === 0 ? componentMismatchMessage(kinds, locators) : null;
+    const confidence = ids.length > 0 ? 0.86 : mismatch ? 0.3 : 0.45;
     const why = keepWord ? `"${keepWord}"` : '否定式「不要…隐藏」';
     return {
       command: {
@@ -391,9 +440,13 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
         confidence,
         rationale: ids.length > 0
           ? `让 ${ids.map((id) => context.labelOf(id)).join('、')} 保持可见（${why}）`
-          : `想保留某些构件，但没识别出是哪些`,
+          : mismatch ?? `想保留某些构件，但没识别出是哪些`,
       },
-      evidence: [keepWord ? `动词「${keepWord}」` : '否定式隐藏 → 保留', kinds.length > 0 ? `类型 ${kinds.join('/')}` : '未识别类型'],
+      evidence: [
+        keepWord ? `动词「${keepWord}」` : '否定式隐藏 → 保留',
+        kinds.length > 0 ? `类型 ${kinds.join('/')}` : '未识别类型',
+        ...(mismatch ? [mismatch] : []),
+      ],
     };
   }
 
@@ -403,17 +456,22 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
     const ids = resolveComponents(kinds, locators, context.scene, clause);
+    const mismatch = ids.length === 0 ? componentMismatchMessage(kinds, locators) : null;
     return {
       command: {
         kind: EditCommandKind.HideComponents,
         stepIndex: ordinal ?? indexOfActive(context),
         componentIds: ids,
-        confidence: ids.length > 0 ? 0.84 : 0.45,
+        confidence: ids.length > 0 ? 0.84 : mismatch ? 0.3 : 0.45,
         rationale: ids.length > 0
           ? `隐藏 ${ids.map((id) => context.labelOf(id)).join('、')}（"${hideWord}"）`
-          : `想隐藏某些构件，但没识别出是哪些`,
+          : mismatch ?? `想隐藏某些构件，但没识别出是哪些`,
       },
-      evidence: [`动词「${hideWord}」`, kinds.length > 0 ? `类型 ${kinds.join('/')}` : '未识别类型'],
+      evidence: [
+        `动词「${hideWord}」`,
+        kinds.length > 0 ? `类型 ${kinds.join('/')}` : '未识别类型',
+        ...(mismatch ? [mismatch] : []),
+      ],
     };
   }
 
@@ -423,17 +481,18 @@ function parseClause(clause: string, context: ParseContext): ClauseParse | null 
     const kinds = matchKinds(clause);
     const locators = matchLocators(clause);
     const ids = resolveComponents(kinds, locators, context.scene, clause);
+    const mismatch = ids.length === 0 ? componentMismatchMessage(kinds, locators) : null;
     return {
       command: {
         kind: EditCommandKind.HighlightComponents,
         stepIndex: ordinal ?? indexOfActive(context),
         componentIds: ids,
-        confidence: ids.length > 0 ? 0.84 : 0.45,
+        confidence: ids.length > 0 ? 0.84 : mismatch ? 0.3 : 0.45,
         rationale: ids.length > 0
           ? `高亮 ${ids.map((id) => context.labelOf(id)).join('、')}`
-          : '想高亮某些构件，但没识别出是哪些',
+          : mismatch ?? '想高亮某些构件，但没识别出是哪些',
       },
-      evidence: [`动词「${hlWord}」`],
+      evidence: [`动词「${hlWord}」`, ...(mismatch ? [mismatch] : [])],
     };
   }
 
