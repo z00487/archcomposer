@@ -239,14 +239,15 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `npm run llm:proxy`                                  | 单独起 LLM 代理进程（默认端口 8787）                          |
 | `npm run gen:model` / `gen:pavilion` / `gen:landmarks` | 重新生成厅堂 / 楼阁 / 五座东西方地标模型资产（确定性）              |
 | `npm run gen:example`                                | 重新生成内置示例分镜                                       |
-| `npm run demo:redirect`                              | **端到端演示**：在真实 86 构件模型上跑六组重定向，打印保真度表格             |
+| `npm run demo:redirect`                              | **端到端演示**：在真实 86 构件模型上跑六组重定向，打印 A（意图重解）与 B1（参数复制）保真度表格 |
+| `npm run eval:redirect`                              | **E1 基线对照实验**：全量自动枚举可替换构件 × 4 类意图，对比 A / B1 / B2 并输出 JSON/MD 报告 |
 | `npm run test:buildingnet`                           | **BuildingNet 数据集基准**：在 7 个本地建筑模型上批量测试导入与求解     |
 | `npm run walkthrough`                                | **文档走查**：把路径 B 的五步在真实模型上跑一遍并断言（防止 README 悄悄过期）   |
 | `npm run smoke:generate`                             | 生成器自检：知识表完整性、离线生成、确定性、LLM 输出的校验与两条降级路径、提示词       |
 | `npm run check` / `check:layering` / `verify:output` | 单独跑验证链里的某一步（调试时用）                                |
 | `npm run smoke:naming` / `smoke:model` / `smoke:pavilion` | 命名规范 / 厅堂生成器 / 楼阁生成器的冒烟断言                    |
 
-**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 458 项测试。
+**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 476 项测试。
 只想快速确认代码没坏时，`npm run check`（类型，约 10 秒）或 `npm run test` 就够。
 
 ---
@@ -258,15 +259,15 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | 步骤      | 命令                             | 检查什么                                              |
 | ------- | ------------------------------ | ------------------------------------------------- |
 | ① 类型    | `tsc --noEmit`                 | 类型正确性；`erasableSyntaxOnly` 禁用 `enum`；无未使用变量       |
-| ② 分层    | `check-layering.ts`            | **38 个领域层文件零越界引用**（L3 不许碰 three，也不许反向依赖上层）        |
+| ② 分层    | `check-layering.ts`            | **40 个领域层文件零越界引用**（L3 不许碰 three，也不许反向依赖上层）        |
 | ③ 生成    | `gen:model` + `gen:pavilion` + `gen:landmarks` | 重新生成 **7 个程序化形制** 模型（确定性生成）              |
 | ④ 交付物   | `verify-output.ts`             | 内置形制清单 ↔ 磁盘文件；7 个形制 **三链一致**（命名链 / 几何链 / 语义链）、零警告；示例分镜与模型一致且可复现 |
 | ⑤ 冒烟    | `smoke:naming` + `smoke:model` + `smoke:pavilion` | 37 + 38 + 77 项手写断言                                |
 | ⑥ 生成器自检 | `smoke:generate`               | 知识表、离线生成、确定性、LLM 输出校验、降级路径、提示词                   |
 | ⑦ 文档走查  | `walkthrough`                  | 路径 B 的五步在真实模型上跑通（含「意图逐字段未变」的断言）                   |
-| ⑧ 测试    | `vitest run`                   | **458 项单元测试**（17 个文件）                             |
+| ⑧ 测试    | `vitest run`                   | **476 项单元测试**（19 个文件，Vitest 实际报告值）                  |
 
-当前状态：**全绿通过**。`npm run build` 生产构建约 490 ms，主包 `949.65 kB`（`262.81 kB gzip`），随附本地 Draco WASM/JS 解码资产。
+当前状态：**全绿通过**。`npm run build` 生产构建约 340 ms，主包 `968.50 kB`（`270.49 kB gzip`），随附本地 Draco WASM/JS 解码资产。
 
 ### 测试分布
 
@@ -275,19 +276,21 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `motion.test.ts`          | 23  | 运镜                                    |
 | `predicates.test.ts`      | 22  | 谓词求值                                  |
 | `pavilion-naming.test.ts` | 38  | 楼阁词表与命名规则                             |
-| `language.test.ts`        | 42  | 指令解析与反馈归因                             |
+| `language.test.ts`        | 45  | 指令解析、小数时长、方位限定（A-2/A-4）与反馈归因         |
 | `builtin-models.test.ts`  | 18  | 内置形制清单（L2）、资产路径、按钮种数与装配顺序             |
 | `storyboard.test.ts`      | 29  | 分镜完整性与不变量                             |
 | `analyze.test.ts`         | 24  | 示范意图推断                                |
-| `io.test.ts`              | 20  | 存取往返                                  |
+| `io.test.ts`              | 21  | 存取往返、畸形目标与高版本拒读（A-1/A-3）               |
 | `import.test.ts`          | 39  | **外部模型导入**（预检 / 归一化 / 命名报告）           |
 | `framing.test.ts`         | 14  | **取景与落地**                             |
 | `showcase-models.test.ts` | 7   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射        |
 | `redirect.test.ts`        | 19  | 意图保持重定向                               |
-| `generate.test.ts`        | 39  | **生成端的接缝**                            |
+| `generate.test.ts`        | 42  | **生成端的接缝**、自动转场与收束步                  |
+| `retrieval.test.ts`       | 9   | 本地知识库语料覆盖与确定性 BM25 检索（RAG）            |
 | `solver.test.ts`          | 35  | 采样求解器（含遮挡射线、关系采样与边界条件）                |
 | `landmarks.test.ts`       | 7   | 五座东西方地标形制生成与语义校验                      |
 | `commands.test.ts`        | 38  | 命令层（唯一写入口）                            |
+| `effects.test.ts`         | 2   | X 光透视渲染叠加层与状态恢复                       |
 | `ui.test.ts`              | 44  | L5 界面（`happy-dom`）                    |
 
 `generate.test.ts` 刻意补的是**接缝**而不是单元，文件头注释写明了理由：
@@ -321,27 +324,24 @@ cd archcomposer/dist && python3 -m http.server 8080
 模型：demohall，86 个构件
 求解器：sampling-v1
 
-目标替换                        意图                通过  保真度  一致性  耗时  冲突
-------------------------------------------------------------------------------------------
-柱 e → 柱 e                   EMPHASIZE          ✓  100.0%   100.0%     20ms   0
-柱（对称换）                      EMPHASIZE          ✓  100.0%   100.0%     15ms   0
-斗拱 se → 斗拱 sw               EMPHASIZE          ✓   82.9%   100.0%     17ms   0
-檩 e-front-1 → 檩 e-front-2   EMPHASIZE          ✓  100.0%   100.0%     16ms   0
-檩（俯瞰）                       SHOW_OVERVIEW      ✓  100.0%   100.0%      2ms   0
-柱 + 檩（揭示关系）                 REVEAL_RELATION    ✓  100.0%   100.0%     11ms   0
+目标替换                        意图                通过  保真度   B1复制  一致性   耗时  冲突
+----------------------------------------------------------------------------------------------------
+柱 e → 柱 e                   EMPHASIZE          ✓  100.0%    31.5%   100.0%      8ms   0
+柱（对称换）                      EMPHASIZE          ✓  100.0%     0.0%   100.0%      5ms   0
+斗拱 se → 斗拱 sw               EMPHASIZE          ✓   88.2%     0.0%   100.0%      6ms   0
+檩 e-front-1 → 檩 e-front-2   EMPHASIZE          ✓  100.0%    43.1%   100.0%      6ms   0
+檩（俯瞰）                       SHOW_OVERVIEW      ✓  100.0%    85.4%   100.0%      4ms   0
+柱 + 檩（揭示关系）                 REVEAL_RELATION    ✓  100.0%   100.0%   100.0%      5ms   0
 ```
 
-> ⚠️ **六组用例是研究者自己挑的**，挑的时候知道系统擅长什么。因此这张表**不能**作为
-> 「重定向很好用」的证据，它只能证明**流程跑得通、结果可复现**。正式的 E1 需要做
-> 穷举替换的批量评估（论文的工作）。
+> ⚠️ **六组用例仍为人工选定示例**，主要用于烟雾演示「B1 参数复制在跨目标场景失效」；全模型穷举的正式对照实验请运行 `npm run eval:redirect`（见下文「与开题报告的对照」及 `experiments/results/`）。
 
-### 浏览器与基准测试实测（阶段四最新）
+### 浏览器与基准测试实测（阶段四与复核更新）
 
 1. **BuildingNet 数据集基准（`npm run test:buildingnet`）**：
    - 测试 `7` 个建筑模型（构件数 `106–1965`），累计 `49` 次分镜求解：**48/49 通过**，地下相机数 **0**，平均求解耗时 **20.2 ms**（P95 **45.7 ms**）。
-2. **真实浏览器实测（`巴黎圣母院主座教堂` + 中南大学大模型 `DeepSeek`）**：
-   - 顶栏与「构件」面板：`10 个构件 · 命名规范 ✓`（零告警）。
-   - 「编创台」实时生成并采纳进「分镜」：生成 `10` 步分镜，**10/10 已求解（0 失败）**，包含双目标关系镜头 `REVEAL_RELATION` 与去遮挡透视镜头 `REDUCE_OCCLUSION`，各步保真度 **94%–100%**。
+2. **真实大模型联调状态说明**：
+   - 代理通路 `/api/llm` 已具备服务端密钥转发与错误回退能力；早期日志中曾记录过的「巴黎圣母院 10 步 / 10/10 求解 / 保真度 94%–100%」浏览器体验记录**目前在仓库内未有可复现记录（独立观测证据不足）**，因此不再作为已验证量化指标引用。
    - 响应式布局：桌面端 `1440x900` 下 3D 画布 `1003x699`、右侧边栏 `400x818`；窄屏 `800x900` 下视口（`766x468`）与面板正常上下堆叠，控制台与页面报错均为 **0**。
 
 ---
@@ -360,9 +360,10 @@ archcomposer/
 │  ├─ app/             L4 应用：命令层（唯一写入口）、Store 装配、播放、存取、
 │  │                   LLM 客户端与设置（llm/）、生成编排（generate/）
 │  ├─ ui/              L5 界面：面板（编创台/分镜/构件/场景库/设置）、时间轴、意图对话框
-│  └─ __tests__/       458 项测试（17 个文件）
+│  └─ __tests__/       476 项测试（19 个文件）
 ├─ scripts/            生成器（emit-landmarks.ts 等）、分层守卫、交付物自检、BuildingNet 服务与基准、
-│                      文档走查、生成器自检、LLM 代理（llm-proxy.mjs）
+│                      E1 对照实验（eval-redirect-baseline.ts）、文档走查、生成器自检、LLM 代理（llm-proxy.mjs）
+├─ experiments/        E1 跨目标重定向基线对照实验产出（e1-redirect-{demohall,pavilion}.{json,md}）
 └─ public/
    ├─ showcase/        8 座世界实景建筑 .glb（东京街区 / 宣礼寺 / 天坛 / 故宫 / 圣母院 / 圣家堂 / 斗兽场 / 泰姬陵）
    ├─ draco/           本地 Three.js Draco 解码器（WASM/JS）
@@ -488,18 +489,55 @@ Navisworks 这类现有工具的视点**没有等价物**——它们的视点�
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | 可见性判断基于 AABB            | 对薄壳构件可能漏判。取舍记录见任务三文档 §10.4 L-3。                                                                |
 | 兼容性校验用构件数粗判             | 抓不到「一个构件被换成另一个但数量不变」。见 L-1。                                                                    |
-| E1 用例人工挑选               | 见上文的警告。正式的 E1 需要穷举替换的批量评估。                                                                     |
-| 没有做过方法对比实验              | 开题报告承诺了这项实验（对比「意图式重定向」与「直接摆机位」），仓库里目前没有对应工装。                                                   |
-| 没有做过创作者用户研究（E3 / NFR-1） | 需要招募到「建筑讲解创作者」这一目标人群，本课程周期内没有条件。`docs/01` §7.3 已将它定位为补充证据，主结论仍以 E1 / E2 为准。                    |
+| E1 全模型对比实验 | 已补齐自动化基线对照脚本 `npm run eval:redirect`（`demohall` N=336、`pavilion` N=852，对比 A / B1 参数复制 / B2 无意图重解，非人工挑选用例）。 |
+| 没有做过创作者用户研究（E2 / E3） | 课程周期内未招募目标创作者做真人计时/问卷研究，创作效率与主观可控性两栏目前仍无真人数据。 |
 | 内容类反馈不做自动处理             | 这是**设计边界**而非缺口。理由见上文「反馈驱动的局部调整」。                                                               |
-| 生成质量未做量化评估              | `smoke:generate` 保证的是格式合法、构件引用有效、确定性；「这套讲解讲得好不好」没有指标。                                          |
+| 生成质量未做量化评估              | `smoke:generate` 与 `retrieval.test.ts` 保证格式合法、构件引用有效、知识检索确定性；真实 LLM 文本质量尚未做人工量化评测。 |
 | 模型预设表会过期                | 表里那份模型名是 2026-11-23 的取值，厂商改版后就会陈旧。**但这不影响功能**：模型名是自由输入框、代理也不校验，填表里没有的名字照样能用。表只是省去「不知道该填什么」这一步。 |
 | 只在 DeepSeek 上做过真实调用     | 换厂商的路径是设计成通用的（OpenAI 兼容协议 + 环境变量），代码里没有任何 DeepSeek 专有逻辑；但除 DeepSeek 外的厂商，仓库里没有真实调用过的记录。        |
 | Word 版本                 | **不做**（用户明确指示）。全部交付物为 Markdown。                                                                |
 
 **早先那条「没有做过浏览器内人工走查」的缺口已经补上了**——见上文
-「浏览器内人工走查（已补）」。当时它是任务四唯一的验收缺口；现在真正剩下的缺口是
-上表里的**方法对比实验**、**创作者用户研究**与**生成质量评估**。
+「浏览器内人工走查（已补）」。本轮按开题报告书复核补齐了自动化 E1 方法对照实验、A-1~A-4 缺陷、导演转场与收束、轻量化 RAG 与 X 光透视渲染；目前真正剩下的缺口主要是**创作者用户研究（E2/E3）**、**Structured Tool Calling** 与 **LLM 生成质量量化评估**。
+
+---
+
+## 与开题报告的对照（2026-12-14 复核后处理）
+
+对照课程开题报告书（§2 目标、§3.1~§3.6 研发内容、§4 技术路线），本轮完成了以下缺口收口与明确交代：
+
+### 1. 已在本轮修复与补齐的项
+
+1. **四个 A 级缺陷全部修复并附回归测试**：
+   - **A-1（畸形分镜崩溃与 Promise 永不 settle）**：`src/app/io/io.ts` 的 `normalizeStep` 校验 `target.form`（`single` / `relation`），`parseStoryboard` 与 `readStoryboardFile` 增加 `try/catch` 保护。
+   - **A-2（小数时长被切碎）**：`src/domain/language/instructions.ts` 的分句正则使用 `(?<!\d)\.|\.(?!\d)` 保留小数点，「时长改成 2.5 秒」精确解析为 `2500 ms`。
+   - **A-3（高版本分镜不阻断）**：`src/app/io/io.ts` 对 `schemaVersion > STORYBOARD_SCHEMA_VERSION` 的分镜直接拒绝解析并返回明确中文报错。
+   - **A-4（方位限定大面积失效与沉默失败）**：`src/domain/naming/naming.ts` 新增 `decomposePart` 分解连字符与转角词（`se/sw/ne/nw`），`instructions.ts` 增加转角词表并在先剥离转角词后匹配单侧/单檐（解决「东侧斗拱 → {se,ne}」与「东南转角斗拱 → se」）；指定类型与方位但模型无匹配构件时，置信度降至 `0.3`（低于阈值）并在 `evidence` 中显式报错。
+2. **§3.5 AI 导演模式：自动转场编排与收束回顾**：
+   - `DraftStep` 增加 `transition?: 'cut' | 'smooth'`，新增纯函数 `planTransitions()`（首步 `cut`、进出 `SHOW_OVERVIEW` 或层级差 `|Δorder| <= 2` 用 `smooth`、大跨度 `cut`），并在 `adoptDraft` 透传至 `StoryboardStep`。
+   - 规则生成器在步骤数 `>= 3` 且末步非概览时自动追加「整体回顾」收束步（`SHOW_OVERVIEW`、`180°` 环绕、`smooth`）；LLM 系统提示词同步纳入转场与收束规范并在 `normalizeDraft` 中自动补全缺省转场。
+3. **§3.5 X 光式透视渲染模式**：
+   - `src/runtime/effects/effects.ts` 的 `EffectManager` 新增 `xrayMode`（默认开启）：当构件透明度 `< 0.5` 时，幂等挂载共享 Fresnel 边光 `ShaderMaterial` 壳体与 `EdgesGeometry` 轮廓线（强度随 `1 - opacity` 随播放插值平滑过渡），禁用 overlay 的 `raycast` 且保持底层材质透明度与 `capture()` 不变；视口工具栏新增「X 光透视」开关并持久化至 `archcomposer.xray`。
+4. **E1 跨目标重定向方法对照实验（纯计算、全量自动枚举）**：
+   - 新增 `scripts/eval-redirect-baseline.ts`（`npm run eval:redirect`），遍历模型中所有可替换构件与最近邻候选 × 4 类单目标意图（非人工挑选），对比 **A 意图重解（Ours）**、**B1 参数复制** 与 **B2 无意图重解（固定以 EMPHASIZE 求解）**：
+     - **`demohall`（86 构件，N=336 有效样本）**：A 均值保真度 **97.7%**（通过率 97.6%，平均 6.9 ms） vs B1 **37.0%**（A vs B1：278 胜 / 58 平 / 0 负，`p = 4.12e-84`） vs B2 **79.0%**（A vs B2：171 胜 / 165 平 / 0 负，`p = 6.68e-52`）。
+     - **`pavilion`（220 构件，N=852 有效样本）**：A 均值保真度 **96.2%**（通过率 98.6%，平均 10.8 ms） vs B1 **32.4%**（A vs B1：739 胜 / 108 平 / 5 负，`p = 4.08e-212`） vs B2 **80.3%**（A vs B2：434 胜 / 418 平 / 0 负，`p = 4.51e-131`）。
+
+### 2. 是否应该完善 RAG 知识库？（设计与取舍）
+
+**结论：应该完善，但应实现为「轻量化、本地化、可审计的确定性检索」，而不应引入外接向量数据库。**
+
+- **为什么值得做**：开题报告 §4 明确承诺了「通过 RAG 和大语言模型生成建筑讲解内容」。此前仅有 `knowledge.ts` 中 12 条面向单层厅堂的硬编码小表，且 **LLM 通道完全拿不到这份知识表**，其余 6 种内置形制与 8 座实景 GLB 也缺乏对应建筑学知识支撑。
+- **为什么不用向量数据库 / 在线 Embedding**：当前领域语料处于数十条教材级条目量级（`src/domain/generator/corpus.ts` 共 **44 条**，覆盖 `KIND_LABELS` 全部 20 种构件类型、7 个内置形制与 4 条叙事规范）。外接 Embedding 需要网络与额外 API 密钥，且具有非确定性与黑盒性，会破坏生成器「同输入同输出、可进 `verify` 回归链」的设计纪律。
+- **当前实现**：`src/domain/generator/retrieval.ts` 实现零依赖、确定性的 **中文二字词组（bigram）+ 实词 BM25 检索**（结合形制过滤与当前模型构件类型加权），在 `buildUserPrompt` 中同时注入「离线知识表命中建议」与「检索到的 `[K-xx]` 参考条目」，并在 `normalizeDraft` 中校验保留合法引用编号写入 `reason`。
+- **局限**：语料仍由人工编写且规模有限，尚未对真实大模型生成的最终旁白与分镜质量进行人工盲评量化。
+
+### 3. 仍未实现或偏离的技术路线项（如实说明）
+
+- **创作者用户研究（E2 / E3）**：未进行真人对比实验，创作效率与主观可控性两栏暂无真人被试数据。
+- **Structured Tool Calling**：未实现；当前采用 OpenAI 兼容 `response_format: json_object` + `extractJson` + `normalizeDraft` 白名单校验，在领域层保证「不编造构件 ID」。
+- **React / WebGPU / Gaussian Splatting**：UI 沿用原型继承的无框架 DOM + 自研 Observable Store；渲染采用 `WebGLRenderer`（性能瓶颈在相机重定向求解而非光栅化渲染）；Gaussian Splatting 在开题中属「根据进展探索」，本轮未实现。
+- **LLM 在线生成质量**：`/api/llm` 代理链路已打通，但完整提示词下的生成分镜质量尚未建立自动化或人工评测集。
 
 ---
 
