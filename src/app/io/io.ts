@@ -16,7 +16,7 @@
  */
 import type { Storyboard } from '../../domain/types/storyboard.ts';
 import { validateStoryboard } from '../../domain/storyboard/storyboard.ts';
-import { migrateToCurrent, stableStringify, STORYBOARD_SCHEMA_VERSION } from '../../core/serialize.ts';
+import { migrateToCurrent, readSchemaVersion, stableStringify, STORYBOARD_SCHEMA_VERSION } from '../../core/serialize.ts';
 
 export interface LoadResult {
   ok: boolean;
@@ -62,10 +62,18 @@ export function parseStoryboard(text: string): LoadResult {
   }
 
   try {
+    const version = readSchemaVersion(raw);
     const migration = migrateToCurrent(raw);
+    if (version > STORYBOARD_SCHEMA_VERSION) {
+      return {
+        ok: false,
+        storyboard: null,
+        errors: migration.problems,
+        warnings: [],
+      };
+    }
     if (migration.problems.length > 0) {
-      // 版本问题记为 warning 而非 error：只要结构能读出来就尽量让用户看到内容，
-      // 但必须显式告知，不能让他在不知情的情况下继续编辑一份「可能已经错位」的数据
+      // 缺版本号或低版本问题记为 warning：尽量让用户看到内容，同时显式告知
       warnings.push(...migration.problems);
     }
 

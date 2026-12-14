@@ -152,10 +152,12 @@ describe('★ 错误处理：宁可明确报错，也不静默产出错位数据
     expect(result.warnings.some((w) => w.includes('schemaVersion'))).toBe(true);
   });
 
-  it('★ 版本高于当前 → 记为警告且不尝试降级', () => {
+  it('★ 版本高于当前 → 拒绝解析并明确报错（不尝试降级）', () => {
     const future = JSON.stringify({ id: 'x', title: 'y', steps: [], schemaVersion: 99 });
     const result = parseStoryboard(future);
-    expect(result.warnings.some((w) => w.includes('高于'))).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.storyboard).toBeNull();
+    expect(result.errors.some((e) => e.includes('高于'))).toBe(true);
   });
 
   it('步骤缺 target 时**跳过该步骤**并报错，而不是编一个假目标', () => {
