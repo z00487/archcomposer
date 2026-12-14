@@ -34,8 +34,9 @@ import { testScene } from './fixtures.ts';
 import type { SceneSummary, VisualEffects } from '../domain/types/solver.ts';
 import { EMPTY_EFFECTS } from '../domain/types/solver.ts';
 import { resetIdCounter } from '../core/id.ts';
-import { generateRuleDraft, scanKnowledge, planKnowledge } from '../domain/generator/knowledge.ts';
-import { toGenerationComponents } from '../domain/generator/knowledge.ts';
+import { generateRuleDraft, scanKnowledge, planKnowledge, planTransitions, toGenerationComponents } from '../domain/generator/knowledge.ts';
+import { generateHall } from '../domain/model/generate-hall.ts';
+import { deriveComponentId, deriveSemantics } from '../domain/naming/naming.ts';
 import type { GenerationRequest } from '../domain/generator/types.ts';
 import { parseEditInstruction } from '../domain/language/instructions.ts';
 import { diagnoseFeedback } from '../domain/language/feedback.ts';
@@ -578,6 +579,90 @@ describe('建筑知识表的行为', () => {
     const g = new LlmStoryboardGenerator(async () => ({ ok: false, text: '', error: 'x' }), 'deepseek-flash');
     expect(g.name).toBe('llm:deepseek-flash');
     expect(g.requiresNetwork).toBe(true);
+  });
+
+  it('§3.5 自动转场编排：首步 cut、全景与相邻部位 smooth、大跨度 cut', () => {
+    const steps = [
+      { title: '台基', narration: 'n', targetId: 'a', intentKind: IntentKind.Emphasize, durationMs: 3500, reason: 'r' },
+      { title: '柱础', narration: 'n', targetId: 'b', intentKind: IntentKind.Emphasize, durationMs: 3500, reason: 'r' },
+      { title: '屋顶', narration: 'n', targetId: 'c', intentKind: IntentKind.Emphasize, durationMs: 4000, reason: 'r' },
+      { title: '整体回顾', narration: 'n', targetId: 'a', intentKind: IntentKind.ShowOverview, durationMs: 4000, reason: 'r' },
+    ];
+    // 台基(order=1) → 柱础(order=2, Δ=1 → smooth) → 屋顶(order=9, Δ=7 → cut) → 整体回顾(SHOW_OVERVIEW → smooth)
+    expect(planTransitions(steps)).toEqual(['cut', 'smooth', 'cut', 'smooth']);
+  });
+
+  it('§3.5 不少于 3 步且末尾非概览时自动补「整体回顾」收束步（缺 plinth 时跳过并告警）', () => {
+    const hall = generateHall();
+    const hallComponents = toGenerationComponents(
+      hall.components.map((c) => {
+        const semantics = deriveSemantics(c.nodeName);
+        return { id: deriveComponentId(hall.prefix, c.nodeName), semantics, visible: true };
+      }),
+    );
+    const withRecap = generateRuleDraft({
+      goal: '讲台基、檐柱和斗拱',
+      audience: '游客',
+      targetDurationMs: null,
+      components: hallComponents,
+      modelPrefix: hall.prefix,
+    });
+    expect(withRecap.steps).toHaveLength(4);
+    const last = withRecap.steps.at(-1)!;
+    expect(last.title).toBe('整体回顾');
+    expect(last.intentKind).toBe(IntentKind.ShowOverview);
+    expect(last.motionDegrees).toBe(180);
+    expect(last.transition).toBe('smooth');
+    expect(last.narration).toContain('台基');
+    expect(withRecap.steps[0].transition).toBe('cut');
+
+    // 缺少台基（plinth）时跳过收束步并给告警
+    const noPlinth = generateRuleDraft({
+      goal: '讲檐柱、梁和屋顶',
+      audience: '游客',
+      targetDurationMs: null,
+      components: requestFor('').components, // testScene 没有 plinth
+      modelPrefix: SCENE.modelPrefix,
+    });
+    expect(noPlinth.steps).toHaveLength(3);
+    expect(noPlinth.warnings.some((w) => w.includes('整体回顾'))).toBe(true);
+
+    // 少于 3 步时不补收束步
+    const shortDraft = generateRuleDraft({
+      goal: '讲台基和檐柱',
+      audience: '游客',
+      targetDurationMs: null,
+      components: hallComponents,
+      modelPrefix: hall.prefix,
+    });
+    expect(shortDraft.steps).toHaveLength(2);
+    expect(shortDraft.steps.some((s) => s.title === '整体回顾')).toBe(false);
+  });
+
+  it('LLM 草稿保留合法 transition 并为缺省步骤补齐规则转场，adoptDraft 透传到分镜步骤', async () => {
+    const out = await generateDraft(
+      { goal: '屋顶与柱子', audience: '', minutes: 1, useLlm: true },
+      {
+        scene: () => SCENE,
+        settings: () => normalizeLlmSettings({ model: 'deepseek-flash' }),
+        complete: async () => ({
+          ok: true,
+          text: JSON.stringify({
+            title: '带转场草稿',
+            steps: [
+              { title: '整体', narration: '先看整体。', targetId: 'hall@1/roof_front', intentKind: 'SHOW_OVERVIEW', durationMs: 4000, transition: 'cut' },
+              { title: '柱子', narration: '再看柱子。', targetId: 'hall@1/column_c__01', intentKind: 'EMPHASIZE', durationMs: 4000 },
+              { title: '横梁', narration: '再看横梁。', targetId: 'hall@1/beam_c__01', intentKind: 'EMPHASIZE', durationMs: 4000, transition: 'cut' },
+            ],
+          }),
+        }),
+      },
+    );
+    expect(out.draft.steps.map((s) => s.transition)).toEqual(['cut', 'smooth', 'cut']);
+
+    const h = harness();
+    adoptDraft(h.ctx, out.draft);
+    expect(stepsOf(h).map((s) => s.transition)).toEqual(['cut', 'smooth', 'cut']);
   });
 });
 

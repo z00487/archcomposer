@@ -261,6 +261,33 @@ export function pickComponent(
 }
 
 /**
+ * 为草稿步骤自动编排转场方式（§3.5 自动镜头编排）：
+ *  - 第 1 步（index === 0）：`'cut'`
+ *  - 进出 `SHOW_OVERVIEW`（全景概览/收束回顾）：`'smooth'`
+ *  - 相邻步骤知识点层级差 `|Δorder| <= 2`：`'smooth'`
+ *  - 其余跨度较大的切换：`'cut'`
+ */
+export function planTransitions(
+  steps: ReadonlyArray<DraftStep>,
+  orderOf: (step: DraftStep, index: number) => number | null = (s) =>
+    s.title === '整体回顾' ? 12 : (findKnowledge(s.title)?.order ?? null),
+): Array<'cut' | 'smooth'> {
+  return steps.map((step, i) => {
+    if (i === 0) return 'cut';
+    const prev = steps[i - 1];
+    if (step.intentKind === 'SHOW_OVERVIEW' || prev.intentKind === 'SHOW_OVERVIEW') {
+      return 'smooth';
+    }
+    const oPrev = orderOf(prev, i - 1);
+    const oCurr = orderOf(step, i);
+    if (oPrev !== null && oCurr !== null && Math.abs(oCurr - oPrev) <= 2) {
+      return 'smooth';
+    }
+    return 'cut';
+  });
+}
+
+/**
  * 生成草稿。
  *
  * **顺序规则**：如果作者在目标里**明确点了顺序**（说了「从整体到局部」「先…再…」），
@@ -288,6 +315,7 @@ export function generateRuleDraft(request: GenerationRequest): GenerationDraft {
   }
 
   const steps: DraftStep[] = [];
+  const stepOrders: Array<number | null> = [];
   for (const entry of entries) {
     const picked = pickComponent(entry, request.components);
     if (!picked) {
@@ -313,6 +341,37 @@ export function generateRuleDraft(request: GenerationRequest): GenerationDraft {
     if (entry.motionDegrees) step.motionDegrees = entry.motionDegrees;
 
     steps.push(step);
+    stepOrders.push(entry.order);
+  }
+
+  // §3.5 收束步：不少于 3 步且末尾不是全景概览时，补「整体回顾」
+  if (steps.length >= 3 && steps[steps.length - 1].intentKind !== 'SHOW_OVERVIEW') {
+    const overviewEntry = findKnowledge('整体');
+    const overviewPicked = overviewEntry ? pickComponent(overviewEntry, request.components) : null;
+    if (!overviewPicked) {
+      warnings.push('已跳过「整体回顾」收束步：模型里找不到台基（plinth）作为整体锚点');
+    } else {
+      const priorTitles = steps.map((s) => s.title).join('、');
+      steps.push({
+        title: '整体回顾',
+        narration: `最后回到整体，回顾一遍：${priorTitles}。`,
+        targetId: overviewPicked.primary.id,
+        intentKind: 'SHOW_OVERVIEW',
+        durationMs: 4000,
+        motionDegrees: 180,
+        transition: 'smooth',
+        reason: '收束步：回到整体回顾已讲结构',
+      });
+      stepOrders.push(12);
+    }
+  }
+
+  const transitions = planTransitions(steps, (_s, idx) => stepOrders[idx] ?? null);
+  for (let i = 0; i < steps.length; i += 1) {
+    steps[i].transition = transitions[i];
+  }
+  if (steps.length > 0) {
+    notes.push('已自动编排镜头转场：首步与跨度较大的结构切换用 cut，全景过渡与相邻部位（层级差 ≤ 2）用 smooth');
   }
 
   // 时长：按知识点的默认时长之和缩放，使总时长贴近作者要求（±10% 内不再调整）

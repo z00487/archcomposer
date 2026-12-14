@@ -28,7 +28,7 @@ import type {
   GenerationRequest,
   StoryboardGenerator,
 } from './types.ts';
-import { deriveTitle, generateRuleDraft } from './knowledge.ts';
+import { deriveTitle, generateRuleDraft, planTransitions } from './knowledge.ts';
 import { INTENT_LABELS } from '../types/intent.ts';
 import type { IntentKind } from '../types/intent.ts';
 import { KIND_LABELS } from '../types/vocabulary.ts';
@@ -134,18 +134,19 @@ export function buildSystemPrompt(): string {
     '硬性要求：',
     '1. 只能使用用户给出的构件清单里的 ID（targetId / partnerId），一个字都不能改、不能编造。若某个知识点找不到对应构件，直接不输出那一步。',
     '2. 尽量选取清单中的「大型主体」或「中型构件」，不要把外围地形台缘护坡（bracket/skirt）或极小杂件当作主角（除非用户明确提到）。',
-    '3. 讲解顺序遵循建筑叙事习惯：先整体概览（从大底座/整体屋面切入）→ 自下而上或从外到内拆解主体结构 → 关键细部或收束全貌。',
+    '3. 讲解顺序遵循建筑叙事习惯：先整体概览（从大底座/整体屋面切入）→ 自下而上或从外到内拆解主体结构 → 关键细部；当步骤不少于 3 步时，末尾需补 1 步「整体回顾」（intentKind 为 SHOW_OVERVIEW，transition 为 smooth）。',
     '4. 准确选用 5 种视觉意图 intentKind（只能从 ' + intentList + ' 中选择），严格遵守各自适用条件：',
     '   - SHOW_OVERVIEW（总体俯瞰）：用于开篇全貌、全景巡览、环绕展示；目标选台基/广场/大屋面等宏观部件，可设 motionDegrees 为 180 或 360。',
     '   - EMPHASIZE（强调目标）：用于特写/聚焦/重点介绍外部清晰可见的主体构件（如主塔、花窗、大屋顶、柱廊、门楼）。',
     '   - KEEP_CONTEXT（保留结构上下文）：用于讲解某部分与周边建筑立面、庭院环境的关系（单目标）。',
     '   - REVEAL_RELATION（揭示构件关系）：仅当讲解两个**不同**构件的承托、对比或空间衔接时使用，**必须同时填写不同的 targetId 与 partnerId**；如果只讲一个构件，禁止使用 REVEAL_RELATION！',
     '   - REDUCE_OCCLUSION（减少遮挡）：用于透视、看内部结构、或容易被外墙/廊柱遮挡的室内/深层构件，求解器会自动半透明化遮挡物。',
-    '5. 每步的 narration 是一句可直接朗读的中文解说旁白（20~60 字），紧扣目标构件真实特征，不要写「本步」「该构件」这类僵硬指代。',
-    '6. 只输出纯 JSON，不要任何解释文字或 Markdown 代码块。',
+    '5. 每步必须给出转场方式 transition（只能为 "smooth" 或 "cut"）：第 1 步或跨度较大的结构跳转用 "cut"，进出全景概览（SHOW_OVERVIEW）与相邻部位递进用 "smooth"。',
+    '6. 每步的 narration 是一句可直接朗读的中文解说旁白（20~60 字），紧扣目标构件真实特征，不要写「本步」「该构件」这类僵硬指代。',
+    '7. 只输出纯 JSON，不要任何解释文字或 Markdown 代码块。',
     '',
     'JSON 结构：',
-    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"motionDegrees":0}]}',
+    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"motionDegrees":0,"transition":"smooth|cut"}]}',
   ].join('\n');
 }
 
@@ -284,6 +285,9 @@ export function normalizeDraft(
         ? s.motionDegrees
         : undefined;
 
+    const transition =
+      s.transition === 'cut' || s.transition === 'smooth' ? s.transition : undefined;
+
     const title = typeof s.title === 'string' && s.title.trim() ? s.title.trim() : component.label;
     const narration =
       typeof s.narration === 'string' && s.narration.trim()
@@ -297,9 +301,17 @@ export function normalizeDraft(
       partnerId,
       intentKind: intentKind as IntentKind,
       durationMs,
+      transition,
       motionDegrees,
       reason: '由大语言模型根据讲解目标生成',
     });
+  }
+
+  const plannedTransitions = planTransitions(steps);
+  for (let i = 0; i < steps.length; i += 1) {
+    if (steps[i].transition === undefined) {
+      steps[i].transition = plannedTransitions[i];
+    }
   }
 
   return {

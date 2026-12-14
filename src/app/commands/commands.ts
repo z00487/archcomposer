@@ -989,11 +989,13 @@ export function adoptDraft(
       },
     };
 
+    const base = createStep(target, draftStep.title);
     const step: StoryboardStep = {
-      ...createStep(target, draftStep.title),
+      ...base,
       narration: draftStep.narration,
       intent,
       durationMs: draftStep.durationMs,
+      transition: draftStep.transition ?? base.transition,
       motion: draftStep.motionDegrees ? orbitMotion(draftStep.motionDegrees) : null,
       solve: 'stale',
       solveNote: '由生成器创建，等待按意图求解',

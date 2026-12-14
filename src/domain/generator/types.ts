@@ -62,6 +62,8 @@ export interface DraftStep {
   partnerId?: ComponentId;
   intentKind: IntentKind;
   durationMs: number;
+  /** 镜头转场方式（可空）。由导演模式按步序与意图衔接自动编排。 */
+  transition?: 'cut' | 'smooth';
   /** 运镜角度（可空）。「全景环绕」这类镜头由生成器按知识点给出建议。 */
   motionDegrees?: number;
   /** 这一步为什么被选中（供界面回显与论文记录，如「目标里提到了『斗拱』」） */
