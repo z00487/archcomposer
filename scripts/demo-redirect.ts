@@ -14,49 +14,13 @@
  * Viewport / EffectManager 等 L2、L4 对象。本脚本存在的意义正是要证明
  * **「重定向的核心逻辑不需要这些」**（约束 C-1）——它跑在纯 Node 里。
  */
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import type { GeneratedComponent } from '../src/domain/model/generate-hall.ts';
-import type { SceneComponent, SceneSummary, TargetRef, VisualIntent } from '../src/domain/types/index.ts';
+import type { SceneSummary, TargetRef, VisualIntent } from '../src/domain/types/index.ts';
 import { IntentKind } from '../src/domain/types/index.ts';
 import { defaultPredicatesFor } from '../src/domain/types/intent.ts';
 import { createDefaultRegistry } from '../src/domain/solver/registry.ts';
-import { rankReplacementCandidates } from '../src/domain/naming/naming.ts';
-import { deriveComponentId, deriveSemantics, isSameKind } from '../src/domain/naming/naming.ts';
-import { evaluateRedirectionFidelity } from '../src/domain/fidelity/fidelity.ts';
+import { evaluateFidelity, evaluateRedirectionFidelity } from '../src/domain/fidelity/fidelity.ts';
 import { computeContextIds } from '../src/domain/solver/context.ts';
-import { REPLACEABLE_KINDS } from '../src/domain/types/vocabulary.ts';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const modelPath = join(here, '..', 'public', 'models', 'demohall.geometry.json');
-
-interface GeometryFile {
-  schemaVersion: number;
-  prefix: string;
-  bounds: { min: [number, number, number]; max: [number, number, number] };
-  components: GeneratedComponent[];
-}
-
-/** 从几何描述构造领域层的场景摘要（**不经过 three**）。 */
-function toSceneSummary(file: GeometryFile, aspect: number): SceneSummary {
-  const components: SceneComponent[] = file.components.map((c) => ({
-    id: deriveComponentId(file.prefix, c.nodeName),
-    semantics: deriveSemantics(c.nodeName),
-    aabbMin: [...c.aabb.min] as [number, number, number],
-    aabbMax: [...c.aabb.max] as [number, number, number],
-    visible: true,
-    replaceable: REPLACEABLE_KINDS.has(deriveSemantics(c.nodeName).kind),
-  }));
-  return {
-    components,
-    boundsMin: [...file.bounds.min] as [number, number, number],
-    boundsMax: [...file.bounds.max] as [number, number, number],
-    aspect,
-    modelPrefix: file.prefix,
-  };
-}
+import { loadGeometryScene } from './lib/scene-from-geometry.ts';
 
 function intentFor(kind: IntentKind, subjects: string[]): VisualIntent {
   return {
@@ -85,31 +49,29 @@ function relationTarget(scene: SceneSummary, fromId: string, toId: string): Targ
 
 // ── 主流程 ─────────────────────────────────────────────────────
 
-const file: GeometryFile = JSON.parse(readFileSync(modelPath, 'utf8'));
-const scene = toSceneSummary(file, 16 / 9);
+const { file, scene } = loadGeometryScene('demohall', 16 / 9);
 const registry = createDefaultRegistry();
 
 console.log(`模型：${file.prefix}，${file.components.length} 个构件`);
 console.log(`求解器：${registry.defaultSolverName}`);
 console.log();
 
-/** 跑一次重定向，返回保真度等指标。 */
+/** 跑一次重定向（含 B1 直接复用原参数对照），返回保真度等指标。 */
 function redirect(
-  target: TargetRef,
-  nextTarget: TargetRef,
+  fromTarget: TargetRef,
+  toTarget: TargetRef,
   kind: IntentKind,
-  seedFrom: TargetRef,
-): { ok: boolean; fidelity: number; consistency: number; ms: number; conflicts: number } {
-  const subjects = nextTarget.form === 'relation'
-    ? [nextTarget.from.id, nextTarget.to.id]
+): { ok: boolean; fidelity: number; baselineB1: number; consistency: number; ms: number; conflicts: number } {
+  const subjects = toTarget.form === 'relation'
+    ? [toTarget.from.id, toTarget.to.id]
     : [];
   const intent = intentFor(kind, subjects);
 
   // 先用原目标解一次，得到「重定向前」的位姿（模拟作者已经调好的那一步）
-  const before = registry.solve({ target: seedFrom, intent, scene, maxCandidates: 640 });
+  const before = registry.solve({ target: fromTarget, intent, scene, maxCandidates: 640 });
   const start = performance.now();
   const after = registry.solve({
-    target: nextTarget,
+    target: toTarget,
     intent,
     scene,
     seed: before.camera,
@@ -117,13 +79,13 @@ function redirect(
   });
   const ms = performance.now() - start;
 
+  const contextIds = computeContextIds(toTarget, scene);
   let fidelity = after.fidelity.overall;
   let consistency = 1;
   if (before.camera && after.camera) {
-    const contextIds = computeContextIds(nextTarget, scene);
     const evaluation = evaluateRedirectionFidelity(
-      { pose: before.camera, effects: before.effects, target: seedFrom },
-      { pose: after.camera, effects: after.effects, target: nextTarget },
+      { pose: before.camera, effects: before.effects, target: fromTarget },
+      { pose: after.camera, effects: after.effects, target: toTarget },
       intent,
       scene,
       contextIds,
@@ -132,7 +94,14 @@ function redirect(
     consistency = evaluation.consistency;
   }
 
-  return { ok: after.ok, fidelity, consistency, ms, conflicts: after.conflicts.length };
+  const baselineB1 = before.camera
+    ? evaluateFidelity(
+        { intent, target: toTarget, pose: before.camera, effects: before.effects, scene },
+        contextIds,
+      ).report.overall
+    : 0;
+
+  return { ok: after.ok, fidelity, baselineB1, consistency, ms, conflicts: after.conflicts.length };
 }
 
 // 选几个有代表性的目标组合
@@ -187,16 +156,17 @@ if (columns.length >= 1 && purlins.length >= 1) {
   });
 }
 
-console.log('目标替换'.padEnd(28) + '意图'.padEnd(18) + '通过  保真度  一致性  耗时  冲突');
-console.log('-'.repeat(90));
+console.log('目标替换'.padEnd(28) + '意图'.padEnd(18) + '通过  保真度   B1复制  一致性   耗时  冲突');
+console.log('-'.repeat(100));
 for (const c of cases) {
-  const r = redirect(c.to, c.to, c.kind, c.from);
+  const r = redirect(c.from, c.to, c.kind);
   const pass = r.ok ? ' ✓ ' : ' ✗ ';
   console.log(
     c.label.padEnd(28) +
     c.kind.padEnd(18) +
     pass +
     (r.fidelity * 100).toFixed(1).padStart(6) + '%  ' +
+    (r.baselineB1 * 100).toFixed(1).padStart(6) + '%  ' +
     (r.consistency * 100).toFixed(1).padStart(6) + '%  ' +
     r.ms.toFixed(0).padStart(5) + 'ms' +
     String(r.conflicts).padStart(4),

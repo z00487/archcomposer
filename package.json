@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "demo:redirect": "node --experimental-strip-types scripts/demo-redirect.ts",
+    "eval:redirect": "node --experimental-strip-types scripts/eval-redirect-baseline.ts",
     "gen:example": "node --experimental-strip-types scripts/emit-example.ts",
     "walkthrough": "node --experimental-strip-types scripts/walkthrough.ts",
     "test:buildingnet": "node --experimental-strip-types scripts/test-buildingnet.ts",

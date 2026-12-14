@@ -1,0 +1,210 @@
+{
+  "experiment": "E1-cross-target-redirection-baseline",
+  "date": "2026-12-14",
+  "model": "demohall",
+  "componentCount": 86,
+  "caseRule": "自动枚举所有 REPLACEABLE_KINDS 构件，与 rankReplacementCandidates[0] 配对 × 4 类单目标意图（非人工挑选）",
+  "enumeratedCases": 336,
+  "executedCases": 336,
+  "originUnsolvable": 0,
+  "validSamples": 336,
+  "passThreshold": 0.8,
+  "tieEpsilon": 0.02,
+  "byIntent": {
+    "EMPHASIZE": {
+      "label": "EMPHASIZE",
+      "A": {
+        "n": 84,
+        "mean": 0.9535859749950323,
+        "median": 1,
+        "p10": 0.816496580927726,
+        "passRate": 1,
+        "meanMs": 5.572427380952415
+      },
+      "B1": {
+        "n": 84,
+        "mean": 0.22644055167215843,
+        "median": 0,
+        "p10": 0,
+        "passRate": 0.047619047619047616,
+        "meanMs": 0.008954761904773602
+      },
+      "B2": {
+        "n": 84,
+        "mean": 0.9535859749950323,
+        "median": 1,
+        "p10": 0.816496580927726,
+        "passRate": 1,
+        "meanMs": 5.486744047619042
+      },
+      "A_vs_B1": {
+        "wins": 80,
+        "ties": 4,
+        "losses": 0,
+        "pValue": 1.6543612251060553e-24
+      },
+      "A_vs_B2": {
+        "wins": 0,
+        "ties": 84,
+        "losses": 0,
+        "pValue": 1
+      }
+    },
+    "REDUCE_OCCLUSION": {
+      "label": "REDUCE_OCCLUSION",
+      "A": {
+        "n": 84,
+        "mean": 1,
+        "median": 1,
+        "p10": 1,
+        "passRate": 1,
+        "meanMs": 10.022494047619084
+      },
+      "B1": {
+        "n": 84,
+        "mean": 0.2932487541277575,
+        "median": 0,
+        "p10": 0,
+        "passRate": 0.20238095238095238,
+        "meanMs": 0.010366666666676511
+      },
+      "B2": {
+        "n": 84,
+        "mean": 0.9538009776708231,
+        "median": 1,
+        "p10": 0.816496580927726,
+        "passRate": 1,
+        "meanMs": 5.262434523809524
+      },
+      "A_vs_B1": {
+        "wins": 71,
+        "ties": 13,
+        "losses": 0,
+        "pValue": 8.470329472543026e-22
+      },
+      "A_vs_B2": {
+        "wins": 24,
+        "ties": 60,
+        "losses": 0,
+        "pValue": 1.1920928955078144e-7
+      }
+    },
+    "KEEP_CONTEXT": {
+      "label": "KEEP_CONTEXT",
+      "A": {
+        "n": 84,
+        "mean": 0.9536665217504025,
+        "median": 1,
+        "p10": 0.816496580927726,
+        "passRate": 0.9047619047619048,
+        "meanMs": 11.115442857142865
+      },
+      "B1": {
+        "n": 84,
+        "mean": 0.6397384113010696,
+        "median": 0.816496580927726,
+        "p10": 0,
+        "passRate": 0.5119047619047619,
+        "meanMs": 0.010453571428593293
+      },
+      "B2": {
+        "n": 84,
+        "mean": 0.615921550416868,
+        "median": 0.5,
+        "p10": 0.324547081355528,
+        "passRate": 0.2857142857142857,
+        "meanMs": 5.112195238095249
+      },
+      "A_vs_B1": {
+        "wins": 67,
+        "ties": 17,
+        "losses": 0,
+        "pValue": 1.3552527156068845e-20
+      },
+      "A_vs_B2": {
+        "wins": 73,
+        "ties": 11,
+        "losses": 0,
+        "pValue": 2.1175823681357485e-22
+      }
+    },
+    "SHOW_OVERVIEW": {
+      "label": "SHOW_OVERVIEW",
+      "A": {
+        "n": 84,
+        "mean": 1,
+        "median": 1,
+        "p10": 1,
+        "passRate": 1,
+        "meanMs": 0.9438059523809976
+      },
+      "B1": {
+        "n": 84,
+        "mean": 0.3189221593476909,
+        "median": 0,
+        "p10": 0,
+        "passRate": 0.32142857142857145,
+        "meanMs": 0.003198809523767853
+      },
+      "B2": {
+        "n": 84,
+        "mean": 0.6370217088358284,
+        "median": 0.8729233229091662,
+        "p10": 0,
+        "passRate": 0.5238095238095238,
+        "meanMs": 5.324421428571435
+      },
+      "A_vs_B1": {
+        "wins": 60,
+        "ties": 24,
+        "losses": 0,
+        "pValue": 1.73472347597681e-18
+      },
+      "A_vs_B2": {
+        "wins": 74,
+        "ties": 10,
+        "losses": 0,
+        "pValue": 1.05879118406788e-22
+      }
+    }
+  },
+  "overall": {
+    "label": "OVERALL",
+    "A": {
+      "n": 336,
+      "mean": 0.9768131241863578,
+      "median": 1,
+      "p10": 0.8819171036881968,
+      "passRate": 0.9761904761904762,
+      "meanMs": 6.91354255952384
+    },
+    "B1": {
+      "n": 336,
+      "mean": 0.3695874691121689,
+      "median": 0,
+      "p10": 0,
+      "passRate": 0.2708333333333333,
+      "meanMs": 0.008243452380952815
+    },
+    "B2": {
+      "n": 336,
+      "mean": 0.7900825529796381,
+      "median": 0.8729233229091664,
+      "p10": 0.4082482904638631,
+      "passRate": 0.7023809523809523,
+      "meanMs": 5.296448809523812
+    },
+    "A_vs_B1": {
+      "wins": 278,
+      "ties": 58,
+      "losses": 0,
+      "pValue": 4.1180460715743957e-84
+    },
+    "A_vs_B2": {
+      "wins": 171,
+      "ties": 165,
+      "losses": 0,
+      "pValue": 6.681911775230543e-52
+    }
+  }
+}
