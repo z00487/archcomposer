@@ -31,6 +31,72 @@ interface MaterialSnapshot {
 /** 高亮色与强度，集中在一处便于调。 */
 export const HIGHLIGHT_COLOR = '#ff8a24';
 export const HIGHLIGHT_INTENSITY = 0.85;
+export const XRAY_COLOR = '#48d1ff';
+const XRAY_OPACITY_THRESHOLD = 0.5;
+
+const XRAY_VERTEX_SHADER = /* glsl */ `
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  void main() {
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = mvPosition.xyz;
+    vNormal = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const XRAY_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uStrength;
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  void main() {
+    float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vViewPos))), 2.0);
+    float alpha = clamp(rim * 0.78 * uStrength, 0.0, 0.85);
+    gl_FragColor = vec4(uColor, alpha);
+  }
+`;
+
+const SHARED_FRESNEL_MATERIAL = new THREE.ShaderMaterial({
+  uniforms: {
+    uColor: { value: new THREE.Color(XRAY_COLOR) },
+    uStrength: { value: 1.0 },
+  },
+  vertexShader: XRAY_VERTEX_SHADER,
+  fragmentShader: XRAY_FRAGMENT_SHADER,
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
+});
+SHARED_FRESNEL_MATERIAL.customProgramCacheKey = () => 'archcomposer-xray-fresnel-v1';
+
+const SHARED_EDGE_MATERIAL = new THREE.LineBasicMaterial({
+  color: XRAY_COLOR,
+  transparent: true,
+  opacity: 0.55,
+  depthWrite: false,
+});
+
+interface XrayOverlayItem {
+  parent: THREE.Object3D;
+  shell: THREE.Mesh;
+  edges: THREE.LineSegments;
+  edgesGeometry: THREE.EdgesGeometry;
+  fresnelMaterial: THREE.ShaderMaterial;
+}
+
+const NOOP_RAYCAST = () => {};
+
+function collectTargetMeshes(object: THREE.Object3D): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
+  object.traverse((node) => {
+    if (node.userData?.xrayOverlay) return;
+    const mesh = node as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry) meshes.push(mesh);
+  });
+  return meshes;
+}
 
 export function materialsOf(object: THREE.Object3D): THREE.Material[] {
   const mesh = object as THREE.Mesh;
@@ -48,6 +114,8 @@ export function materialsOf(object: THREE.Object3D): THREE.Material[] {
  */
 export class EffectManager {
   private readonly snapshots = new WeakMap<THREE.Object3D, MaterialSnapshot[]>();
+  private readonly xrayOverlays = new WeakMap<THREE.Object3D, XrayOverlayItem[]>();
+  private xrayMode = true;
   /**
    * 当前被高亮的对象。
    *
@@ -57,6 +125,28 @@ export class EffectManager {
    */
   private highlighted = new Set<THREE.Object3D>();
   private registry: ModelRegistry | null = null;
+
+  /** 是否启用 X 光透视轮廓叠加（当透明度 < 0.5 时叠加 Fresnel 边光 + 轮廓线）。 */
+  isXrayMode(): boolean {
+    return this.xrayMode;
+  }
+
+  /** 切换 X 光透视模式，并即时同步当前所有透明构件的叠加层。 */
+  setXrayMode(enabled: boolean): void {
+    if (this.xrayMode === enabled) return;
+    this.xrayMode = enabled;
+    if (!this.registry) return;
+    for (const c of this.registry.components) {
+      if (!enabled) {
+        this.clearXrayOverlay(c.object);
+      } else {
+        const mat = materialsOf(c.object)[0];
+        if (mat && mat.opacity < XRAY_OPACITY_THRESHOLD) {
+          this.syncXrayOverlay(c.object, mat.opacity);
+        }
+      }
+    }
+  }
 
   /** 切换模型时调用：换掉注册表并清空特效。 */
   attach(registry: ModelRegistry | null): void {
@@ -128,6 +218,55 @@ export class EffectManager {
       // 仅在 transparent 开关翻转时才需重新编译着色器程序
       if (transparentChanged) material.needsUpdate = true;
     }
+    this.syncXrayOverlay(object, opacity);
+  }
+
+  private syncXrayOverlay(object: THREE.Object3D, opacity: number): void {
+    if (!this.xrayMode || opacity >= XRAY_OPACITY_THRESHOLD) {
+      this.clearXrayOverlay(object);
+      return;
+    }
+    const strength = Math.max(0, Math.min(1, 1 - opacity));
+    let items = this.xrayOverlays.get(object);
+    if (!items) {
+      items = [];
+      for (const mesh of collectTargetMeshes(object)) {
+        const fresnelMaterial = SHARED_FRESNEL_MATERIAL.clone();
+        fresnelMaterial.uniforms.uStrength.value = strength;
+
+        const shell = new THREE.Mesh(mesh.geometry, fresnelMaterial);
+        shell.userData.xrayOverlay = true;
+        shell.raycast = NOOP_RAYCAST;
+        shell.renderOrder = 2;
+
+        const edgesGeometry = new THREE.EdgesGeometry(mesh.geometry, 30);
+        const edges = new THREE.LineSegments(edgesGeometry, SHARED_EDGE_MATERIAL);
+        edges.userData.xrayOverlay = true;
+        edges.raycast = NOOP_RAYCAST;
+        edges.renderOrder = 3;
+
+        mesh.add(shell);
+        mesh.add(edges);
+        items.push({ parent: mesh, shell, edges, edgesGeometry, fresnelMaterial });
+      }
+      this.xrayOverlays.set(object, items);
+    } else {
+      for (const item of items) {
+        item.fresnelMaterial.uniforms.uStrength.value = strength;
+      }
+    }
+  }
+
+  private clearXrayOverlay(object: THREE.Object3D): void {
+    const items = this.xrayOverlays.get(object);
+    if (!items) return;
+    for (const item of items) {
+      item.parent.remove(item.shell);
+      item.parent.remove(item.edges);
+      item.edgesGeometry.dispose();
+      item.fresnelMaterial.dispose();
+    }
+    this.xrayOverlays.delete(object);
   }
 
   setVisible(object: THREE.Object3D, visible: boolean): void {
@@ -136,6 +275,7 @@ export class EffectManager {
 
   /** 恢复单个构件的出厂状态。 */
   restore(object: THREE.Object3D): void {
+    this.clearXrayOverlay(object);
     const snapshots = this.snapshots.get(object) ?? [];
     for (const state of snapshots) {
       const material = state.material as THREE.MeshStandardMaterial;

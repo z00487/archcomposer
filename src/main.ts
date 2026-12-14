@@ -137,6 +137,10 @@ app.innerHTML = `
           <button class="viewport-tool" type="button" data-lighting="studio" title="展示棚柔光">棚拍</button>
           <span class="tool-sep" aria-hidden="true"></span>
           <button class="viewport-tool" type="button" id="toggle-ao" aria-pressed="false" title="开启或关闭环境光遮蔽 (GTAO)">AO</button>
+          <label class="viewport-tool viewport-xray-toggle" title="遮挡构件半透明时叠加 X 光边缘透视轮廓">
+            <input id="toggle-xray" type="checkbox" checked />
+            <span>X 光透视</span>
+          </label>
           <button id="reset-camera" class="viewport-tool" type="button" title="重置视角 (R)">⟲ 重置</button>
           <button class="viewport-tool" type="button" id="toggle-grid" aria-pressed="false" title="显示或隐藏地面网格">网格</button>
         </div>
@@ -1528,6 +1532,29 @@ byId<HTMLButtonElement>('toggle-ao').addEventListener('click', (event) => {
   const active = viewport.setAoEnabled(next);
   btn.classList.toggle('is-active', active);
   btn.setAttribute('aria-pressed', String(active));
+});
+
+const XRAY_STORAGE_KEY = 'archcomposer.xray';
+const xrayCheckbox = byId<HTMLInputElement>('toggle-xray');
+const syncXrayControl = (enabled: boolean): void => {
+  xrayCheckbox.checked = enabled;
+  effects.setXrayMode(enabled);
+  xrayCheckbox.parentElement?.classList.toggle('is-active', enabled);
+};
+try {
+  const savedXray = window.localStorage.getItem(XRAY_STORAGE_KEY);
+  syncXrayControl(savedXray !== 'false');
+} catch {
+  syncXrayControl(true);
+}
+xrayCheckbox.addEventListener('change', () => {
+  const enabled = xrayCheckbox.checked;
+  syncXrayControl(enabled);
+  try {
+    window.localStorage.setItem(XRAY_STORAGE_KEY, String(enabled));
+  } catch {
+    // 隐私模式忽略持久化异常
+  }
 });
 
 // 视口悬浮选区操作条

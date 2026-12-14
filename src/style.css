@@ -397,6 +397,8 @@ summary:focus-visible,
 }
 .viewport-tool:hover { background: rgba(255, 255, 255, 0.14); color: var(--surface) }
 .viewport-tool.is-active { background: var(--accent-strong); color: var(--surface) }
+.viewport-xray-toggle { display: inline-flex; align-items: center; gap: 4px; user-select: none }
+.viewport-xray-toggle input { margin: 0; accent-color: #48d1ff; cursor: pointer }
 .tool-sep {
   width: 1px;
   height: 14px;
