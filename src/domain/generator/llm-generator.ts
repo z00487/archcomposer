@@ -28,7 +28,9 @@ import type {
   GenerationRequest,
   StoryboardGenerator,
 } from './types.ts';
-import { deriveTitle, generateRuleDraft, planTransitions } from './knowledge.ts';
+import { deriveTitle, generateRuleDraft, planKnowledge, planTransitions } from './knowledge.ts';
+import { CORPUS_BY_ID } from './corpus.ts';
+import { retrieveKnowledge, type RetrievedKnowledge } from './retrieval.ts';
 import { INTENT_LABELS } from '../types/intent.ts';
 import type { IntentKind } from '../types/intent.ts';
 import { KIND_LABELS } from '../types/vocabulary.ts';
@@ -146,17 +148,67 @@ export function buildSystemPrompt(): string {
     '7. 只输出纯 JSON，不要任何解释文字或 Markdown 代码块。',
     '',
     'JSON 结构：',
-    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"motionDegrees":0,"transition":"smooth|cut"}]}',
+    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"motionDegrees":0,"transition":"smooth|cut","sources":["K-05"]}]}',
   ].join('\n');
+}
+
+const KNOWN_STYLES = new Set([
+  'palace',
+  'rotunda',
+  'tower',
+  'pantheon',
+  'cathedral',
+  'demohall',
+  'pavilion',
+]);
+
+/** 从请求前缀或建筑名称推断形制键（未知则返回 `'any'`）。 */
+export function inferStyleFromRequest(request: GenerationRequest): string {
+  const prefix = request.modelPrefix.toLowerCase();
+  if (KNOWN_STYLES.has(prefix)) return prefix;
+  const label = request.modelLabel ?? '';
+  if (/圣母院|主座教堂|哥特|大教堂/.test(label)) return 'cathedral';
+  if (/万神殿|神殿|穹顶神/.test(label)) return 'pantheon';
+  if (/太和殿|紫禁城|故宫|宫殿|庑殿/.test(label)) return 'palace';
+  if (/祈年殿|天坛|圆殿|攒尖/.test(label)) return 'rotunda';
+  if (/黄鹤楼|名楼|高塔/.test(label)) return 'tower';
+  if (/楼阁|歇山/.test(label)) return 'pavilion';
+  if (/厅堂|悬山/.test(label)) return 'demohall';
+  return 'any';
+}
+
+function retrieveForRequest(request: GenerationRequest): RetrievedKnowledge[] {
+  const kinds = Array.from(new Set(request.components.map((c) => c.kind)));
+  const queryText = [request.goal, request.modelLabel ?? ''].filter(Boolean).join(' ');
+  return retrieveKnowledge(
+    {
+      text: queryText,
+      kinds,
+      style: inferStyleFromRequest(request),
+    },
+    6,
+  );
 }
 
 /** 用户提示词。 */
 export function buildUserPrompt(request: GenerationRequest): string {
+  const plannedNames = planKnowledge(request.goal).map((e) => e.name);
+  const retrieved = retrieveForRequest(request);
+  const ragLines = retrieved.length > 0
+    ? [
+        '',
+        '参考知识（本地知识库检索，可在对应步骤的 sources 里引用编号）：',
+        ...retrieved.map((r) => `- [${r.doc.id}] ${r.doc.title}：${r.doc.text}`),
+      ]
+    : [];
+
   return [
     ...(request.modelLabel ? [`当前建筑场景：${request.modelLabel}`] : []),
     `讲解目标：${request.goal || '（未填写，请自行组织一段完整的建筑讲解）'}`,
     `观众：${request.audience || '一般观众'}`,
     `目标总时长：${request.targetDurationMs ? `${Math.round(request.targetDurationMs / 1000)} 秒` : '（未指定，请按知识点数量估算）'}`,
+    `建议知识点与顺序（离线知识表命中）：${plannedNames.join(' → ')}`,
+    ...ragLines,
     '',
     '可用构件清单（格式：ID ｜ 类型 ｜ 名称 ｜ 层级与尺度）：',
     componentCatalog(request),
@@ -294,6 +346,20 @@ export function normalizeDraft(
         ? s.narration.trim()
         : `这一步讲${component.label}。`;
 
+    const validSources = Array.isArray(s.sources)
+      ? Array.from(
+          new Set(
+            s.sources
+              .filter((id): id is string => typeof id === 'string')
+              .map((id) => id.trim())
+              .filter((id) => CORPUS_BY_ID.has(id)),
+          ),
+        )
+      : [];
+    const sourceSuffix = validSources.length > 0
+      ? `（参考：${validSources.map((id) => `${id} ${CORPUS_BY_ID.get(id)!.title}`).join('、')}）`
+      : '';
+
     steps.push({
       title,
       narration,
@@ -303,7 +369,7 @@ export function normalizeDraft(
       durationMs,
       transition,
       motionDegrees,
-      reason: '由大语言模型根据讲解目标生成',
+      reason: `由大语言模型根据讲解目标生成${sourceSuffix}`,
     });
   }
 
@@ -371,6 +437,10 @@ export class LlmStoryboardGenerator implements StoryboardGenerator {
     }
 
     const draft = normalizeDraft(parsed, request, this.name);
+    const retrieved = retrieveForRequest(request);
+    if (retrieved.length > 0) {
+      draft.notes.push(`检索到 ${retrieved.length} 条参考知识：${retrieved.map((r) => r.doc.id).join('、')}`);
+    }
     if (draft.steps.length === 0) {
       draft.warnings.push(
         '模型返回的步骤没有一个引用了真实存在的构件——这一步**没有**回退到离线生成，以便你先看清模型的问题',
