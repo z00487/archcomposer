@@ -61,50 +61,83 @@ export function parseStoryboard(text: string): LoadResult {
     };
   }
 
-  const migration = migrateToCurrent(raw);
-  if (migration.problems.length > 0) {
-    // 版本问题记为 warning 而非 error：只要结构能读出来就尽量让用户看到内容，
-    // 但必须显式告知，不能让他在不知情的情况下继续编辑一份「可能已经错位」的数据
-    warnings.push(...migration.problems);
-  }
+  try {
+    const migration = migrateToCurrent(raw);
+    if (migration.problems.length > 0) {
+      // 版本问题记为 warning 而非 error：只要结构能读出来就尽量让用户看到内容，
+      // 但必须显式告知，不能让他在不知情的情况下继续编辑一份「可能已经错位」的数据
+      warnings.push(...migration.problems);
+    }
 
-  const data = migration.data as Partial<Storyboard> | null;
-  if (!data || typeof data !== 'object') {
-    return { ok: false, storyboard: null, errors: ['文件内容不是一个对象'], warnings };
-  }
+    const data = migration.data as Partial<Storyboard> | null;
+    if (!data || typeof data !== 'object') {
+      return { ok: false, storyboard: null, errors: ['文件内容不是一个对象'], warnings };
+    }
 
-  if (!Array.isArray(data.steps)) {
+    if (!Array.isArray(data.steps)) {
+      return {
+        ok: false,
+        storyboard: null,
+        errors: ['文件缺少 steps 数组——这可能不是一个分镜文件'],
+        warnings,
+      };
+    }
+
+    const storyboard: Storyboard = {
+      id: typeof data.id === 'string' ? data.id : 'sb_loaded',
+      title: typeof data.title === 'string' ? data.title : '导入的分镜',
+      steps: data.steps.map(normalizeStep).filter((s): s is Storyboard['steps'][number] => s !== null),
+      modelRef: data.modelRef,
+      schemaVersion: STORYBOARD_SCHEMA_VERSION,
+      meta: data.meta,
+    };
+
+    if (storyboard.steps.length !== data.steps.length) {
+      errors.push(`有 ${data.steps.length - storyboard.steps.length} 个步骤结构损坏，已跳过`);
+    }
+
+    const validation = validateStoryboard(storyboard);
+    errors.push(...validation.errors);
+    warnings.push(...validation.warnings);
+
+    return {
+      ok: errors.length === 0,
+      storyboard: errors.length === 0 ? storyboard : storyboard,
+      errors,
+      warnings,
+    };
+  } catch (err) {
     return {
       ok: false,
       storyboard: null,
-      errors: ['文件缺少 steps 数组——这可能不是一个分镜文件'],
+      errors: [`分镜文件结构异常，无法打开：${(err as Error).message}`],
       warnings,
     };
   }
+}
 
-  const storyboard: Storyboard = {
-    id: typeof data.id === 'string' ? data.id : 'sb_loaded',
-    title: typeof data.title === 'string' ? data.title : '导入的分镜',
-    steps: data.steps.map(normalizeStep).filter((s): s is Storyboard['steps'][number] => s !== null),
-    modelRef: data.modelRef,
-    schemaVersion: STORYBOARD_SCHEMA_VERSION,
-    meta: data.meta,
-  };
-
-  if (storyboard.steps.length !== data.steps.length) {
-    errors.push(`有 ${data.steps.length - storyboard.steps.length} 个步骤结构损坏，已跳过`);
+function isValidTargetRef(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object') return false;
+  const t = raw as Record<string, unknown>;
+  if (t.form === 'single') {
+    const comp = t.component as Record<string, unknown> | null | undefined;
+    return !!comp && typeof comp === 'object' && typeof comp.id === 'string' && comp.id.length > 0;
   }
-
-  const validation = validateStoryboard(storyboard);
-  errors.push(...validation.errors);
-  warnings.push(...validation.warnings);
-
-  return {
-    ok: errors.length === 0,
-    storyboard: errors.length === 0 ? storyboard : storyboard,
-    errors,
-    warnings,
-  };
+  if (t.form === 'relation') {
+    const from = t.from as Record<string, unknown> | null | undefined;
+    const to = t.to as Record<string, unknown> | null | undefined;
+    return (
+      !!from &&
+      typeof from === 'object' &&
+      typeof from.id === 'string' &&
+      from.id.length > 0 &&
+      !!to &&
+      typeof to === 'object' &&
+      typeof to.id === 'string' &&
+      to.id.length > 0
+    );
+  }
+  return false;
 }
 
 /**
@@ -112,12 +145,12 @@ export function parseStoryboard(text: string): LoadResult {
  *
  * **为什么宽容补齐而不是严格报错**：手改过的文件常常少几个可选字段
  * （如 `transition`）。为此拒绝整份文件太过粗暴；但如果缺的是**关键**字段
- * （如 `target`），就必须拒绝这一步——不能凭空编一个。
+ * （如 `target` 或其结构损坏），就必须拒绝这一步——不能凭空编一个。
  */
 function normalizeStep(raw: unknown): Storyboard['steps'][number] | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const s = raw as Record<string, unknown>;
-  if (typeof s.id !== 'string' || !s.target || typeof s.target !== 'object') return null;
+  if (typeof s.id !== 'string' || !isValidTargetRef(s.target)) return null;
 
   const effects = (s.effects ?? {}) as Record<string, unknown>;
   return {
@@ -194,7 +227,18 @@ export function downloadStoryboard(storyboard: Storyboard): void {
 export function readStoryboardFile(file: File): Promise<LoadResult> {
   return new Promise((resolve) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(parseStoryboard(String(reader.result ?? '')));
+    reader.onload = () => {
+      try {
+        resolve(parseStoryboard(String(reader.result ?? '')));
+      } catch (err) {
+        resolve({
+          ok: false,
+          storyboard: null,
+          errors: [`分镜文件结构异常，无法打开：${(err as Error).message}`],
+          warnings: [],
+        });
+      }
+    };
     reader.onerror = () =>
       resolve({ ok: false, storyboard: null, errors: ['读取文件失败'], warnings: [] });
     reader.readAsText(file);

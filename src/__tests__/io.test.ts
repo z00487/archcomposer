@@ -179,6 +179,33 @@ describe('★ 错误处理：宁可明确报错，也不静默产出错位数据
     expect(result.storyboard!.steps[0].title).toBe('好步骤');
   });
 
+  it('target.form 畸形时（single 缺 component / relation 缺 to）不崩溃且返回中文失败原因', () => {
+    const malformedSingle = JSON.stringify({
+      id: 'x',
+      title: 'y',
+      schemaVersion: 1,
+      steps: [{ id: 'a', title: '畸形单目标', target: { form: 'single' } }],
+    });
+    const malformedRelation = JSON.stringify({
+      id: 'x',
+      title: 'y',
+      schemaVersion: 1,
+      steps: [{ id: 'b', title: '畸形关系目标', target: { form: 'relation', from: { id: 'x' } } }],
+    });
+
+    let res1!: ReturnType<typeof parseStoryboard>;
+    let res2!: ReturnType<typeof parseStoryboard>;
+    expect(() => {
+      res1 = parseStoryboard(malformedSingle);
+      res2 = parseStoryboard(malformedRelation);
+    }).not.toThrow();
+
+    expect(res1.ok).toBe(false);
+    expect(res1.errors.some((e) => e.includes('损坏'))).toBe(true);
+    expect(res2.ok).toBe(false);
+    expect(res2.errors.some((e) => e.includes('损坏'))).toBe(true);
+  });
+
   it('可选字段缺失时用默认值补齐（宽容），但关键字段缺失不补', () => {
     const minimal = JSON.stringify({
       id: 'x',
