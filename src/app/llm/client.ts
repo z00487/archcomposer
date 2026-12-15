@@ -109,6 +109,7 @@ export const MODEL_PRESETS: ModelPreset[] = [
 interface ProxyResponse {
   ok?: boolean;
   text?: string;
+  toolCalls?: CompletionResult['toolCalls'];
   model?: string;
   error?: string;
   /** 代理层告诉我们它有没有自己的 key——用于「未配置」时的友好提示 */
@@ -171,6 +172,9 @@ export function createLlmComplete(settings: () => LlmSettings): Complete {
           jsonMode: request.jsonMode,
           system: request.system,
           user: request.user,
+          ...(request.tools && request.tools.length > 0
+            ? { tools: request.tools, toolChoice: request.toolChoice ?? 'auto' }
+            : {}),
         }),
       });
 
@@ -192,6 +196,7 @@ export function createLlmComplete(settings: () => LlmSettings): Complete {
       return {
         ok: true,
         text: body?.text ?? '',
+        toolCalls: body?.toolCalls,
         model: body?.model ?? s.model,
       };
     } catch (err) {

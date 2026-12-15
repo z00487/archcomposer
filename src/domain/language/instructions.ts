@@ -34,6 +34,8 @@ export const MIN_COMMAND_CONFIDENCE = 0.4;
 // ── 指令的形态 ─────────────────────────────────────────────────
 
 export const EditCommandKind = {
+  /** 新增步骤 */
+  AddStep: 'add-step',
   /** 调顺序：把某一步移到某个位置 */
   MoveStep: 'move-step',
   /** 删除某一步 */
@@ -46,6 +48,8 @@ export const EditCommandKind = {
   SetNarration: 'set-narration',
   /** 改时长 */
   SetDuration: 'set-duration',
+  /** 改转场 */
+  SetTransition: 'set-transition',
   /** 改运镜 */
   SetMotion: 'set-motion',
   /** 隐藏某类构件（减少遮挡） */

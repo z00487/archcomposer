@@ -221,6 +221,7 @@ export async function handleLlmRequest(req, res, pathname) {
   }
 
   // 组装上游请求。OpenAI 兼容格式（DeepSeek 遵循它）。
+  const hasTools = Array.isArray(payload.tools) && payload.tools.length > 0;
   const body = {
     model: typeof payload.model === 'string' && payload.model ? payload.model : config.defaultModel,
     temperature: typeof payload.temperature === 'number' ? payload.temperature : 0.4,
@@ -229,8 +230,14 @@ export async function handleLlmRequest(req, res, pathname) {
       { role: 'user', content: String(payload.user ?? '') },
     ],
     stream: false,
-    // OpenAI 兼容的 JSON 模式。上游若不支持，会在 body 里报错，这里透传出来。
-    ...(payload.jsonMode ? { response_format: { type: 'json_object' } } : {}),
+    ...(hasTools
+      ? {
+          tools: payload.tools,
+          tool_choice: payload.toolChoice ?? 'auto',
+        }
+      : payload.jsonMode
+        ? { response_format: { type: 'json_object' } }
+        : {}),
   };
 
   const controller = new AbortController();
@@ -267,11 +274,25 @@ export async function handleLlmRequest(req, res, pathname) {
       return true;
     }
 
-    const text = parsed?.choices?.[0]?.message?.content;
-    if (typeof text !== 'string') {
+    const msg = parsed?.choices?.[0]?.message;
+    const text = typeof msg?.content === 'string' ? msg.content : '';
+    const toolCalls = Array.isArray(msg?.tool_calls)
+      ? msg.tool_calls
+          .map((tc) => ({
+            id: typeof tc?.id === 'string' ? tc.id : undefined,
+            name: typeof tc?.function?.name === 'string' ? tc.function.name : '',
+            arguments:
+              typeof tc?.function?.arguments === 'string'
+                ? tc.function.arguments
+                : JSON.stringify(tc?.function?.arguments ?? {}),
+          }))
+          .filter((tc) => tc.name)
+      : undefined;
+
+    if (typeof msg?.content !== 'string' && (!toolCalls || toolCalls.length === 0)) {
       sendJson(res, 502, {
         ok: false,
-        error: `上游响应里没有 choices[0].message.content，实际结构：${JSON.stringify(parsed).slice(0, 300)}`,
+        error: `上游响应里既没有 message.content 也没有 tool_calls，实际结构：${JSON.stringify(parsed).slice(0, 300)}`,
       });
       return true;
     }
@@ -279,6 +300,7 @@ export async function handleLlmRequest(req, res, pathname) {
     sendJson(res, 200, {
       ok: true,
       text,
+      ...(toolCalls && toolCalls.length > 0 ? { toolCalls } : {}),
       model: parsed?.model ?? body.model,
       usage: parsed?.usage ?? null,
     });

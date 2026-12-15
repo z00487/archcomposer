@@ -37,7 +37,7 @@ import {
 } from '../../domain/types/intent.ts';
 import type { Pose } from '../../domain/types/geometry.ts';
 import type { CameraMotion } from '../../domain/types/motion.ts';
-import { describeMotion, orbitMotion } from '../../domain/types/motion.ts';
+import { describeMotion, dollyMotion, driftMotion, orbitMotion } from '../../domain/types/motion.ts';
 import { EditCommandKind } from '../../domain/language/instructions.ts';
 import type { EditCommand } from '../../domain/language/instructions.ts';
 import type { FeedbackDiagnosis } from '../../domain/language/feedback.ts';
@@ -782,6 +782,18 @@ export function applyInstructions(
   return outcomes;
 }
 
+function motionFromSpec(spec: {
+  motionKind?: 'orbit' | 'dolly' | 'drift';
+  degrees?: number;
+  zoomRatio?: number;
+}): CameraMotion | null {
+  if (spec.motionKind === 'dolly') return dollyMotion(spec.zoomRatio ?? 0.84);
+  if (spec.motionKind === 'drift') return driftMotion(spec.degrees ?? 16);
+  if (spec.motionKind === 'orbit') return orbitMotion(spec.degrees ?? 360);
+  if (typeof spec.degrees === 'number' && spec.degrees !== 0) return orbitMotion(spec.degrees);
+  return null;
+}
+
 function applyOne(
   ctx: CommandContext,
   command: EditCommand,
@@ -802,6 +814,64 @@ function applyOne(
   const step = stepIndex !== null ? sb.steps[stepIndex] : null;
 
   switch (command.kind) {
+    case EditCommandKind.AddStep: {
+      const targetId = command.componentIds[0];
+      if (!targetId) return { command, ok: false, message: '新增镜头缺少目标构件 ID' };
+      const primary = singleTarget(ctx, targetId);
+      if (!primary) return { command, ok: false, message: `目标构件 ${targetId} 不在当前模型中` };
+      const partnerId = typeof command.payload?.partnerId === 'string' ? command.payload.partnerId : undefined;
+      let target: TargetRef = primary;
+      if (partnerId && partnerId !== targetId) {
+        const selfRef = ctx.refOf(targetId);
+        const partnerRef = ctx.refOf(partnerId);
+        if (selfRef && partnerRef) {
+          target = { form: 'relation', from: selfRef, to: partnerRef, relation: 'stacked' };
+        }
+      }
+      const rawIntent = (command.payload?.intentKind as VisualIntent['kind']) ?? IntentKindEnum.Emphasize;
+      const effectiveKind =
+        rawIntent === IntentKindEnum.RevealRelation && target.form !== 'relation'
+          ? IntentKindEnum.KeepContext
+          : rawIntent;
+      const subjectIds = targetIds(target);
+      const intent: VisualIntent = {
+        id: makeId('intent'),
+        kind: effectiveKind,
+        predicates: defaultPredicatesFor(effectiveKind, subjectIds.length > 1 ? subjectIds : []),
+        provenance: {
+          source: 'language',
+          confidence: command.confidence,
+          rationale: command.rationale,
+          confirmedByUser: true,
+        },
+      };
+      const base = createStep(target, String(command.payload?.title || `讲解 ${ctx.labelOf(targetId)}`));
+      const newStep: StoryboardStep = {
+        ...base,
+        narration: String(command.payload?.narration || ''),
+        intent,
+        durationMs: typeof command.payload?.durationMs === 'number' ? command.payload.durationMs : base.durationMs,
+        transition: command.payload?.transition === 'cut' ? 'cut' : 'smooth',
+        motion: motionFromSpec({
+          motionKind: command.payload?.motionKind as 'orbit' | 'dolly' | 'drift' | undefined,
+          degrees: command.payload?.motionDegrees as number | undefined,
+          zoomRatio: command.payload?.zoomRatio as number | undefined,
+        }),
+        solve: 'stale',
+        solveNote: '由导演指令新增，等待求解机位',
+      };
+      const nextSb = addStep(sb, newStep);
+      ctx.stores.storyboard.set((s) => ({ ...s, storyboard: nextSb, activeStepId: newStep.id }));
+      const solvedOk = solveStep(ctx, newStep.id);
+      return {
+        command,
+        ok: true,
+        message: solvedOk
+          ? `已新增镜头「${newStep.title}」并求解机位`
+          : `已新增镜头「${newStep.title}」（机位求解待调整）`,
+      };
+    }
+
     case EditCommandKind.MoveStep: {
       const source = (command.payload?.sourceStepIndex as number | null) ?? null;
       const from = source !== null ? source - 1 : stepIndex;
@@ -870,12 +940,27 @@ function applyOne(
       return { command, ok: true, message: `第 ${stepIndex! + 1} 步的时长已改为 ${(durationMs / 1000).toFixed(1)} 秒` };
     }
 
+    case EditCommandKind.SetTransition: {
+      if (!step) return { command, ok: false, message: '找不到要改转场的步骤' };
+      const transition = command.payload?.transition === 'cut' ? 'cut' : 'smooth';
+      updateStepText(ctx, step.id, { transition });
+      return {
+        command,
+        ok: true,
+        message: `第 ${stepIndex! + 1} 步的转场已设为「${transition === 'cut' ? '直接瞬切' : '平滑过渡'}」`,
+      };
+    }
+
     case EditCommandKind.SetMotion: {
       if (!step) return { command, ok: false, message: '找不到要加运镜的步骤' };
-      const degrees = command.payload?.degrees as number | undefined;
-      if (!degrees) return { command, ok: false, message: '没有给出环绕角度' };
-      setStepMotion(ctx, step.id, orbitMotion(degrees));
-      return { command, ok: true, message: `第 ${stepIndex! + 1} 步已设置环绕 ${degrees}°` };
+      const motion = motionFromSpec({
+        motionKind: command.payload?.motionKind as 'orbit' | 'dolly' | 'drift' | undefined,
+        degrees: command.payload?.degrees as number | undefined,
+        zoomRatio: command.payload?.zoomRatio as number | undefined,
+      });
+      if (!motion) return { command, ok: false, message: '没有给出有效的运镜参数' };
+      setStepMotion(ctx, step.id, motion);
+      return { command, ok: true, message: `第 ${stepIndex! + 1} 步已设置运镜：${describeMotion(motion)}` };
     }
 
     case EditCommandKind.HideComponents:
@@ -1122,17 +1207,21 @@ export function adoptDraft(
       },
     };
 
-    const base = createStep(target, draftStep.title);
-    const step: StoryboardStep = {
-      ...base,
-      narration: draftStep.narration,
-      intent,
-      durationMs: draftStep.durationMs,
-      transition: draftStep.transition ?? base.transition,
-      motion: draftStep.motionDegrees ? orbitMotion(draftStep.motionDegrees) : null,
-      solve: 'stale',
-      solveNote: '由生成器创建，等待按意图求解',
-    };
+      const base = createStep(target, draftStep.title);
+      const step: StoryboardStep = {
+        ...base,
+        narration: draftStep.narration,
+        intent,
+        durationMs: draftStep.durationMs,
+        transition: draftStep.transition ?? base.transition,
+        motion: motionFromSpec({
+          motionKind: draftStep.motionKind,
+          degrees: draftStep.motionDegrees,
+          zoomRatio: draftStep.zoomRatio,
+        }),
+        solve: 'stale',
+        solveNote: '由生成器创建，等待按意图求解',
+      };
 
     const sb = currentStoryboard(ctx);
     const next = addStep(sb, step);

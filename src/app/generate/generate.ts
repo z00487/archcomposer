@@ -32,6 +32,8 @@ export interface GenerateInput {
   /** 目标时长（分钟）；null 表示让生成器自己估 */
   minutes: number | null;
   useLlm: boolean;
+  /** 讲解口吻（导游讲解 / 构造剖析 / 沉浸漫游） */
+  styleTone?: GenerationRequest['styleTone'];
 }
 
 export interface GenerateDeps {
@@ -41,6 +43,8 @@ export interface GenerateDeps {
   settings(): LlmSettings;
   /** 当前建筑展示名（可选） */
   modelLabel?: () => string;
+  /** 当前已有分镜摘要（可选，供大模型衔接或避免重复） */
+  existingSteps?: () => GenerationRequest['existingSteps'];
   /** 刻意留出的注入点：单测可以塞一个假的 complete，不打网络 */
   complete?: import('../../domain/generator/llm-generator.ts').Complete;
 }
@@ -58,6 +62,7 @@ export function buildGenerationRequest(
   scene: SceneSummary,
   input: GenerateInput,
   modelLabel?: string,
+  existingSteps?: GenerationRequest['existingSteps'],
 ): GenerationRequest {
   const minY = scene.boundsMin[1];
   const spanY = Math.max(scene.boundsMax[1] - minY, 1e-4);
@@ -79,6 +84,8 @@ export function buildGenerationRequest(
     }),
     modelPrefix: scene.modelPrefix,
     modelLabel: modelLabel?.trim() || undefined,
+    styleTone: input.styleTone,
+    existingSteps,
   };
 }
 
@@ -105,7 +112,7 @@ export async function generateDraft(input: GenerateInput, deps: GenerateDeps): P
     };
   }
 
-  const request = buildGenerationRequest(scene, input, deps.modelLabel?.());
+  const request = buildGenerationRequest(scene, input, deps.modelLabel?.(), deps.existingSteps?.());
 
   // ① 没勾大模型 → 规则通道。这条路径不碰网络，因此离线可用、结果确定。
   if (!input.useLlm) {

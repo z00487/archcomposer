@@ -664,6 +664,52 @@ describe('建筑知识表的行为', () => {
     adoptDraft(h.ctx, out.draft);
     expect(stepsOf(h).map((s) => s.transition)).toEqual(['cut', 'smooth', 'cut']);
   });
+
+  it('LLM 草稿保留 planSummary、motionKind（dolly/drift）并按目标总时长校准节奏', async () => {
+    const out = await generateDraft(
+      { goal: '1分钟重点讲屋顶', audience: '游客', minutes: 1, useLlm: true, styleTone: 'guide' },
+      {
+        scene: () => SCENE,
+        settings: () => normalizeLlmSettings({ model: 'deepseek-flash' }),
+        complete: async (req) => {
+          expect(req.user).toContain('导游讲解');
+          return {
+            ok: true,
+            text: JSON.stringify({
+              title: '屋顶导览',
+              planSummary: '面向游客用 1 分钟导游口吻重点介绍屋顶与柱子。',
+              steps: [
+                {
+                  title: '屋顶',
+                  narration: '大家抬头看这坡大屋顶。',
+                  targetId: 'hall@1/roof_front',
+                  intentKind: 'EMPHASIZE',
+                  durationMs: 4000,
+                  motionKind: 'dolly',
+                  zoomRatio: 0.82,
+                },
+                {
+                  title: '柱子',
+                  narration: '下面这根柱子把屋顶稳稳托起。',
+                  targetId: 'hall@1/column_c__01',
+                  intentKind: 'KEEP_CONTEXT',
+                  durationMs: 4000,
+                  motionKind: 'drift',
+                  motionDegrees: 14,
+                },
+              ],
+            }),
+          };
+        },
+      },
+    );
+    expect(out.draft.planSummary).toContain('1 分钟');
+    expect(out.draft.steps[0].motionKind).toBe('dolly');
+    expect(out.draft.steps[0].zoomRatio).toBe(0.82);
+    expect(out.draft.steps[1].motionKind).toBe('drift');
+    expect(out.draft.steps[1].motionDegrees).toBe(14);
+    expect(out.draft.notes.some((n) => n.includes('校准各步节奏'))).toBe(true);
+  });
 });
 
 // ── 与求解状态的统计保持一致 ─────────────────────────────────

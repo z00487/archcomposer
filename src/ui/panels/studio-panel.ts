@@ -41,8 +41,14 @@ export interface StudioPanelDeps {
   generation: GenerationStore;
   language: LanguageStore;
 
-  /** 生成：输入来自三个控件；`useLlm` 决定走大模型还是离线知识表 */
-  onGenerate(input: { goal: string; audience: string; minutes: number | null; useLlm: boolean }): void;
+  /** 生成：输入来自四个控件；`useLlm` 决定走大模型还是离线知识表 */
+  onGenerate(input: {
+    goal: string;
+    audience: string;
+    minutes: number | null;
+    useLlm: boolean;
+    styleTone?: 'guide' | 'academic' | 'story';
+  }): void;
   /** 采纳草稿（落成真实步骤并就地求解） */
   onAdoptDraft(draft: GenerationDraft): void;
   /** 丢弃草稿 */
@@ -66,6 +72,10 @@ export interface StudioPanelDeps {
 export interface StudioPanel {
   root: HTMLElement;
   render(): void;
+  /** 若用户尚未手动改过开关，则同步默认是否启用 AI 大模型 */
+  setUseLlmDefault?(enabled: boolean): void;
+  isUseLlmEnabled?(): boolean;
+  setParseBusy?(busy: boolean): void;
 }
 
 /** 一行摘要常驻 + 完整理由折叠。理由不删，只是不再挡路。 */
@@ -89,7 +99,13 @@ export function createStudioPanel(deps: StudioPanelDeps): StudioPanel {
     lang.render();
   }
 
-  return { root, render };
+  return {
+    root,
+    render,
+    setUseLlmDefault: gen.setUseLlmDefault,
+    isUseLlmEnabled: gen.isUseLlmEnabled,
+    setParseBusy: lang.setParseBusy,
+  };
 }
 
 // ── 生成区（PPT 第 3 页「01 生成」）──────────────────────────────
@@ -99,7 +115,11 @@ interface Section {
   render(): void;
 }
 
-function createGenerationSection(deps: StudioPanelDeps): Section {
+function createGenerationSection(deps: StudioPanelDeps): Section & {
+  setUseLlmDefault(enabled: boolean): void;
+  isUseLlmEnabled(): boolean;
+} {
+  let userTouchedLlmToggle = false;
   const goalInput = el('textarea', {
     id: 'gen-goal',
     class: 'studio-input studio-textarea',
@@ -132,6 +152,22 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
     type: 'checkbox',
     'aria-label': '使用大语言模型',
   }) as HTMLInputElement;
+  useLlmToggle.addEventListener('change', () => {
+    userTouchedLlmToggle = true;
+  });
+
+  const toneSelect = el('select', {
+    id: 'gen-tone',
+    class: 'studio-tone-select',
+    'aria-label': '讲解口吻',
+  }) as HTMLSelectElement;
+  for (const opt of [
+    { value: 'guide', label: '导游讲解' },
+    { value: 'academic', label: '构造剖析' },
+    { value: 'story', label: '沉浸漫游' },
+  ] as const) {
+    toneSelect.append(el('option', { value: opt.value, text: opt.label }));
+  }
 
   const generateButton = el('button', {
     id: 'gen-run',
@@ -173,6 +209,7 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
           audience: audienceInput.value,
           minutes: preset.minutes,
           useLlm: useLlmToggle.checked,
+          styleTone: toneSelect.value as 'guide' | 'academic' | 'story',
         });
       });
       return chip;
@@ -198,6 +235,10 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
           minutesInput,
           el('span', { text: '分钟' }),
         ]),
+        el('label', { class: 'studio-inline', for: 'gen-tone' }, [
+          el('span', { text: '口吻' }),
+          toneSelect,
+        ]),
         el('label', { class: 'studio-inline studio-toggle', for: 'gen-use-llm' }, [
           useLlmToggle,
           el('span', { text: 'AI 大模型精编' }),
@@ -220,6 +261,7 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
       audience: audienceInput.value,
       minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : null,
       useLlm: useLlmToggle.checked,
+      styleTone: toneSelect.value as 'guide' | 'academic' | 'story',
     });
   });
 
@@ -258,6 +300,9 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
         el('strong', { class: 'draft-title', text: draft.title }),
         el('span', { class: 'draft-source', text: source }),
       ]),
+      draft.planSummary
+        ? el('div', { class: 'draft-plan-summary', text: `需求理解：${draft.planSummary}` })
+        : el('span', { class: 'studio-empty' }),
       el('ol', { class: 'draft-steps' }, draft.steps.map((s) => el('li', { class: 'draft-step' }, [
         el('span', { class: 'draft-step-title', text: s.title }),
         el('span', { class: 'draft-step-intent', text: INTENT_LABELS[s.intentKind] }),
@@ -276,12 +321,21 @@ function createGenerationSection(deps: StudioPanelDeps): Section {
     ]);
   }
 
-  return { root, render };
+  return {
+    root,
+    render,
+    setUseLlmDefault(enabled: boolean) {
+      if (!userTouchedLlmToggle) useLlmToggle.checked = enabled;
+    },
+    isUseLlmEnabled() {
+      return useLlmToggle.checked;
+    },
+  };
 }
 
 // ── 语言编创区（PPT 第 3 页「03 编辑」）──────────────────────────
 
-function createLanguageSection(deps: StudioPanelDeps): Section {
+function createLanguageSection(deps: StudioPanelDeps): Section & { setParseBusy(busy: boolean): void } {
   const instructionInput = el('input', {
     id: 'lang-instruction',
     class: 'studio-input',
@@ -295,7 +349,7 @@ function createLanguageSection(deps: StudioPanelDeps): Section {
     class: 'apply-button',
     type: 'button',
     text: '解析导演指令',
-  });
+  }) as HTMLButtonElement;
 
   const parsedHost = el('div', { id: 'lang-parsed', class: 'lang-parsed' });
 
@@ -496,18 +550,28 @@ function createLanguageSection(deps: StudioPanelDeps): Section {
     return el('div', { class: 'parse-box' }, boxes);
   }
 
-  return { root, render };
+  return {
+    root,
+    render,
+    setParseBusy(busy: boolean) {
+      parseButton.disabled = busy;
+      parseButton.classList.toggle('is-busy', busy);
+      parseButton.textContent = busy ? '正在用 AI 理解指令…' : '解析导演指令';
+    },
+  };
 }
 
 /** 指令类型 → 中文标签。放在这里而不是 L3，因为它是**界面措辞**而非业务语义。 */
 function commandKindLabel(kind: EditCommand['kind']): string {
   switch (kind) {
+    case 'add-step': return '新增镜头';
     case 'move-step': return '调整位置';
     case 'delete-step': return '删除步骤';
     case 'duplicate-step': return '复制步骤';
     case 'set-intent': return '设置视觉意图';
     case 'set-narration': return '改写旁白';
     case 'set-duration': return '调整时长';
+    case 'set-transition': return '调整转场';
     case 'set-motion': return '设置运镜';
     case 'hide-components': return '隐藏构件';
     case 'keep-components': return '保留构件';

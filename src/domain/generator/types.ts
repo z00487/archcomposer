@@ -35,6 +35,10 @@ export interface GenerationRequest {
   modelPrefix: string;
   /** 模型展示标题（含形制/建筑名称），帮助大模型结合建筑背景策划分镜 */
   modelLabel?: string;
+  /** 讲解口吻（导游讲解 / 构造剖析 / 沉浸漫游） */
+  styleTone?: 'guide' | 'academic' | 'story';
+  /** 当前已有分镜摘要（供大模型参考衔接，不重复讲已有的） */
+  existingSteps?: Array<{ index: number; title: string; targetId: string; intentKind: IntentKind; narration: string }>;
 }
 
 /** 生成时可引用的构件（求解器的 `SceneComponent` 精简版，只留生成需要的字段）。 */
@@ -64,14 +68,20 @@ export interface DraftStep {
   durationMs: number;
   /** 镜头转场方式（可空）。由导演模式按步序与意图衔接自动编排。 */
   transition?: 'cut' | 'smooth';
-  /** 运镜角度（可空）。「全景环绕」这类镜头由生成器按知识点给出建议。 */
+  /** 运镜类型（可空）。支持 orbit / dolly / drift。 */
+  motionKind?: 'orbit' | 'dolly' | 'drift';
+  /** 运镜角度（可空）。「全景环绕」或「侧移视差」由生成器按知识点给出建议。 */
   motionDegrees?: number;
+  /** 推拉运镜的距离缩放比（可空，仅 dolly 使用）。 */
+  zoomRatio?: number;
   /** 这一步为什么被选中（供界面回显与论文记录，如「目标里提到了『斗拱』」） */
   reason: string;
 }
 
 export interface GenerationDraft {
   title: string;
+  /** AI 对用户核心诉求与导演策略的显式复述（需求对齐） */
+  planSummary?: string;
   steps: DraftStep[];
   /** 生成器的名字与版本，用于论文里区分「哪一版生成的」 */
   generator: string;

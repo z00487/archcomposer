@@ -1574,6 +1574,24 @@ input[type=range]:disabled { opacity: .45; cursor: not-allowed }
 
 /* 草稿卡：一眼看清「生成了什么」——步数、意图、时长、运镜 */
 .gen-draft:empty { display: none }
+.studio-tone-select {
+  border: 1px solid #d5dfe8;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: #354a5f;
+  background: var(--surface);
+}
+.draft-plan-summary {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #eff6ff;
+  border: 1px solid #cfe2f7;
+  color: #24486f;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
 .draft-box {
   margin-top: 12px;
   border: 1px solid var(--line);

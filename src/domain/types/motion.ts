@@ -19,18 +19,24 @@ import type { Vec3 } from './geometry.ts';
 export const MotionKind = {
   /** 环绕：绕一个枢轴在水平面内旋转 */
   Orbit: 'orbit',
+  /** 推拉：沿当前视线方向缓慢推进（zoomRatio < 1）或拉远（zoomRatio > 1） */
+  Dolly: 'dolly',
+  /** 漂移：小角度柔和侧移视差，营造纪录片呼吸感 */
+  Drift: 'drift',
 } as const;
 export type MotionKind = (typeof MotionKind)[keyof typeof MotionKind];
 
 export const MOTION_KIND_LABELS: Record<MotionKind, string> = {
   orbit: '环绕',
+  dolly: '推拉',
+  drift: '侧移视差',
 };
 
 export interface CameraMotion {
   kind: MotionKind;
   /**
-   * 环绕角度（度）。正数 = 俯视时顺时针（从东侧往南侧走），负数 = 逆时针。
-   * 常用值：360（全景环绕一周）、180（半周，展示两个立面）、-90（转到侧面）。
+   * 环绕/侧移角度（度）。正数 = 俯视时顺时针（从东侧往南侧走），负数 = 逆时针。
+   * 对 `dolly` 为 0。
    */
   degrees: number;
   /**
@@ -38,10 +44,20 @@ export interface CameraMotion {
    * 也是重定向后仍然正确的选择（换目标后枢轴自动跟着换）。
    */
   pivot: Vec3 | null;
+  /** 仅 `dolly` 使用的距离缩放比（`< 1` 推近特写，`> 1` 拉远揭示，默认 0.84）。 */
+  zoomRatio?: number;
 }
 
 /** 运镜的用户可读描述，如「环绕一周（360°）」。 */
 export function describeMotion(motion: CameraMotion): string {
+  if (motion.kind === MotionKind.Dolly) {
+    const ratio = motion.zoomRatio ?? 0.84;
+    return ratio <= 1 ? `缓慢推近特写（×${ratio.toFixed(2)}）` : `缓慢拉远揭示（×${ratio.toFixed(2)}）`;
+  }
+  if (motion.kind === MotionKind.Drift) {
+    const deg = Math.round(motion.degrees || 16);
+    return `柔和侧移视差（${deg}°）`;
+  }
   const deg = Math.round(motion.degrees);
   if (Math.abs(deg) === 360) return '环绕一周（360°）';
   if (Math.abs(deg) === 180) return '环绕半周（180°）';
@@ -51,14 +67,27 @@ export function describeMotion(motion: CameraMotion): string {
 }
 
 /** 预设：UI 下拉框的选项。 */
-export const MOTION_PRESETS: Array<{ degrees: number; label: string }> = [
-  { degrees: 360, label: '全景环绕一周 · 360°' },
-  { degrees: 180, label: '环绕半周 · 180°' },
-  { degrees: 90, label: '向右环绕 90°' },
-  { degrees: -180, label: '反向环绕半周 · -180°' },
+export const MOTION_PRESETS: Array<{ kind: MotionKind; degrees: number; zoomRatio?: number; label: string }> = [
+  { kind: 'orbit', degrees: 360, label: '全景环绕一周 · 360°' },
+  { kind: 'orbit', degrees: 180, label: '环绕半周 · 180°' },
+  { kind: 'orbit', degrees: 90, label: '向右环绕 90°' },
+  { kind: 'orbit', degrees: -180, label: '反向环绕半周 · -180°' },
+  { kind: 'dolly', degrees: 0, zoomRatio: 0.84, label: '缓慢推近特写 · Dolly In' },
+  { kind: 'dolly', degrees: 0, zoomRatio: 1.22, label: '拉远揭示全局 · Dolly Out' },
+  { kind: 'drift', degrees: 16, label: '柔和侧移视差 · Drift 16°' },
 ];
 
 /** 构造一个环绕运镜。 */
 export function orbitMotion(degrees: number, pivot: Vec3 | null = null): CameraMotion {
   return { kind: MotionKind.Orbit, degrees, pivot };
+}
+
+/** 构造一个推拉运镜。 */
+export function dollyMotion(zoomRatio = 0.84, pivot: Vec3 | null = null): CameraMotion {
+  return { kind: MotionKind.Dolly, degrees: 0, pivot, zoomRatio };
+}
+
+/** 构造一个柔和侧移视差运镜。 */
+export function driftMotion(degrees = 16, pivot: Vec3 | null = null): CameraMotion {
+  return { kind: MotionKind.Drift, degrees, pivot };
 }

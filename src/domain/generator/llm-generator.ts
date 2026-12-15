@@ -35,6 +35,21 @@ import { INTENT_LABELS } from '../types/intent.ts';
 import type { IntentKind } from '../types/intent.ts';
 import { KIND_LABELS } from '../types/vocabulary.ts';
 
+export interface LlmToolDefinition {
+  type: 'function';
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
+}
+
+export interface LlmToolCall {
+  id?: string;
+  name: string;
+  arguments: string;
+}
+
 /** 一次对话补全的请求（与厂商无关的最小形状）。 */
 export interface CompletionRequest {
   /** 系统提示词 */
@@ -43,11 +58,17 @@ export interface CompletionRequest {
   user: string;
   /** 期望是 JSON */
   jsonMode: boolean;
+  /** OpenAI 兼容 Structured Tool Calling 工具清单（可选） */
+  tools?: LlmToolDefinition[];
+  /** 工具选择策略（可选） */
+  toolChoice?: 'auto' | 'none' | { type: 'function'; function: { name: string } };
 }
 
 export interface CompletionResult {
   ok: boolean;
   text: string;
+  /** 模型通过 Structured Tool Calling 返回的函数调用（可选） */
+  toolCalls?: LlmToolCall[];
   /** 失败原因（网络、HTTP 状态、超时），供 UI 如实显示 */
   error?: string;
   /** 实际使用的模型名，供论文记录 */
@@ -143,12 +164,16 @@ export function buildSystemPrompt(): string {
     '   - KEEP_CONTEXT（保留结构上下文）：用于讲解某部分与周边建筑立面、庭院环境的关系（单目标）。',
     '   - REVEAL_RELATION（揭示构件关系）：仅当讲解两个**不同**构件的承托、对比或空间衔接时使用，**必须同时填写不同的 targetId 与 partnerId**；如果只讲一个构件，禁止使用 REVEAL_RELATION！',
     '   - REDUCE_OCCLUSION（减少遮挡）：用于透视、看内部结构、或容易被外墙/廊柱遮挡的室内/深层构件，求解器会自动半透明化遮挡物。',
-    '5. 每步必须给出转场方式 transition（只能为 "smooth" 或 "cut"）：第 1 步或跨度较大的结构跳转用 "cut"，进出全景概览（SHOW_OVERVIEW）与相邻部位递进用 "smooth"。',
-    '6. 每步的 narration 是一句可直接朗读的中文解说旁白（20~60 字），紧扣目标构件真实特征，不要写「本步」「该构件」这类僵硬指代。',
-    '7. 只输出纯 JSON，不要任何解释文字或 Markdown 代码块。',
+    '5. 每步必须给出转场方式 transition（只能为 "smooth" 或 "cut"）与自然运镜 motionKind（"orbit" 环绕 / "dolly" 缓推缓拉 / "drift" 侧移视差 / null）：',
+    '   - SHOW_OVERVIEW 建议配 "motionKind":"orbit"（motionDegrees 为 180 或 360）；',
+    '   - EMPHASIZE / REDUCE_OCCLUSION 建议配 "motionKind":"dolly"（zoomRatio 0.84 缓慢推进特写）；',
+    '   - KEEP_CONTEXT / REVEAL_RELATION 建议配 "motionKind":"drift"（motionDegrees 14~18）。',
+    '6. 务必在 planSummary 里用 1~2 句话明确复述你理解到的用户诉求（重点构件、受众口吻、节奏时长与运镜安排），做到需求先对齐再出镜。',
+    '7. 每步的 narration 是像真人建筑讲解员面对观众说出的自然口语旁白（25~65 字，富有画面引导感，如「大家抬头看……」），不要写「本步」「该构件」这类百科词条腔。',
+    '8. 只输出纯 JSON，不要任何解释文字或 Markdown 代码块。',
     '',
     'JSON 结构：',
-    '{"title":"分镜标题","steps":[{"title":"步骤名","narration":"旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"motionDegrees":0,"transition":"smooth|cut","sources":["K-05"]}]}',
+    '{"title":"分镜标题","planSummary":"需求理解与导演编排思路（1~2句）","steps":[{"title":"步骤名","narration":"口语解说旁白","targetId":"构件ID","partnerId":"仅 REVEAL_RELATION 时必填的第二构件ID，否则省略或 null","intentKind":"EMPHASIZE","durationMs":4500,"transition":"smooth|cut","motionKind":"orbit|dolly|drift|null","motionDegrees":0,"zoomRatio":0.84,"sources":["K-05"]}]}',
   ].join('\n');
 }
 
@@ -190,6 +215,12 @@ function retrieveForRequest(request: GenerationRequest): RetrievedKnowledge[] {
   );
 }
 
+const TONE_DESCRIPTIONS: Record<NonNullable<GenerationRequest['styleTone']>, string> = {
+  guide: '现场导游讲解（亲切口语、移步换景、通俗有画面感）',
+  academic: '建筑构造剖析（注重受力传力路径与传统营建法式术语）',
+  story: '沉浸空间漫游（舒缓纪录片质感、讲究光影轮廓与空间叙事节奏）',
+};
+
 /** 用户提示词。 */
 export function buildUserPrompt(request: GenerationRequest): string {
   const plannedNames = planKnowledge(request.goal).map((e) => e.name);
@@ -201,13 +232,25 @@ export function buildUserPrompt(request: GenerationRequest): string {
         ...retrieved.map((r) => `- [${r.doc.id}] ${r.doc.title}：${r.doc.text}`),
       ]
     : [];
+  const existingLines =
+    request.existingSteps && request.existingSteps.length > 0
+      ? [
+          '',
+          '当前已有分镜（新生成的镜头将追加在其后，注意衔接与避免重复）：',
+          ...request.existingSteps.map(
+            (s) => `- 第 ${s.index} 步「${s.title}」目标=${s.targetId} 意图=${s.intentKind}`,
+          ),
+        ]
+      : [];
 
   return [
     ...(request.modelLabel ? [`当前建筑场景：${request.modelLabel}`] : []),
     `讲解目标：${request.goal || '（未填写，请自行组织一段完整的建筑讲解）'}`,
     `观众：${request.audience || '一般观众'}`,
+    `讲解口吻：${TONE_DESCRIPTIONS[request.styleTone ?? 'guide']}`,
     `目标总时长：${request.targetDurationMs ? `${Math.round(request.targetDurationMs / 1000)} 秒` : '（未指定，请按知识点数量估算）'}`,
     `建议知识点与顺序（离线知识表命中）：${plannedNames.join(' → ')}`,
+    ...existingLines,
     ...ragLines,
     '',
     '可用构件清单（格式：ID ｜ 类型 ｜ 名称 ｜ 层级与尺度）：',
@@ -337,6 +380,20 @@ export function normalizeDraft(
         ? s.motionDegrees
         : undefined;
 
+    const rawMotionKind = typeof s.motionKind === 'string' ? s.motionKind.toLowerCase() : '';
+    const motionKind: DraftStep['motionKind'] =
+      rawMotionKind === 'orbit' || rawMotionKind === 'dolly' || rawMotionKind === 'drift'
+        ? rawMotionKind
+        : motionDegrees !== undefined
+          ? 'orbit'
+          : undefined;
+    const zoomRatio =
+      motionKind === 'dolly' && typeof s.zoomRatio === 'number' && Number.isFinite(s.zoomRatio) && s.zoomRatio > 0
+        ? Math.min(1.5, Math.max(0.6, s.zoomRatio))
+        : motionKind === 'dolly'
+          ? 0.84
+          : undefined;
+
     const transition =
       s.transition === 'cut' || s.transition === 'smooth' ? s.transition : undefined;
 
@@ -368,7 +425,9 @@ export function normalizeDraft(
       intentKind: intentKind as IntentKind,
       durationMs,
       transition,
+      motionKind,
       motionDegrees,
+      zoomRatio,
       reason: `由大语言模型根据讲解目标生成${sourceSuffix}`,
     });
   }
@@ -380,8 +439,26 @@ export function normalizeDraft(
     }
   }
 
+  // 目标总时长偏差超过 25% 时按比例微调（每步夹在 2.5s~15s，保证节奏从容）
+  if (request.targetDurationMs && steps.length > 0) {
+    const rawTotal = steps.reduce((sum, st) => sum + st.durationMs, 0);
+    if (rawTotal > 0 && Math.abs(rawTotal - request.targetDurationMs) / request.targetDurationMs > 0.25) {
+      const ratio = request.targetDurationMs / rawTotal;
+      for (const st of steps) {
+        st.durationMs = Math.round(Math.min(15000, Math.max(2500, st.durationMs * ratio)));
+      }
+      notes.push(`已按目标总时长（${Math.round(request.targetDurationMs / 1000)} 秒）校准各步节奏`);
+    }
+  }
+
+  const planSummary =
+    typeof obj.planSummary === 'string' && obj.planSummary.trim()
+      ? obj.planSummary.trim()
+      : undefined;
+
   return {
     title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : deriveTitle(request.goal),
+    ...(planSummary ? { planSummary } : {}),
     steps,
     generator: generatorName,
     notes,

@@ -52,6 +52,7 @@ import {
 } from './domain/naming/naming.ts';
 import { orbitMotion } from './domain/types/motion.ts';
 import { parseEditInstruction } from './domain/language/instructions.ts';
+import { parseEditWithLlm } from './domain/language/llm-editor.ts';
 import { diagnoseFeedback } from './domain/language/feedback.ts';
 import {
   builtinById,
@@ -75,7 +76,7 @@ import { createPlaybackController } from './app/playback/playback.ts';
 import { downloadStoryboard, readStoryboardFile, loadExampleStoryboard, estimateSize } from './app/io/io.ts';
 import { generateDraft } from './app/generate/generate.ts';
 import { loadLlmSettings, saveLlmSettings } from './app/llm/settings-store.ts';
-import { DEFAULT_LLM_SETTINGS, probeLlmProxy } from './app/llm/client.ts';
+import { createLlmComplete, DEFAULT_LLM_SETTINGS, probeLlmProxy } from './app/llm/client.ts';
 
 // L5
 import { byId, fill } from './ui/components/dom.ts';
@@ -597,6 +598,14 @@ const studioPanel = createStudioPanel({
       scene: () => stores.scene.get().summary,
       settings: () => stores.settings.get().llm,
       modelLabel: () => stores.model.get().label,
+      existingSteps: () =>
+        stores.storyboard.get().storyboard.steps.map((st, idx) => ({
+          index: idx + 1,
+          title: st.title,
+          targetId: st.target.form === 'single' ? st.target.component.id : st.target.from.id,
+          intentKind: st.intent?.kind ?? 'EMPHASIZE',
+          narration: st.narration,
+        })),
     })
       .then((outcome) => {
         stores.generation.set(() => ({
@@ -637,14 +646,38 @@ const studioPanel = createStudioPanel({
   },
 
   onParseInstruction: (text) => {
-    const parsed = parseEditInstruction(text, {
+    const parseContext = {
       scene: stores.scene.get().summary,
       storyboard: stores.storyboard.get().storyboard,
       activeStepId: stores.storyboard.get().activeStepId,
-      labelOf: (id) => currentLabelOf(id),
-    });
-    stores.language.set((s) => ({ ...s, parsed, outcomes: [] }));
-    refreshAll();
+      labelOf: (id: string) => currentLabelOf(id),
+    };
+    const useAi = Boolean(studioPanel.isUseLlmEnabled?.());
+    if (!useAi) {
+      const parsed = parseEditInstruction(text, parseContext);
+      stores.language.set((s) => ({ ...s, parsed, outcomes: [] }));
+      refreshAll();
+      return;
+    }
+
+    studioPanel.setParseBusy?.(true);
+    const complete = createLlmComplete(() => stores.settings.get().llm);
+    void parseEditWithLlm(text, parseContext, complete, {
+      selectedComponentId: stores.selection.get().selectedId,
+      modelLabel: stores.model.get().label,
+    })
+      .then((parsed) => {
+        stores.language.set((s) => ({ ...s, parsed, outcomes: [] }));
+        refreshAll();
+      })
+      .catch(() => {
+        const fallback = parseEditInstruction(text, parseContext);
+        stores.language.set((s) => ({ ...s, parsed: fallback, outcomes: [] }));
+        refreshAll();
+      })
+      .finally(() => {
+        studioPanel.setParseBusy?.(false);
+      });
   },
 
   onApplyParsed: () => {
@@ -1870,6 +1903,7 @@ void probeLlmProxy(stores.settings.get().llm.endpoint).then((result) => {
     proxyUpstream: result.upstream,
     proxyDefaultModel: result.defaultModel,
   }));
+  if (result.hasServerKey) studioPanel.setUseLlmDefault?.(true);
   settingsPanel.render();
 });
 
