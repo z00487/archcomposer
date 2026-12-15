@@ -10,7 +10,7 @@
  * 拼一个对象塞进 Store。这样「改目标必标 stale」「求解失败不写劣质结果」这类
  * 不变量才有地方保证。
  */
-import type { AppStores } from '../stores/stores.ts';
+import type { AppStores, StoryboardStore } from '../stores/stores.ts';
 import type { SolverRegistry } from '../../domain/solver/registry.ts';
 import type { EffectManager } from '../../runtime/effects/effects.ts';
 import type { ComponentId, ComponentSemantics } from '../../domain/types/component.ts';
@@ -101,6 +101,86 @@ export function stepSummaries(ctx: CommandContext): Array<{ step: StoryboardStep
   }));
 }
 
+// ── 撤销 / 重做历史栈（挂载在 Store 实例上，不改动 Store 数据契约） ──
+
+const MAX_HISTORY = 30;
+const HISTORY = new WeakMap<StoryboardStore, { past: Storyboard[]; future: Storyboard[] }>();
+const SUPPRESS_HISTORY = new WeakSet<StoryboardStore>();
+
+function getHistory(store: StoryboardStore): { past: Storyboard[]; future: Storyboard[] } {
+  let entry = HISTORY.get(store);
+  if (!entry) {
+    entry = { past: [], future: [] };
+    HISTORY.set(store, entry);
+  }
+  return entry;
+}
+
+function cloneStoryboard(sb: Storyboard): Storyboard {
+  return JSON.parse(JSON.stringify(sb)) as Storyboard;
+}
+
+function recordHistory(ctx: CommandContext): void {
+  if (SUPPRESS_HISTORY.has(ctx.stores.storyboard)) return;
+  const h = getHistory(ctx.stores.storyboard);
+  h.past.push(cloneStoryboard(currentStoryboard(ctx)));
+  if (h.past.length > MAX_HISTORY) h.past.shift();
+  h.future = [];
+}
+
+function withHistoryBatch<T>(ctx: CommandContext, fn: () => T): T {
+  const alreadySuppressed = SUPPRESS_HISTORY.has(ctx.stores.storyboard);
+  if (!alreadySuppressed) {
+    recordHistory(ctx);
+    SUPPRESS_HISTORY.add(ctx.stores.storyboard);
+  }
+  try {
+    return fn();
+  } finally {
+    if (!alreadySuppressed) {
+      SUPPRESS_HISTORY.delete(ctx.stores.storyboard);
+    }
+  }
+}
+
+export function canUndoStoryboard(ctx: CommandContext): boolean {
+  return getHistory(ctx.stores.storyboard).past.length > 0;
+}
+
+export function canRedoStoryboard(ctx: CommandContext): boolean {
+  return getHistory(ctx.stores.storyboard).future.length > 0;
+}
+
+export function undoStoryboard(ctx: CommandContext): boolean {
+  const h = getHistory(ctx.stores.storyboard);
+  const prev = h.past.pop();
+  if (!prev) return false;
+  h.future.push(cloneStoryboard(currentStoryboard(ctx)));
+  const curActive = ctx.stores.storyboard.get().activeStepId;
+  const nextActive = curActive && findStep(prev, curActive) ? curActive : (prev.steps[0]?.id ?? null);
+  ctx.stores.storyboard.set((s) => ({ ...s, storyboard: prev, activeStepId: nextActive }));
+  ctx.toast('已撤销上一步编辑');
+  return true;
+}
+
+export function redoStoryboard(ctx: CommandContext): boolean {
+  const h = getHistory(ctx.stores.storyboard);
+  const next = h.future.pop();
+  if (!next) return false;
+  h.past.push(cloneStoryboard(currentStoryboard(ctx)));
+  const curActive = ctx.stores.storyboard.get().activeStepId;
+  const nextActive = curActive && findStep(next, curActive) ? curActive : (next.steps[0]?.id ?? null);
+  ctx.stores.storyboard.set((s) => ({ ...s, storyboard: next, activeStepId: nextActive }));
+  ctx.toast('已重做编辑');
+  return true;
+}
+
+/** 按旁白中文字符长度估算合理的讲解时长（约 4.2 字/秒 + 转场余量，限 3.5~20 秒）。 */
+export function estimateNarrationDurationMs(narration: string): number {
+  const len = narration.trim().length;
+  return Math.max(3500, Math.min(20000, Math.round(len * 240 + 1400)));
+}
+
 // ── 步骤的增删改（FR-8）────────────────────────────────────────
 
 /**
@@ -122,6 +202,7 @@ export function addStepFromSelection(ctx: CommandContext, intent?: VisualIntent 
     return null;
   }
 
+  recordHistory(ctx);
   const step = createStep(target, `讲解 ${ctx.labelOf(selected)}`);
   const withIntent = intent
     ? { ...step, intent, solve: 'stale' as const, solveNote: '意图已确定，等待求解机位' }
@@ -135,6 +216,19 @@ export function addStepFromSelection(ctx: CommandContext, intent?: VisualIntent 
 }
 
 /**
+ * 1A 一键新建并按「强调目标」意图就地求解（把 5~6 步操作压缩为 1 次点击）。
+ */
+export function addStepAndSolve(ctx: CommandContext): string | null {
+  return withHistoryBatch(ctx, () => {
+    const id = addStepFromSelection(ctx);
+    if (!id) return null;
+    setManualIntent(ctx, id, IntentKindEnum.Emphasize);
+    solveStep(ctx, id);
+    return id;
+  });
+}
+
+/**
  * 把「当前视口机位与视觉效果」直接记入新步骤（L4 唯一写入口，替代面板层绕过命令直接写 Store）。
  */
 export function commitCurrentViewToStep(
@@ -142,23 +236,51 @@ export function commitCurrentViewToStep(
   pose: Pose,
   capturedEffects: VisualEffects,
 ): string | null {
-  const stepId = addStepFromSelection(ctx);
-  if (!stepId) return null;
+  return withHistoryBatch(ctx, () => {
+    const stepId = addStepFromSelection(ctx);
+    if (!stepId) return null;
 
+    const sb = currentStoryboard(ctx);
+    const next = updateStep(sb, stepId, (step) => ({
+      ...step,
+      effects: cloneEffects(capturedEffects),
+      camera: clonePose(pose),
+      solve: 'solved' as const,
+      solveNote: '机位与视觉状态来自当前视口',
+    }));
+    ctx.stores.storyboard.set((s) => ({ ...s, storyboard: next, activeStepId: stepId }));
+    ctx.toast('已把当前视觉状态记入新步骤');
+    return stepId;
+  });
+}
+
+/**
+ * 用当前手动调整的视口机位与视觉效果更新已有步骤（不改目标与意图）。
+ */
+export function updateStepCameraFromCurrent(
+  ctx: CommandContext,
+  stepId: string,
+  pose: Pose,
+  capturedEffects: VisualEffects,
+): boolean {
   const sb = currentStoryboard(ctx);
-  const next = updateStep(sb, stepId, (step) => ({
-    ...step,
-    effects: cloneEffects(capturedEffects),
+  const step = findStep(sb, stepId);
+  if (!step) return false;
+  recordHistory(ctx);
+  const next = updateStep(sb, stepId, (s) => ({
+    ...s,
     camera: clonePose(pose),
+    effects: cloneEffects(capturedEffects),
     solve: 'solved' as const,
-    solveNote: '机位与视觉状态来自当前视口',
+    solveNote: '已更新为当前手动机位',
   }));
-  ctx.stores.storyboard.set((s) => ({ ...s, storyboard: next, activeStepId: stepId }));
-  ctx.toast('已把当前视觉状态记入新步骤');
-  return stepId;
+  ctx.stores.storyboard.set((s) => ({ ...s, storyboard: next }));
+  ctx.toast(`已用当前视角更新「${step.title}」`);
+  return true;
 }
 
 export function deleteStep(ctx: CommandContext, stepId: string): void {
+  recordHistory(ctx);
   const sb = currentStoryboard(ctx);
   const next = removeStep(sb, stepId);
   const active = ctx.stores.storyboard.get().activeStepId;
@@ -170,12 +292,14 @@ export function deleteStep(ctx: CommandContext, stepId: string): void {
 }
 
 export function duplicateStep(ctx: CommandContext, stepId: string): void {
+  recordHistory(ctx);
   const sb = currentStoryboard(ctx);
   ctx.stores.storyboard.set((s) => ({ ...s, storyboard: duplicateStepIn(sb, stepId) }));
   ctx.toast('已复制步骤');
 }
 
 export function moveStep(ctx: CommandContext, from: number, to: number): void {
+  recordHistory(ctx);
   const sb = currentStoryboard(ctx);
   ctx.stores.storyboard.set((s) => ({ ...s, storyboard: moveStepIn(sb, from, to) }));
 }
@@ -186,6 +310,7 @@ export function updateStepText(
   stepId: string,
   patch: { title?: string; narration?: string; durationMs?: number; transition?: StoryboardStep['transition'] },
 ): void {
+  recordHistory(ctx);
   const sb = currentStoryboard(ctx);
   const steps = sb.steps.map((s) => (s.id === stepId ? { ...s, ...patch } : s));
   ctx.stores.storyboard.set((s) => ({ ...s, storyboard: { ...sb, steps } }));
@@ -215,6 +340,7 @@ export function setStepMotion(ctx: CommandContext, stepId: string, motion: Camer
     return;
   }
 
+  recordHistory(ctx);
   const next = updateStep(sb, stepId, (s) => ({ ...s, motion }));
   ctx.stores.storyboard.set((state) => ({ ...state, storyboard: next }));
   ctx.toast(motion ? `已设置运镜：${describeMotion(motion)}` : '已清除这一步的运镜');
@@ -261,6 +387,7 @@ export function solveStep(ctx: CommandContext, stepId: string): boolean {
   const request = buildSolveRequest(ctx, step, intent);
   if (!request) return false;
 
+  recordHistory(ctx);
   const result = ctx.registry.solve(request);
   const note = result.ok
     ? `已求解，${describeFidelity(result.fidelity)}`
@@ -317,6 +444,7 @@ export function redirectStep(
 
   const warnings: string[] = [];
 
+  recordHistory(ctx);
   // ⑦ 先做「是否同类」的检查（放在最前，因为警告要随结果一起返回）。
   //    判定规则本身在领域层（checkKindChange），命令层只负责把它塞进返回值。
   const kindWarning = checkKindChange(step.target, newTarget);
@@ -468,6 +596,7 @@ export function acceptPrediction(
   };
 
   if (applyToStepId) {
+    recordHistory(ctx);
     const sb = currentStoryboard(ctx);
     const next = updateIntent(sb, applyToStepId, confirmed);
     ctx.stores.storyboard.set((s) => ({ ...s, storyboard: next }));
@@ -491,6 +620,7 @@ export function setManualIntent(ctx: CommandContext, stepId: string, kind: Visua
   const step = findStep(sb, stepId);
   if (!step) return;
 
+  recordHistory(ctx);
   const subjects = targetIds(step.target);
   const intent: VisualIntent = {
     id: makeId('intent'),
@@ -510,6 +640,7 @@ export function setManualIntent(ctx: CommandContext, stepId: string, kind: Visua
 
 /** 清除某步骤的意图（回到「未指定」）。 */
 export function clearIntent(ctx: CommandContext, stepId: string): void {
+  recordHistory(ctx);
   const sb = currentStoryboard(ctx);
   const next = updateStep(sb, stepId, (step) => ({
     ...step,
@@ -634,10 +765,11 @@ export function applyInstructions(
   context: { activeStepId: string | null },
 ): InstructionOutcome[] {
   const outcomes: InstructionOutcome[] = [];
-
-  for (const command of commands) {
-    outcomes.push(applyOne(ctx, command, context));
-  }
+  withHistoryBatch(ctx, () => {
+    for (const command of commands) {
+      outcomes.push(applyOne(ctx, command, context));
+    }
+  });
 
   const done = outcomes.filter((o) => o.ok).length;
   if (outcomes.length > 0) {
@@ -908,7 +1040,8 @@ export function adoptDraft(
     return { created: 0, skipped: 0, needsAttention: true, messages: ['场景尚未就绪'] };
   }
 
-  const sceneIds = new Set(scene.components.map((c) => c.id));
+  return withHistoryBatch(ctx, () => {
+    const sceneIds = new Set(scene.components.map((c) => c.id));
   const createdIds: string[] = [];
   let skipped = 0;
 
@@ -1049,11 +1182,12 @@ export function adoptDraft(
   if (skipped > 0) messages.push(`跳过 ${skipped} 步（见上方明细）`);
   if (draft.warnings.length > 0) messages.push(...draft.warnings);
 
-  ctx.toast(`已生成 ${createdIds.length} 步讲解草稿，${solved} 步已求解`);
-  return {
-    created: createdIds.length,
-    skipped,
-    needsAttention: skipped > 0 || failed > 0 || draft.warnings.length > 0,
-    messages,
-  };
+    ctx.toast(`已生成 ${createdIds.length} 步讲解草稿，${solved} 步已求解`);
+    return {
+      created: createdIds.length,
+      skipped,
+      needsAttention: skipped > 0 || failed > 0 || draft.warnings.length > 0,
+      messages,
+    };
+  });
 }

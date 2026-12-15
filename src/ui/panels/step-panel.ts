@@ -66,9 +66,18 @@ export interface StepPanelDeps {
   onSolveStep(id: string): void;
   onPreviewStep(id: string): void;
   onSetIntent(id: string, kind: string): void;
-  onUpdateText(id: string, patch: { title?: string; narration?: string; durationMs?: number }): void;
+  onUpdateText(id: string, patch: { title?: string; narration?: string; durationMs?: number; transition?: StoryboardStep['transition'] }): void;
   /** 设置运镜（degrees 为 null 表示改为静态镜头） */
   onSetMotion(id: string, degrees: number | null): void;
+  /** 用当前手动视角更新本步机位与特效（1A） */
+  onCaptureCamera?(id: string): void;
+  /** 按旁白字数自动估算本步时长（1A） */
+  onEstimateDuration?(id: string): void;
+  /** 撤销 / 重做（1A） */
+  onUndo?(): void;
+  onRedo?(): void;
+  canUndo?(): boolean;
+  canRedo?(): boolean;
   /** 候选替换列表 */
   candidates(id: string): ComponentId[];
   /** 失败详情（冲突 + 建议），由 L4 提供 */
@@ -98,28 +107,51 @@ type ExpandOverride = Map<string, boolean>;
 export function createStepPanel(deps: StepPanelDeps): StepPanel {
   const listHost = el('div', { class: 'step-list', id: 'step-list' });
   const statsLine = el('span', { class: 'step-stats', id: 'step-stats' });
-  const addButton = el('button', { class: 'apply-button', id: 'add-step', type: 'button', text: '＋ 用选中构件新建步骤' });
+  const undoButton = el('button', {
+    class: 'step-undo-btn',
+    id: 'step-undo',
+    type: 'button',
+    text: '↶ 撤销',
+    title: '撤销上一步编辑 (Ctrl+Z)',
+  }) as HTMLButtonElement;
+  const redoButton = el('button', {
+    class: 'step-undo-btn',
+    id: 'step-redo',
+    type: 'button',
+    text: '↷ 重做',
+    title: '重做编辑 (Ctrl+Y)',
+  }) as HTMLButtonElement;
+  const undoGroup = el('div', { class: 'step-undo-group' }, [undoButton, redoButton]);
+  const addButton = el('button', { class: 'apply-button', id: 'add-step', type: 'button', text: '＋ 选中构件一键建镜' });
 
   const root = el('section', { class: 'side-section step-section' }, [
     el('div', { class: 'section-title' }, [
       el('strong', { text: '分镜序列' }),
-      statsLine,
+      undoGroup,
     ]),
+    statsLine,
     addButton,
     listHost,
   ]);
 
   addButton.addEventListener('click', () => deps.onAddStep());
+  undoButton.addEventListener('click', () => deps.onUndo?.());
+  redoButton.addEventListener('click', () => deps.onRedo?.());
 
   /** 作者手动折叠/展开过哪些卡片。没有记录时用「是否当前步骤」作默认。 */
   const expandOverride: ExpandOverride = new Map();
   /** 上一次自动滚动到的步骤，用来判断「当前步骤变了没有」。 */
   let lastScrolledId: string | null = null;
+  let draggedIndex: number | null = null;
 
   function render(): void {
     const state = deps.storyboard.get();
     const steps = state.storyboard.steps;
     const activeId = state.activeStepId;
+
+    undoButton.disabled = !(deps.canUndo?.() ?? false);
+    redoButton.disabled = !(deps.canRedo?.() ?? false);
+    undoGroup.hidden = !deps.onUndo && !deps.onRedo;
 
     const counts: Record<SolveState, number> = { none: 0, solved: 0, stale: 0, failed: 0 };
     for (const s of steps) counts[s.solve] += 1;
@@ -268,24 +300,60 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
     narration.addEventListener('change', () => deps.onUpdateText(step.id, { narration: narration.value }));
     narration.addEventListener('click', (event) => event.stopPropagation());
 
-    // ── 时长 ──
+    // ── 时长（秒，0.5s 步进）──
+    const durationSec = Number((step.durationMs / 1000).toFixed(1));
     const duration = el('input', {
       class: 'step-duration',
       type: 'number',
-      min: 500,
-      max: 60000,
-      step: 500,
-      value: step.durationMs,
-      'aria-label': '时长（毫秒）',
+      min: 0.5,
+      max: 60,
+      step: 0.5,
+      value: durationSec,
+      'aria-label': '时长（秒）',
     }) as HTMLInputElement;
-    duration.addEventListener('change', () =>
-      deps.onUpdateText(step.id, { durationMs: Number(duration.value) }),
-    );
+    duration.addEventListener('change', () => {
+      const sec = Number(duration.value);
+      if (!Number.isFinite(sec) || sec <= 0) return;
+      deps.onUpdateText(step.id, { durationMs: Math.max(500, Math.round(sec * 1000)) });
+    });
     duration.addEventListener('click', (event) => event.stopPropagation());
 
-    const durationRow = el('div', { class: 'step-duration-row' }, [
-      el('label', { text: '时长(ms)' }),
+    const durationChildren: Node[] = [
+      el('label', { text: '时长(秒)' }),
       duration,
+    ];
+    if (deps.onEstimateDuration && step.narration.trim().length > 0) {
+      const estBtn = el('button', {
+        class: 'step-estimate-btn',
+        type: 'button',
+        text: '⏱ 按字数估算',
+        title: '按旁白字数（约 4 字/秒 + 转场缓冲）自动匹配时长',
+      });
+      estBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        deps.onEstimateDuration?.(step.id);
+      });
+      durationChildren.push(estBtn);
+    }
+    const durationRow = el('div', { class: 'step-duration-row' }, durationChildren);
+
+    // ── 转场方式 ──
+    const transitionSelect = el('select', { class: 'step-transition-select', 'aria-label': '转场方式' }) as HTMLSelectElement;
+    for (const opt of [
+      { value: 'smooth', label: '平滑运镜过渡' },
+      { value: 'cut', label: '直接瞬切' },
+    ] as const) {
+      const o = el('option', { value: opt.value, text: opt.label }) as HTMLOptionElement;
+      if (step.transition === opt.value) o.selected = true;
+      transitionSelect.append(o);
+    }
+    transitionSelect.addEventListener('change', () => {
+      deps.onUpdateText(step.id, { transition: transitionSelect.value as StoryboardStep['transition'] });
+    });
+    transitionSelect.addEventListener('click', (event) => event.stopPropagation());
+    const transitionRow = el('div', { class: 'step-transition-row' }, [
+      el('label', { text: '转场' }),
+      transitionSelect,
     ]);
 
     // ── 运镜（开题报告 §3.5、PPT 第 9 页的「全景环绕 · 360°」）──
@@ -398,20 +466,32 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       class: 'step-action danger',
       type: 'button',
       text: '✕ 删除',
-      title: '删除这一步（会先问一次）',
+      title: '删除这一步（可用 Ctrl+Z / 撤销恢复）',
     });
     deleteButton.addEventListener('click', (event) => {
       event.stopPropagation();
-      // 删除是不可撤销的：先确认。误点一下丢掉写好的旁白，比多点一次确认更糟。
-      if (!confirmDestructive(`删除第 ${index + 1} 步「${step.title}」？`)) return;
       deps.onDeleteStep(step.id);
     });
 
-    const actions = el('div', { class: 'step-actions' }, [
-      solveButton, redirectButton, previewButton, duplicateButton, upButton, downButton, deleteButton,
-    ]);
+    const actionNodes: Node[] = [solveButton, redirectButton, previewButton];
+    if (deps.onCaptureCamera) {
+      const captureBtn = el('button', {
+        class: 'step-action quiet',
+        type: 'button',
+        text: '📷 存当前视角',
+        title: '把三维视口里当前手动调好的视角与透明/高亮状态存入这一步',
+      });
+      captureBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        deps.onCaptureCamera?.(step.id);
+      });
+      actionNodes.push(captureBtn);
+    }
+    actionNodes.push(duplicateButton, upButton, downButton, deleteButton);
 
-    const children: Node[] = [header, summary, intentSelect, narration, durationRow, motionRow, actions];
+    const actions = el('div', { class: 'step-actions' }, actionNodes);
+
+    const children: Node[] = [header, summary, intentSelect, narration, durationRow, transitionRow, motionRow, actions];
     const failure = deps.failureInfo(step.id);
     if (failure) children.push(renderFailure(step, failure));
 
@@ -419,7 +499,43 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
       class: `step-row${active ? ' active' : ''}${expanded ? '' : ' is-collapsed'}`,
       'data-step-id': step.id,
       'data-solve': step.solve,
+      draggable: 'true',
+      title: '点击选中；拖动卡片可调整顺序',
     }, children);
+
+    row.addEventListener('dragstart', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.tagName === 'BUTTON')) {
+        event.preventDefault();
+        return;
+      }
+      draggedIndex = index;
+      row.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(index));
+      }
+    });
+    row.addEventListener('dragover', (event) => {
+      if (draggedIndex === null || draggedIndex === index) return;
+      event.preventDefault();
+      row.classList.add('is-drag-over');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+    row.addEventListener('drop', (event) => {
+      event.preventDefault();
+      row.classList.remove('is-drag-over');
+      if (draggedIndex !== null && draggedIndex !== index) {
+        const from = draggedIndex;
+        draggedIndex = null;
+        deps.onMoveStep(from, index);
+      }
+    });
+    row.addEventListener('dragend', () => {
+      draggedIndex = null;
+      row.classList.remove('is-dragging');
+      listHost.querySelectorAll('.is-drag-over').forEach((elNode) => elNode.classList.remove('is-drag-over'));
+    });
 
     row.addEventListener('click', () => deps.onSelectStep(step.id));
     return row;
@@ -490,23 +606,6 @@ export function createStepPanel(deps: StepPanelDeps): StepPanel {
   }
 
   return { root, render, revealActive };
-}
-
-/**
- * 破坏性操作的确认。
- *
- * 单独抽出来是为了**在测试环境里也能跑**：`window.confirm` 在 happy-dom 与
- * 无头浏览器里行为不一致（有的直接返回 false，有的抛异常）。这里明确成
- * 「拿不到 confirm 就当默认允许」——测试点删除按钮时不该被一个对话框卡住，
- * 而真实浏览器里 confirm 一定存在，作者该看到的确认一次都不会少。
- */
-function confirmDestructive(message: string): boolean {
-  try {
-    if (typeof window.confirm !== 'function') return true;
-    return window.confirm(message);
-  } catch {
-    return true;
-  }
 }
 
 /** CSS 属性选择器里的 id 转义：构件 id 含 `@` `/` `__` 等字符。 */

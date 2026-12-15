@@ -14,19 +14,26 @@
 import { describe, it, expect } from 'vitest';
 
 import {
+  addStepAndSolve,
   addStepFromSelection,
   buildSolveRequest,
   candidateCandidates,
+  canRedoStoryboard,
+  canUndoStoryboard,
   clearIntent,
   commitCurrentViewToStep,
   deleteStep,
   duplicateStep,
+  estimateNarrationDurationMs,
   finishDemo,
   redirectStep,
+  redoStoryboard,
   replaceWithSameKind,
   setManualIntent,
   solveStep,
   stepSummaries,
+  undoStoryboard,
+  updateStepCameraFromCurrent,
   updateStepText,
   validateCurrent,
   type CommandContext,
@@ -658,5 +665,69 @@ describe('命令层不依赖 three（约束 C-1 的可测性体现）', () => {
       provenance: { source: 'manual', confidence: 1, rationale: 'test', confirmedByUser: true },
     })!;
     expect(req.maxCandidates).toBeUndefined();
+  });
+});
+
+describe('1A 编辑提效：一键建镜、视角回写、旁白估算与撤销重做', () => {
+  it('addStepAndSolve 一次操作完成建镜 + 设意图 + 求解，且仅记一条撤销历史', () => {
+    const h = harness();
+    h.ctx.stores.selection.set((s) => ({ ...s, selectedId: 'hall@1/column_c__01' }));
+    const id = addStepAndSolve(h.ctx)!;
+    expect(id).toBeTruthy();
+    const step = stepOf(h, id);
+    expect(step.intent?.kind).toBe(IntentKind.Emphasize);
+    expect(step.solve).toBe('solved');
+    expect(step.camera).not.toBeNull();
+
+    expect(canUndoStoryboard(h.ctx)).toBe(true);
+    expect(undoStoryboard(h.ctx)).toBe(true);
+    expect(h.ctx.stores.storyboard.get().storyboard.steps).toHaveLength(0);
+    expect(canRedoStoryboard(h.ctx)).toBe(true);
+    expect(redoStoryboard(h.ctx)).toBe(true);
+    expect(h.ctx.stores.storyboard.get().storyboard.steps).toHaveLength(1);
+  });
+
+  it('deleteStep 与 updateStepText 支持撤销，且新编辑清空 redo 栈', () => {
+    const h = harness();
+    const id = solvedStep(h);
+    updateStepText(h.ctx, id, { title: '新标题', transition: 'cut', durationMs: 6500 });
+    expect(stepOf(h, id).title).toBe('新标题');
+    expect(stepOf(h, id).transition).toBe('cut');
+
+    deleteStep(h.ctx, id);
+    expect(h.ctx.stores.storyboard.get().storyboard.steps).toHaveLength(0);
+
+    undoStoryboard(h.ctx);
+    expect(h.ctx.stores.storyboard.get().storyboard.steps).toHaveLength(1);
+    expect(stepOf(h, id).title).toBe('新标题');
+    expect(canRedoStoryboard(h.ctx)).toBe(true);
+
+    // 新的修改必须清空 redo 栈
+    updateStepText(h.ctx, id, { title: '另一标题' });
+    expect(canRedoStoryboard(h.ctx)).toBe(false);
+  });
+
+  it('updateStepCameraFromCurrent 原位更新已有步骤的手动机位与视觉效果', () => {
+    const h = harness();
+    const id = solvedStep(h);
+    const customPose = {
+      position: [3, 4, 8] as [number, number, number],
+      quaternion: [0, 0, 0, 1] as [number, number, number, number],
+      fovY: Math.PI / 4,
+    };
+    const ok = updateStepCameraFromCurrent(h.ctx, id, customPose, {
+      highlight: ['hall@1/column_c__01'],
+      transparent: [{ id: 'hall@1/roof_front', opacity: 0.25 }],
+      hidden: [],
+    });
+    expect(ok).toBe(true);
+    expect(stepOf(h, id).camera?.position).toEqual([3, 4, 8]);
+    expect(stepOf(h, id).effects.transparent).toEqual([{ id: 'hall@1/roof_front', opacity: 0.25 }]);
+  });
+
+  it('estimateNarrationDurationMs 按字数给出 3.5~20 秒的合理时长', () => {
+    expect(estimateNarrationDurationMs('短句')).toBe(3500);
+    expect(estimateNarrationDurationMs('这是一段二十个字左右的古建讲解旁白内容。')).toBeGreaterThan(5000);
+    expect(estimateNarrationDurationMs('长'.repeat(200))).toBe(20000);
   });
 });

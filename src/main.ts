@@ -284,8 +284,12 @@ const stepPanel = createStepPanel({
   scene: stores.scene,
   labelOf: (id) => currentLabelOf(id),
   onAddStep: () => {
-    const stepId = cmd.addStepFromSelection(ctx);
-    if (stepId) refreshAll();
+    const stepId = cmd.addStepAndSolve(ctx);
+    if (stepId) {
+      const idx = stores.storyboard.get().storyboard.steps.findIndex((s) => s.id === stepId);
+      if (idx >= 0) playback.previewStep(idx);
+      refreshAll();
+    }
   },
   onDeleteStep: (id) => {
     cmd.deleteStep(ctx, id);
@@ -342,6 +346,27 @@ const stepPanel = createStepPanel({
     cmd.setStepMotion(ctx, id, degrees === null ? null : orbitMotion(degrees));
     refreshAll();
   },
+  onCaptureCamera: (id) => {
+    if (cmd.updateStepCameraFromCurrent(ctx, id, viewport.getPose(), effects.capture())) {
+      refreshAll();
+    }
+  },
+  onEstimateDuration: (id) => {
+    const step = stores.storyboard.get().storyboard.steps.find((s) => s.id === id);
+    if (!step) return;
+    const ms = cmd.estimateNarrationDurationMs(step.narration);
+    cmd.updateStepText(ctx, id, { durationMs: ms });
+    toast(`已按旁白字数设定时长为 ${(ms / 1000).toFixed(1)} 秒`, 'ok');
+    refreshAll();
+  },
+  onUndo: () => {
+    if (cmd.undoStoryboard(ctx)) refreshAll();
+  },
+  onRedo: () => {
+    if (cmd.redoStoryboard(ctx)) refreshAll();
+  },
+  canUndo: () => cmd.canUndoStoryboard(ctx),
+  canRedo: () => cmd.canRedoStoryboard(ctx),
   candidates: (id) => cmd.candidateCandidates(ctx, id),
   failureInfo: (id) => failureInfoOf(id),
 });
@@ -506,6 +531,8 @@ const timeline = createTimeline({
     refreshAll();
   },
   onSeek: (index) => {
+    const step = stores.storyboard.get().storyboard.steps[index];
+    if (step) cmd.setActiveStep(ctx, step.id);
     playback.previewStep(index);
     refreshAll();
   },
@@ -1561,8 +1588,12 @@ xrayCheckbox.addEventListener('change', () => {
 byId<HTMLButtonElement>('hud-highlight').addEventListener('click', () => inspectorDeps.onToggleHighlight());
 byId<HTMLButtonElement>('hud-hide').addEventListener('click', () => inspectorDeps.onToggleVisible());
 byId<HTMLButtonElement>('hud-add-step').addEventListener('click', () => {
-  const stepId = cmd.addStepFromSelection(ctx);
-  if (stepId) refreshAll();
+  const stepId = cmd.addStepAndSolve(ctx);
+  if (stepId) {
+    const idx = stores.storyboard.get().storyboard.steps.findIndex((s) => s.id === stepId);
+    if (idx >= 0) playback.previewStep(idx);
+    refreshAll();
+  }
 });
 
 // 视口直接拖放外部模型（支持同时拖入 .obj + _label.json）
@@ -1616,6 +1647,19 @@ window.addEventListener('keydown', (event) => {
     (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
   ) {
     return;
+  }
+  if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+    const key = event.key.toLowerCase();
+    if (key === 'z' && !event.shiftKey) {
+      event.preventDefault();
+      if (cmd.undoStoryboard(ctx)) refreshAll();
+      return;
+    }
+    if (key === 'y' || (key === 'z' && event.shiftKey)) {
+      event.preventDefault();
+      if (cmd.redoStoryboard(ctx)) refreshAll();
+      return;
+    }
   }
   if (event.code === 'Space') {
     event.preventDefault();

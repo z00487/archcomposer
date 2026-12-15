@@ -986,8 +986,47 @@ input[type=range]:disabled { opacity: .45; cursor: not-allowed }
 .step-row.is-collapsed > .step-intent-select,
 .step-row.is-collapsed > .step-narration,
 .step-row.is-collapsed > .step-duration-row,
+.step-row.is-collapsed > .step-transition-row,
 .step-row.is-collapsed > .step-motion-row,
 .step-row.is-collapsed > .step-actions { display: none }
+.step-row.is-dragging { opacity: 0.55 }
+.step-row.is-drag-over { border-color: var(--accent-strong); box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25) }
+.step-undo-group { display: inline-flex; gap: 4px }
+.step-undo-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: #506273;
+  cursor: pointer;
+}
+.step-undo-btn:hover:not(:disabled) { border-color: var(--border-strong); color: #2d4256 }
+.step-undo-btn:disabled { opacity: 0.4; cursor: not-allowed }
+.step-estimate-btn {
+  border: 1px solid #d9e2ea;
+  background: #f6f9fc;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: var(--fs-2xs);
+  color: #3b556e;
+  cursor: pointer;
+}
+.step-estimate-btn:hover { background: #ebf2f8; border-color: #b7c9d9 }
+.step-transition-row { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: #8795a2 }
+.step-transition-select {
+  flex: 1;
+  border: 1px solid #e4eaef;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: #3b5064;
+  background: var(--surface);
+}
 .step-row.is-collapsed { gap: 5px; padding: 10px 12px }
 .step-row.is-collapsed > .step-summary { color: var(--ink-5) }
 
