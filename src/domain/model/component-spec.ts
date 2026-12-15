@@ -122,7 +122,13 @@ export type MaterialKey =
   /** 哥特彩绘玫瑰花窗与尖拱彩窗 */
   | 'stainedGlass'
   /** 古铜 / 青铜装饰与尖顶 */
-  | 'bronze';
+  | 'bronze'
+  /** 宫廷和玺彩画额枋（青绿/石青/沥粉贴金） */
+  | 'paintedArchitrave'
+  /** 汉白玉浮雕云纹石雕（须弥座束腰 / 丹陛御路） */
+  | 'carvedMarble'
+  /** 宫廷朱红大漆高光（重檐朱漆金柱） */
+  | 'vermilionLacquer';
 
 /** 一个生成出来的构件 */
 export interface GeneratedComponent {

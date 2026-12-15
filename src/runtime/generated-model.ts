@@ -127,55 +127,76 @@ function glazedTileTextures(
   bumpMap: THREE.CanvasTexture | null;
   roughnessMap: THREE.CanvasTexture | null;
 } {
-  const map = makeProceduralTexture(256, 4, 3, true, (ctx, s) => {
+  const map = makeProceduralTexture(512, 4, 3, true, (ctx, s) => {
     ctx.fillStyle = bodyHex;
     ctx.fillRect(0, 0, s, s);
-    const cols = 10;
+    const cols = 12;
     const cw = s / cols;
     for (let i = 0; i < cols; i += 1) {
       const x = i * cw;
       const grad = ctx.createLinearGradient(x, 0, x + cw, 0);
       grad.addColorStop(0, grooveHex);
-      grad.addColorStop(0.18, bodyHex);
-      grad.addColorStop(0.5, highlightHex);
-      grad.addColorStop(0.82, bodyHex);
+      grad.addColorStop(0.14, bodyHex);
+      grad.addColorStop(0.46, highlightHex);
+      grad.addColorStop(0.56, highlightHex);
+      grad.addColorStop(0.86, bodyHex);
       grad.addColorStop(1, grooveHex);
       ctx.fillStyle = grad;
       ctx.fillRect(x, 0, cw, s);
     }
     // 叠瓦横向阴影节律（瓦垄重叠台阶）
-    const rows = 8;
+    const rows = 10;
     const rh = s / rows;
     for (let r = 0; r < rows; r += 1) {
       const y = r * rh;
       const rGrad = ctx.createLinearGradient(0, y, 0, y + rh);
-      rGrad.addColorStop(0, 'rgba(0,0,0,0.22)');
-      rGrad.addColorStop(0.18, 'rgba(0,0,0,0)');
-      rGrad.addColorStop(0.85, glazed ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.02)');
-      rGrad.addColorStop(1, 'rgba(0,0,0,0.12)');
+      rGrad.addColorStop(0, 'rgba(0,0,0,0.28)');
+      rGrad.addColorStop(0.16, 'rgba(0,0,0,0)');
+      rGrad.addColorStop(0.84, glazed ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.03)');
+      rGrad.addColorStop(1, 'rgba(0,0,0,0.16)');
       ctx.fillStyle = rGrad;
       ctx.fillRect(0, y, s, rh);
     }
+    // 底缘檐口瓦当与滴水饰带
+    const dripY = s - rh * 0.55;
+    for (let i = 0; i < cols; i += 1) {
+      const cx = (i + 0.5) * cw;
+      ctx.fillStyle = highlightHex;
+      ctx.beginPath();
+      ctx.arc(cx, dripY + rh * 0.16, cw * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = grooveHex;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // 滴水三角牙
+      ctx.fillStyle = bodyHex;
+      ctx.beginPath();
+      ctx.moveTo(cx - cw * 0.24, dripY + rh * 0.28);
+      ctx.lineTo(cx, s - 2);
+      ctx.lineTo(cx + cw * 0.24, dripY + rh * 0.28);
+      ctx.closePath();
+      ctx.fill();
+    }
   });
 
-  const bumpMap = makeProceduralTexture(256, 4, 3, false, (ctx, s) => {
+  const bumpMap = makeProceduralTexture(512, 4, 3, false, (ctx, s) => {
     ctx.fillStyle = '#808080';
     ctx.fillRect(0, 0, s, s);
-    const cols = 10;
+    const cols = 12;
     const cw = s / cols;
     for (let i = 0; i < cols; i += 1) {
       const x = i * cw;
       const grad = ctx.createLinearGradient(x, 0, x + cw, 0);
-      grad.addColorStop(0, '#262626');
-      grad.addColorStop(0.5, '#ededed');
-      grad.addColorStop(1, '#262626');
+      grad.addColorStop(0, '#1e1e1e');
+      grad.addColorStop(0.5, '#f2f2f2');
+      grad.addColorStop(1, '#1e1e1e');
       ctx.fillStyle = grad;
       ctx.fillRect(x, 0, cw, s);
     }
-    const rows = 8;
+    const rows = 10;
     const rh = s / rows;
-    ctx.strokeStyle = '#303030';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#282828';
+    ctx.lineWidth = 3;
     for (let r = 0; r < rows; r += 1) {
       ctx.beginPath();
       ctx.moveTo(0, r * rh);
@@ -185,17 +206,17 @@ function glazedTileTextures(
   });
 
   const roughnessMap = glazed
-    ? makeProceduralTexture(256, 4, 3, false, (ctx, s) => {
-        ctx.fillStyle = '#707070';
+    ? makeProceduralTexture(512, 4, 3, false, (ctx, s) => {
+        ctx.fillStyle = '#6c6c6c';
         ctx.fillRect(0, 0, s, s);
-        const cols = 10;
+        const cols = 12;
         const cw = s / cols;
         for (let i = 0; i < cols; i += 1) {
           const x = i * cw;
           const grad = ctx.createLinearGradient(x, 0, x + cw, 0);
-          grad.addColorStop(0, '#b5b5b5');
-          grad.addColorStop(0.5, '#3b3b3b');
-          grad.addColorStop(1, '#b5b5b5');
+          grad.addColorStop(0, '#bdbdbd');
+          grad.addColorStop(0.5, '#343434');
+          grad.addColorStop(1, '#bdbdbd');
           ctx.fillStyle = grad;
           ctx.fillRect(x, 0, cw, s);
         }
@@ -430,6 +451,149 @@ function stainedGlassTexture(): THREE.CanvasTexture | null {
   });
 }
 
+/** 宫廷和玺彩画纹理（青绿/石青底 + 沥粉贴金箍头枋心框与龙草卷纹） */
+function paintedArchitraveTextures(): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(512, 3, 1, true, (ctx, s) => {
+    // 顶部与底部金线朱红边
+    ctx.fillStyle = '#8b1f18';
+    ctx.fillRect(0, 0, s, s);
+    // 枋心石青带
+    ctx.fillStyle = '#183d78';
+    ctx.fillRect(0, s * 0.1, s, s * 0.8);
+    // 左右藻头青绿锦地
+    ctx.fillStyle = '#1b5f52';
+    ctx.fillRect(0, s * 0.16, s * 0.24, s * 0.68);
+    ctx.fillRect(s * 0.76, s * 0.16, s * 0.24, s * 0.68);
+    // 沥粉贴金框线
+    ctx.strokeStyle = '#ebc04c';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(s * 0.02, s * 0.12, s * 0.96, s * 0.76);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(s * 0.24, s * 0.18, s * 0.52, s * 0.64);
+    // 枋心金色菱格与祥云折纹
+    ctx.strokeStyle = '#f4d36a';
+    ctx.lineWidth = 5;
+    for (let k = 0; k < 4; k += 1) {
+      const cx = s * (0.31 + k * 0.125);
+      const cy = s * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, cy);
+      ctx.lineTo(cx, cy - 52);
+      ctx.lineTo(cx + 26, cy);
+      ctx.lineTo(cx, cy + 52);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = '#e5b53c';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 藻头青绿底上的金色连珠箍头
+    for (const bx of [s * 0.08, s * 0.16, s * 0.84, s * 0.92]) {
+      ctx.fillStyle = '#ebb93f';
+      ctx.fillRect(bx - 6, s * 0.16, 12, s * 0.68);
+    }
+  });
+  const bumpMap = makeProceduralTexture(512, 3, 1, false, (ctx, s) => {
+    ctx.fillStyle = '#787878';
+    ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#e6e6e6';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(s * 0.02, s * 0.12, s * 0.96, s * 0.76);
+    ctx.strokeRect(s * 0.24, s * 0.18, s * 0.52, s * 0.64);
+    for (let k = 0; k < 4; k += 1) {
+      const cx = s * (0.31 + k * 0.125);
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, s * 0.5);
+      ctx.lineTo(cx, s * 0.5 - 52);
+      ctx.lineTo(cx + 26, s * 0.5);
+      ctx.lineTo(cx, s * 0.5 + 52);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  });
+  return { map, bumpMap };
+}
+
+/** 汉白玉浮雕云纹与螭龙须弥座束腰石雕纹理 */
+function carvedMarbleTextures(): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  const map = makeProceduralTexture(512, 3, 1, true, (ctx, s) => {
+    ctx.fillStyle = '#ebe5d8';
+    ctx.fillRect(0, 0, s, s);
+    // 细腻石纹底色
+    ctx.strokeStyle = 'rgba(176,166,148,0.22)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i += 1) {
+      const y = (i + 0.5) * (s / 8);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(s * 0.3, y - 12, s * 0.7, y + 12, s, y);
+      ctx.stroke();
+    }
+    // 三分格浮雕框 + 云水卷纹
+    const panels = 3;
+    const pw = s / panels;
+    for (let p = 0; p < panels; p += 1) {
+      const x0 = p * pw;
+      ctx.strokeStyle = '#b9ad99';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(x0 + 14, 24, pw - 28, s - 48);
+      ctx.strokeStyle = '#cfc4b1';
+      ctx.lineWidth = 4;
+      const cx = x0 + pw / 2;
+      const cy = s / 2;
+      for (const r of [24, 48, 72]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(cx - pw * 0.24, cy, 26, 0, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + pw * 0.24, cy, 26, Math.PI * 0.5, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+  const bumpMap = makeProceduralTexture(512, 3, 1, false, (ctx, s) => {
+    ctx.fillStyle = '#707070';
+    ctx.fillRect(0, 0, s, s);
+    const panels = 3;
+    const pw = s / panels;
+    for (let p = 0; p < panels; p += 1) {
+      const x0 = p * pw;
+      ctx.fillStyle = '#909090';
+      ctx.fillRect(x0 + 20, 30, pw - 40, s - 60);
+      ctx.strokeStyle = '#ebebeb';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(x0 + 14, 24, pw - 28, s - 48);
+      const cx = x0 + pw / 2;
+      const cy = s / 2;
+      ctx.lineWidth = 6;
+      for (const r of [24, 48, 72]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  });
+  return { map, bumpMap };
+}
+
+/** 宫廷朱红大漆高光柱身纹理 */
+function vermilionLacquerTextures(): {
+  map: THREE.CanvasTexture | null;
+  bumpMap: THREE.CanvasTexture | null;
+} {
+  return woodTextures('#a5241c', '#6e130e', 1, 2);
+}
+
 export function createMaterials(): Record<MaterialKey, THREE.MeshStandardMaterial> {
   const tileMain = glazedTileTextures('#364659', '#4c5f75', '#1d2632', false);
   const tileDark = glazedTileTextures('#232d3b', '#334052', '#121821', false);
@@ -441,6 +605,9 @@ export function createMaterials(): Record<MaterialKey, THREE.MeshStandardMateria
   const woodTex = woodTextures('#b56f36', '#693616', 1, 2);
   const woodDarkTex = woodTextures('#522c16', '#2b1307', 1, 2);
   const lacquerTex = woodTextures('#8f221b', '#54100b', 1, 2);
+  const vermilionTex = vermilionLacquerTextures();
+  const paintedTex = paintedArchitraveTextures();
+  const carvedMarbleTex = carvedMarbleTextures();
   const marbleTex = marbleTextures('#e3ddd0', '#bab09e');
   const travertineTex = ashlarTextures('#cbb89b', '#9d896c', 4, 6);
   const graniteTex = speckledStoneTextures('#857c74', 2);
@@ -562,6 +729,29 @@ export function createMaterials(): Record<MaterialKey, THREE.MeshStandardMateria
       bumpScale: 0.04,
       roughness: 0.38,
       metalness: 0.58,
+    }),
+    paintedArchitrave: makeMaterial({
+      color: paintedTex.map ? '#ffffff' : '#1b506b',
+      map: paintedTex.map,
+      bumpMap: paintedTex.bumpMap,
+      bumpScale: 0.024,
+      roughness: 0.48,
+      metalness: 0.14,
+    }),
+    carvedMarble: makeMaterial({
+      color: carvedMarbleTex.map ? '#ffffff' : '#ebe5d8',
+      map: carvedMarbleTex.map,
+      bumpMap: carvedMarbleTex.bumpMap,
+      bumpScale: 0.036,
+      roughness: 0.52,
+    }),
+    vermilionLacquer: makeMaterial({
+      color: vermilionTex.map ? '#ffffff' : '#a5241c',
+      map: vermilionTex.map,
+      bumpMap: vermilionTex.bumpMap,
+      bumpScale: 0.01,
+      roughness: 0.28,
+      metalness: 0.06,
     }),
   };
 }

@@ -54,6 +54,13 @@
       "confidence": "generated"
     },
     {
+      "node": "railing_c_front_3__01",
+      "kind": "railing",
+      "part": "c-front-3",
+      "label": "中央前檐第3间栏杆",
+      "confidence": "generated"
+    },
+    {
       "node": "columnbase_c_lower__01",
       "kind": "columnbase",
       "part": "c-lower",

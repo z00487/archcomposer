@@ -76,16 +76,16 @@ function makeStairFlightParts(width: number, height: number, depth: number, step
     });
   }
   if (withDragonRamp) {
-    // 丹陛石雕御路斜板
+    // 丹陛云龙御路浮雕斜板（汉白玉浮雕 + 鎏金压边）
     parts.push({
-      shape: { form: 'box', size: [width * 0.44, 0.22, slopeLen * 0.98] },
+      shape: { form: 'box', size: [width * 0.46, 0.24, slopeLen * 0.98] },
       offset: [0, 0.16, 0],
       rotation: [slopeAngle, 0, 0],
-      materialKey: 'travertine',
+      materialKey: 'carvedMarble',
     });
     parts.push({
-      shape: { form: 'box', size: [width * 0.32, 0.26, slopeLen * 0.9] },
-      offset: [0, 0.2, 0],
+      shape: { form: 'box', size: [width * 0.18, 0.28, slopeLen * 0.92] },
+      offset: [0, 0.21, 0],
       rotation: [slopeAngle, 0, 0],
       materialKey: 'gold',
     });
@@ -196,19 +196,58 @@ export function generatePalace(
   const t1H = params.plinthHeight * 0.38;
   const t2H = params.plinthHeight * 0.32;
   const t3H = params.plinthHeight - t1H - t2H;
+  const t1TopOffset = -params.plinthHeight / 2 + t1H * 0.94;
+  const t2TopOffset = -params.plinthHeight / 2 + t1H + t2H * 0.94;
+  const t3TopOffset = params.plinthHeight / 2 - t3H * 0.12;
   const plinthParts: CompositePart[] = [
-    // 第一层台基主体 + 束腰 + 顶部压沿
+    // 第一层台基主体 + 浮雕束腰 + 顶部压沿
     { shape: { form: 'box', size: [26.8, t1H * 0.72, 16.4] }, offset: [0, -params.plinthHeight / 2 + t1H * 0.36, 0], materialKey: 'marble' },
-    { shape: { form: 'box', size: [26.1, t1H * 0.16, 15.7] }, offset: [0, -params.plinthHeight / 2 + t1H * 0.8, 0], materialKey: 'travertine' },
-    { shape: { form: 'box', size: [26.5, t1H * 0.14, 16.1] }, offset: [0, -params.plinthHeight / 2 + t1H * 0.94, 0], materialKey: 'marble' },
+    { shape: { form: 'box', size: [26.1, t1H * 0.16, 15.7] }, offset: [0, -params.plinthHeight / 2 + t1H * 0.8, 0], materialKey: 'carvedMarble' },
+    { shape: { form: 'box', size: [26.5, t1H * 0.14, 16.1] }, offset: [0, t1TopOffset, 0], materialKey: 'marble' },
     // 第二层须弥座
     { shape: { form: 'box', size: [24.6, t2H * 0.72, 14.5] }, offset: [0, -params.plinthHeight / 2 + t1H + t2H * 0.36, 0], materialKey: 'marble' },
-    { shape: { form: 'box', size: [24.0, t2H * 0.16, 13.9] }, offset: [0, -params.plinthHeight / 2 + t1H + t2H * 0.8, 0], materialKey: 'travertine' },
-    { shape: { form: 'box', size: [24.4, t2H * 0.14, 14.3] }, offset: [0, -params.plinthHeight / 2 + t1H + t2H * 0.94, 0], materialKey: 'marble' },
+    { shape: { form: 'box', size: [24.0, t2H * 0.16, 13.9] }, offset: [0, -params.plinthHeight / 2 + t1H + t2H * 0.8, 0], materialKey: 'carvedMarble' },
+    { shape: { form: 'box', size: [24.4, t2H * 0.14, 14.3] }, offset: [0, t2TopOffset, 0], materialKey: 'marble' },
     // 第三层须弥座
-    { shape: { form: 'box', size: [22.4, t3H * 0.76, 12.6] }, offset: [0, params.plinthHeight / 2 - t3H * 0.62, 0], materialKey: 'marble' },
-    { shape: { form: 'box', size: [22.7, t3H * 0.24, 12.9] }, offset: [0, params.plinthHeight / 2 - t3H * 0.12, 0], materialKey: 'marble' },
+    { shape: { form: 'box', size: [22.4, t3H * 0.76, 12.6] }, offset: [0, params.plinthHeight / 2 - t3H * 0.62, 0], materialKey: 'carvedMarble' },
+    { shape: { form: 'box', size: [22.7, t3H * 0.24, 12.9] }, offset: [0, t3TopOffset, 0], materialKey: 'marble' },
+    // 月台前庭日晷、嘉量石座与鎏金铜鼎点缀（均高于台面，不影响台底 y = -0.45）
+    { shape: { form: 'frustum', radiusTop: 0.28, radiusBottom: 0.42, height: 0.56, radialSegments: 10, axis: 'y' }, offset: [-7.2, params.plinthHeight / 2 + 0.28, 5.7], materialKey: 'carvedMarble' },
+    { shape: { form: 'cylinder', radius: 0.34, height: 0.08, radialSegments: 12, axis: 'y' }, offset: [-7.2, params.plinthHeight / 2 + 0.6, 5.7], materialKey: 'bronze' },
+    { shape: { form: 'frustum', radiusTop: 0.26, radiusBottom: 0.38, height: 0.5, radialSegments: 10, axis: 'y' }, offset: [7.2, params.plinthHeight / 2 + 0.25, 5.7], materialKey: 'carvedMarble' },
+    { shape: { form: 'box', size: [0.42, 0.32, 0.42] }, offset: [7.2, params.plinthHeight / 2 + 0.64, 5.7], materialKey: 'gold' },
+    { shape: { form: 'cylinder', radius: 0.34, height: 0.38, radialSegments: 12, axis: 'y' }, offset: [-1.55, params.plinthHeight / 2 + 0.22, 5.85], materialKey: 'bronze' },
+    { shape: { form: 'cylinder', radius: 0.34, height: 0.38, radialSegments: 12, axis: 'y' }, offset: [1.55, params.plinthHeight / 2 + 0.22, 5.85], materialKey: 'bronze' },
   ];
+  // 三层台基排水螭首（石雕龙头伸出压沿下方，绕开正前踏道中心）
+  const spoutTiers: Array<[number, number, number]> = [
+    [13.35, 8.2, t1TopOffset - 0.04],
+    [12.3, 7.25, t2TopOffset - 0.04],
+    [11.45, 6.45, t3TopOffset - 0.04],
+  ];
+  for (const [rx, rz, sy] of spoutTiers) {
+    for (const sx of [-1, 1] as const) {
+      for (const sz of [-1, 1] as const) {
+        plinthParts.push({
+          shape: { form: 'box', size: [0.22, 0.16, 0.56] },
+          offset: [sx * (rx - 0.15), sy, sz * (rz + 0.18)],
+          materialKey: 'carvedMarble',
+        });
+      }
+    }
+    for (const px of [-9.2, -3.5, 3.5, 9.2]) {
+      plinthParts.push({
+        shape: { form: 'box', size: [0.18, 0.14, 0.5] },
+        offset: [px, sy, rz + 0.16],
+        materialKey: 'carvedMarble',
+      });
+      plinthParts.push({
+        shape: { form: 'box', size: [0.18, 0.14, 0.5] },
+        offset: [px, sy, -(rz + 0.16)],
+        materialKey: 'carvedMarble',
+      });
+    }
+  }
   pushComponent(sink, prefix, 'plinth', {
     shape: { form: 'composite', parts: plinthParts },
     position: [0, baseBottom + params.plinthHeight / 2, 0],
@@ -318,9 +357,9 @@ export function generatePalace(
         materialKey: 'marble',
       });
       pushComponent(sink, prefix, `column_${s}_lower__${idx}`, {
-        shape: { form: 'composite', parts: makeChineseColumnParts(colRadius, params.lowerColH, 'lacquer') },
+        shape: { form: 'composite', parts: makeChineseColumnParts(colRadius, params.lowerColH, 'vermilionLacquer') },
         position: [x, lowerColMidY, z],
-        materialKey: 'lacquer',
+        materialKey: 'vermilionLacquer',
       });
     }
   }
@@ -334,9 +373,9 @@ export function generatePalace(
         materialKey: 'marble',
       });
       pushComponent(sink, prefix, `column_${s}_lower__${idx}`, {
-        shape: { form: 'composite', parts: makeChineseColumnParts(colRadius, params.lowerColH, 'lacquer') },
+        shape: { form: 'composite', parts: makeChineseColumnParts(colRadius, params.lowerColH, 'vermilionLacquer') },
         position: [x, lowerColMidY, z],
-        materialKey: 'lacquer',
+        materialKey: 'vermilionLacquer',
       });
     }
   }
@@ -379,20 +418,30 @@ export function generatePalace(
     position: [9.65, lowerColMidY, 0],
     materialKey: 'lacquer',
   });
-  // 后檐朱红宫墙与金柱额枋
+  // 后檐朱红宫墙、和玺彩画额枋与金漆雀替
+  const lowerBeamParts: CompositePart[] = [
+    { shape: { form: 'box', size: [20.6, 0.52, 0.44] }, offset: [0, 0, lowerFrontZ], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [20.6, 0.52, 0.44] }, offset: [0, 0, -lowerFrontZ], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [0.44, 0.52, 10.8] }, offset: [-10.2, 0, 0], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [0.44, 0.52, 10.8] }, offset: [10.2, 0, 0], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [19.4, params.lowerColH * 0.94, 0.34] }, offset: [0, -params.lowerColH * 0.45, -(lowerFrontZ - 0.65)], materialKey: 'lacquer' },
+    // 明间鎏金御书匾额
+    { shape: { form: 'box', size: [2.1, 0.72, 0.14] }, offset: [0, -0.34, lowerFrontZ + 0.22], materialKey: 'gold' },
+    { shape: { form: 'box', size: [1.82, 0.5, 0.16] }, offset: [0, -0.34, lowerFrontZ + 0.24], materialKey: 'woodDark' },
+  ];
+  for (const bx of [-7.2, -4.4, -1.6, 1.6, 4.4, 7.2]) {
+    lowerBeamParts.push(
+      { shape: { form: 'box', size: [0.68, 0.24, 0.26] }, offset: [bx, -0.32, lowerFrontZ], materialKey: 'gold' },
+      { shape: { form: 'box', size: [0.68, 0.24, 0.26] }, offset: [bx, -0.32, -lowerFrontZ], materialKey: 'gold' },
+    );
+  }
   pushComponent(sink, prefix, 'beam_c_lower__01', {
     shape: {
       form: 'composite',
-      parts: [
-        { shape: { form: 'box', size: [20.6, 0.44, 0.42] }, offset: [0, 0, lowerFrontZ], materialKey: 'lacquer' },
-        { shape: { form: 'box', size: [20.6, 0.44, 0.42] }, offset: [0, 0, -lowerFrontZ], materialKey: 'lacquer' },
-        { shape: { form: 'box', size: [0.42, 0.44, 10.8] }, offset: [-10.2, 0, 0], materialKey: 'lacquer' },
-        { shape: { form: 'box', size: [0.42, 0.44, 10.8] }, offset: [10.2, 0, 0], materialKey: 'lacquer' },
-        { shape: { form: 'box', size: [19.4, params.lowerColH * 0.94, 0.34] }, offset: [0, -params.lowerColH * 0.45, -(lowerFrontZ - 0.65)], materialKey: 'lacquer' },
-      ],
+      parts: lowerBeamParts,
     },
     position: [0, lowerEaveY - 0.15, 0],
-    materialKey: 'lacquer',
+    materialKey: 'paintedArchitrave',
   });
 
   // 6. 下檐立体斗拱群（转角 + 柱头）
@@ -484,26 +533,35 @@ export function generatePalace(
       const s = colSide(x);
       const idx = nextSeq(`col_u_${s}`);
       pushComponent(sink, prefix, `column_${s}_upper__${idx}`, {
-        shape: { form: 'composite', parts: makeChineseColumnParts(0.2, params.upperColH, 'lacquer') },
+        shape: { form: 'composite', parts: makeChineseColumnParts(0.2, params.upperColH, 'vermilionLacquer') },
         position: [x, upColMidY, z],
-        materialKey: 'lacquer',
+        materialKey: 'vermilionLacquer',
       });
     }
   }
 
-  // 上层额枋与窗格
+  // 上层和玺彩画额枋与金漆雀替、窗格
+  const upperBeamParts: CompositePart[] = [
+    { shape: { form: 'box', size: [params.upperWidth + 0.4, 0.44, 0.38] }, offset: [0, 0, upWallZ], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [params.upperWidth + 0.4, 0.44, 0.38] }, offset: [0, 0, -upWallZ], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [0.38, 0.44, params.upperDepth + 0.4] }, offset: [-upWallX, 0, 0], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [0.38, 0.44, params.upperDepth + 0.4] }, offset: [upWallX, 0, 0], materialKey: 'paintedArchitrave' },
+    { shape: { form: 'box', size: [params.upperWidth + 0.46, 0.1, 0.42] }, offset: [0, 0.24, upWallZ], materialKey: 'gold' },
+    { shape: { form: 'box', size: [params.upperWidth + 0.46, 0.1, 0.42] }, offset: [0, 0.24, -upWallZ], materialKey: 'gold' },
+  ];
+  for (const bx of [-5.4, -2.7, 0, 2.7, 5.4]) {
+    upperBeamParts.push(
+      { shape: { form: 'box', size: [0.58, 0.2, 0.24] }, offset: [bx, -0.28, upWallZ], materialKey: 'gold' },
+      { shape: { form: 'box', size: [0.58, 0.2, 0.24] }, offset: [bx, -0.28, -upWallZ], materialKey: 'gold' },
+    );
+  }
   pushComponent(sink, prefix, 'beam_c_upper__01', {
     shape: {
       form: 'composite',
-      parts: [
-        { shape: { form: 'box', size: [params.upperWidth + 0.4, 0.38, 0.36] }, offset: [0, 0, upWallZ], materialKey: 'gold' },
-        { shape: { form: 'box', size: [params.upperWidth + 0.4, 0.38, 0.36] }, offset: [0, 0, -upWallZ], materialKey: 'gold' },
-        { shape: { form: 'box', size: [0.36, 0.38, params.upperDepth + 0.4] }, offset: [-upWallX, 0, 0], materialKey: 'gold' },
-        { shape: { form: 'box', size: [0.36, 0.38, params.upperDepth + 0.4] }, offset: [upWallX, 0, 0], materialKey: 'gold' },
-      ],
+      parts: upperBeamParts,
     },
     position: [0, upEaveY - 0.12, 0],
-    materialKey: 'lacquer',
+    materialKey: 'paintedArchitrave',
   });
 
   for (const [i, x] of [-4.05, -1.35, 1.35, 4.05].entries()) {
@@ -637,18 +695,20 @@ export function generatePalace(
     position: [0, upPeakY + 0.16, 0],
     materialKey: 'glazedGold',
   });
-  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_se_upper__01', [ridgeHalfX, upPeakY + 0.08, 0], [upOutX - 0.15, upEaveBaseY + 0.12, upOutZ - 0.15], 7, [upMidX, upMidY + 0.1, upMidZ]);
-  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_sw_upper__01', [-ridgeHalfX, upPeakY + 0.08, 0], [-upOutX + 0.15, upEaveBaseY + 0.12, upOutZ - 0.15], 7, [-upMidX, upMidY + 0.1, upMidZ]);
-  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_ne_upper__01', [ridgeHalfX, upPeakY + 0.08, 0], [upOutX - 0.15, upEaveBaseY + 0.12, -upOutZ + 0.15], 7, [upMidX, upMidY + 0.1, -upMidZ]);
-  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_nw_upper__01', [-ridgeHalfX, upPeakY + 0.08, 0], [-upOutX + 0.15, upEaveBaseY + 0.12, -upOutZ + 0.15], 7, [-upMidX, upMidY + 0.1, -upMidZ]);
+  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_se_upper__01', [ridgeHalfX, upPeakY + 0.08, 0], [upOutX - 0.15, upEaveBaseY + 0.12, upOutZ - 0.15], 9, [upMidX, upMidY + 0.1, upMidZ]);
+  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_sw_upper__01', [-ridgeHalfX, upPeakY + 0.08, 0], [-upOutX + 0.15, upEaveBaseY + 0.12, upOutZ - 0.15], 9, [-upMidX, upMidY + 0.1, upMidZ]);
+  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_ne_upper__01', [ridgeHalfX, upPeakY + 0.08, 0], [upOutX - 0.15, upEaveBaseY + 0.12, -upOutZ + 0.15], 9, [upMidX, upMidY + 0.1, -upMidZ]);
+  makeHipRidgeWithBeasts(sink, prefix, 'hipridge_nw_upper__01', [-ridgeHalfX, upPeakY + 0.08, 0], [-upOutX + 0.15, upEaveBaseY + 0.12, -upOutZ + 0.15], 9, [-upMidX, upMidY + 0.1, -upMidZ]);
 
-  // 正脊中央鎏金脊刹火焰宝饰
+  // 正脊中央鎏金莲座双层脊刹宝饰
   pushComponent(sink, prefix, 'finial', {
     shape: {
       form: 'composite',
       parts: [
-        { shape: { form: 'frustum', radiusTop: 0.26, radiusBottom: 0.42, height: 0.28, radialSegments: 12, axis: 'y' }, offset: [0, 0, 0], materialKey: 'gold' },
-        { shape: { form: 'sphere', radius: 0.22, widthSegments: 12, heightSegments: 10 }, offset: [0, 0.3, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.34, radiusBottom: 0.5, height: 0.22, radialSegments: 14, axis: 'y' }, offset: [0, -0.06, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.24, radiusBottom: 0.34, height: 0.28, radialSegments: 14, axis: 'y' }, offset: [0, 0.16, 0], materialKey: 'gold' },
+        { shape: { form: 'sphere', radius: 0.22, widthSegments: 12, heightSegments: 10 }, offset: [0, 0.4, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.04, radiusBottom: 0.14, height: 0.42, radialSegments: 10, axis: 'y' }, offset: [0, 0.68, 0], materialKey: 'gold' },
       ],
     },
     position: [0, upPeakY + 0.46, 0],

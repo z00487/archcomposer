@@ -59,10 +59,16 @@ function makeRadialStairParts(width: number, height: number, length: number, sig
     });
   }
   parts.push({
-    shape: { form: 'box', size: [width * 0.36, 0.18, sLen * 0.96] },
+    shape: { form: 'box', size: [width * 0.38, 0.18, sLen * 0.96] },
     offset: [0, 0.16, 0],
     rotation: [signZ * slope, 0, 0],
-    materialKey: 'travertine',
+    materialKey: 'carvedMarble',
+  });
+  parts.push({
+    shape: { form: 'box', size: [width * 0.14, 0.21, sLen * 0.9] },
+    offset: [0, 0.19, 0],
+    rotation: [signZ * slope, 0, 0],
+    materialKey: 'gold',
   });
   return parts;
 }
@@ -100,20 +106,38 @@ export function generateRotunda(
   const baseBottom = -0.45;
   const altarTop = baseBottom + params.altarHeight; // 2.1
 
-  // 1. 三层同心圆形祈谷坛（汉白玉石坛 + 束腰雕饰）
+  // 1. 三层同心圆形祈谷坛（汉白玉石坛 + 浮雕云纹束腰 + 排水螭首）
   const h1 = params.altarHeight * 0.36;
   const h2 = params.altarHeight * 0.33;
   const h3 = params.altarHeight - h1 - h2;
+  const altarParts: CompositePart[] = [
+    { shape: { form: 'frustum', radiusTop: 11.2, radiusBottom: 11.5, height: h1 * 0.82, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 * 0.41, 0], materialKey: 'marble' },
+    { shape: { form: 'frustum', radiusTop: 11.35, radiusBottom: 11.1, height: h1 * 0.2, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 * 0.9, 0], materialKey: 'carvedMarble' },
+    { shape: { form: 'frustum', radiusTop: 9.6, radiusBottom: 9.85, height: h2 * 0.82, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 + h2 * 0.41, 0], materialKey: 'marble' },
+    { shape: { form: 'frustum', radiusTop: 9.75, radiusBottom: 9.5, height: h2 * 0.2, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 + h2 * 0.9, 0], materialKey: 'carvedMarble' },
+    { shape: { form: 'frustum', radiusTop: 8.1, radiusBottom: 8.3, height: h3 * 0.78, radialSegments: 48, axis: 'y' }, offset: [0, params.altarHeight / 2 - h3 * 0.61, 0], materialKey: 'carvedMarble' },
+    { shape: { form: 'frustum', radiusTop: 8.2, radiusBottom: 8.12, height: h3 * 0.22, radialSegments: 48, axis: 'y' }, offset: [0, params.altarHeight / 2 - h3 * 0.11, 0], materialKey: 'marble' },
+  ];
+  // 三层环坛排水螭首（按 45° 间隔错开四向正阶，均高于台底）
+  for (const [tierR, tierY] of [
+    [11.42, -params.altarHeight / 2 + h1 * 0.88],
+    [9.82, -params.altarHeight / 2 + h1 + h2 * 0.88],
+    [8.28, params.altarHeight / 2 - h3 * 0.14],
+  ] as const) {
+    for (let k = 0; k < 8; k += 1) {
+      const a = ((k + 0.5) / 8) * Math.PI * 2;
+      altarParts.push({
+        shape: { form: 'box', size: [0.18, 0.14, 0.48] },
+        offset: [Math.sin(a) * tierR, tierY, Math.cos(a) * tierR],
+        rotation: [0, a, 0],
+        materialKey: 'carvedMarble',
+      });
+    }
+  }
   pushComponent(sink, prefix, 'plinth', {
     shape: {
       form: 'composite',
-      parts: [
-        { shape: { form: 'frustum', radiusTop: 11.2, radiusBottom: 11.5, height: h1 * 0.82, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 * 0.41, 0], materialKey: 'marble' },
-        { shape: { form: 'frustum', radiusTop: 11.35, radiusBottom: 11.1, height: h1 * 0.2, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 * 0.9, 0], materialKey: 'travertine' },
-        { shape: { form: 'frustum', radiusTop: 9.6, radiusBottom: 9.85, height: h2 * 0.82, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 + h2 * 0.41, 0], materialKey: 'marble' },
-        { shape: { form: 'frustum', radiusTop: 9.75, radiusBottom: 9.5, height: h2 * 0.2, radialSegments: 48, axis: 'y' }, offset: [0, -params.altarHeight / 2 + h1 + h2 * 0.9, 0], materialKey: 'travertine' },
-        { shape: { form: 'frustum', radiusTop: 8.1, radiusBottom: 8.3, height: h3, radialSegments: 48, axis: 'y' }, offset: [0, params.altarHeight / 2 - h3 / 2, 0], materialKey: 'marble' },
-      ],
+      parts: altarParts,
     },
     position: [0, baseBottom + params.altarHeight / 2, 0],
     materialKey: 'marble',
@@ -144,7 +168,7 @@ export function generateRotunda(
     materialKey: 'marble',
   });
 
-  // 3. 三层圆坛护栏
+  // 3. 三层完整环坛护栏
   pushComponent(sink, prefix, 'railing_c_front_1__01', {
     shape: { form: 'composite', parts: makeCircularRailingRing(7.95, 0.78, 24) },
     position: [0, altarTop + 0.39, 0],
@@ -153,6 +177,11 @@ export function generateRotunda(
   pushComponent(sink, prefix, 'railing_c_front_2__01', {
     shape: { form: 'composite', parts: makeCircularRailingRing(9.5, 0.72, 24) },
     position: [0, baseBottom + h1 + h2 + 0.36, 0],
+    materialKey: 'marble',
+  });
+  pushComponent(sink, prefix, 'railing_c_front_3__01', {
+    shape: { form: 'composite', parts: makeCircularRailingRing(11.05, 0.68, 28) },
+    position: [0, baseBottom + h1 + 0.34, 0],
     materialKey: 'marble',
   });
 
@@ -181,9 +210,9 @@ export function generateRotunda(
       materialKey: 'marble',
     });
     pushComponent(sink, prefix, `column_${s}_lower__${idx}`, {
-      shape: { form: 'composite', parts: makeChineseColumnParts(colRadius, colH, 'lacquer') },
+      shape: { form: 'composite', parts: makeChineseColumnParts(colRadius, colH, 'vermilionLacquer') },
       position: [x, colY, z],
-      materialKey: 'lacquer',
+      materialKey: 'vermilionLacquer',
     });
     const dIdx = nextSeq(`dg_l_${s}_${eave}`);
     pushComponent(sink, prefix, `dougong_${s}_${eave}_lower__${dIdx}`, {
@@ -245,9 +274,9 @@ export function generateRotunda(
     const eave: 'front' | 'back' | 'mid' = z > 1.5 ? 'front' : z < -1.5 ? 'back' : 'mid';
     const cIdx = nextSeq(`col_u_${s}`);
     pushComponent(sink, prefix, `column_${s}_upper__${cIdx}`, {
-      shape: { form: 'composite', parts: makeChineseColumnParts(0.16, 2.6, 'lacquer') },
+      shape: { form: 'composite', parts: makeChineseColumnParts(0.16, 2.6, 'vermilionLacquer') },
       position: [x, altarTop + 5.25, z],
-      materialKey: 'lacquer',
+      materialKey: 'vermilionLacquer',
     });
     const dIdx = nextSeq(`dg_u_${s}_${eave}`);
     pushComponent(sink, prefix, `dougong_${s}_${eave}_upper__${dIdx}`, {
@@ -257,27 +286,99 @@ export function generateRotunda(
     });
   }
 
-  // 金色环梁额枋（衬托蓝瓦红柱）
+  // 和玺彩画圆环额枋 + 金色箍线（衬托蓝瓦朱柱）
   pushComponent(sink, prefix, 'beam_c_lower__01', {
-    shape: { form: 'torus', radius: 6.2, tube: 0.22, radialSegments: 10, tubularSegments: 36, axis: 'y' },
+    shape: {
+      form: 'composite',
+      parts: [
+        { shape: { form: 'cylinder', radius: 5.72, height: 0.44, radialSegments: 36, axis: 'y' }, offset: [0, -0.05, 0], materialKey: 'paintedArchitrave' },
+        { shape: { form: 'torus', radius: 6.2, tube: 0.22, radialSegments: 10, tubularSegments: 36, axis: 'y' }, offset: [0, 0, 0], materialKey: 'gold' },
+      ],
+    },
     position: [0, altarTop + baseH + colH - 0.12, 0],
-    materialKey: 'gold',
+    materialKey: 'paintedArchitrave',
   });
   pushComponent(sink, prefix, 'beam_c_upper__01', {
-    shape: { form: 'torus', radius: 4.72, tube: 0.19, radialSegments: 10, tubularSegments: 32, axis: 'y' },
+    shape: {
+      form: 'composite',
+      parts: [
+        { shape: { form: 'cylinder', radius: 4.56, height: 0.38, radialSegments: 32, axis: 'y' }, offset: [0, -0.04, 0], materialKey: 'paintedArchitrave' },
+        { shape: { form: 'torus', radius: 4.72, tube: 0.19, radialSegments: 10, tubularSegments: 32, axis: 'y' }, offset: [0, 0, 0], materialKey: 'gold' },
+      ],
+    },
     position: [0, altarTop + 6.32, 0],
-    materialKey: 'gold',
+    materialKey: 'paintedArchitrave',
   });
 
-  // 5. 三重深蓝琉璃攒尖圆檐（利用 curvePower = 1.9 做出优美中式凹弧反宇曲坡）
+  /** 构造闭合旋转角矢量 [rx, ry, rz] (XYZ Euler)，使局部 +Z 对准目标方向且顶面无横滚扭转 */
+  const eulerFromDirZ = (dx: number, dy: number, dz: number): [number, number, number] => {
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const uz = dz / len;
+    const ry = Math.asin(Math.max(-1, Math.min(1, ux)));
+    const rx = Math.atan2(-uy, uz);
+    const rz = Math.atan2(-Math.sin(rx) * Math.sin(ry), Math.cos(rx));
+    return [rx, ry, rz];
+  };
+
+  /** 为祈年殿攒尖圆檐补全径向琉璃瓦垄脊条与檐口套兽金珠 */
+  const makeConicalRoofParts = (
+    radius: number,
+    height: number,
+    radialSegments: number,
+    heightSegments: number,
+    openTopRatio: number,
+    curvePower: number,
+    ribCount: number,
+  ): CompositePart[] => {
+    const parts: CompositePart[] = [
+      { shape: { form: 'dome', radius, height, radialSegments, heightSegments, openTopRatio, curvePower }, offset: [0, 0, 0], materialKey: 'glazedBlue' },
+      { shape: { form: 'torus', radius: radius * 0.99, tube: 0.13, radialSegments: 8, tubularSegments: radialSegments, axis: 'y' }, offset: [0, -height / 2 + 0.06, 0], materialKey: 'gold' },
+    ];
+    const minTopR = radius * Math.max(openTopRatio, 0.02);
+    const rMid = radius * 0.5 + minTopR * 0.5;
+    const yMid = -height / 2 + height * Math.pow(0.5, curvePower);
+    const rTop = minTopR;
+    const yTop = height / 2;
+    const rBot = radius;
+    const yBot = -height / 2;
+    for (let i = 0; i < ribCount; i += 1) {
+      const a = (i / ribCount) * Math.PI * 2;
+      const sa = Math.sin(a);
+      const ca = Math.cos(a);
+      // 檐口套兽金珠
+      parts.push({
+        shape: { form: 'sphere', radius: 0.11, widthSegments: 8, heightSegments: 6 },
+        offset: [sa * (rBot - 0.04), yBot + 0.08, ca * (rBot - 0.04)],
+        materialKey: 'gold',
+      });
+      // 下段斜脊条（t=0..0.5）
+      const seg1Len = Math.hypot((rMid - rBot), yMid - yBot);
+      parts.push({
+        shape: { form: 'box', size: [0.09, 0.09, seg1Len] },
+        offset: [sa * ((rBot + rMid) / 2), (yBot + yMid) / 2 + 0.03, ca * ((rBot + rMid) / 2)],
+        rotation: eulerFromDirZ(sa * (rMid - rBot), yMid - yBot, ca * (rMid - rBot)),
+        materialKey: 'tileDark',
+      });
+      // 上段斜脊条（t=0.5..1）
+      const seg2Len = Math.hypot((rTop - rMid), yTop - yMid);
+      parts.push({
+        shape: { form: 'box', size: [0.08, 0.08, seg2Len] },
+        offset: [sa * ((rMid + rTop) / 2), (yMid + yTop) / 2 + 0.03, ca * ((rMid + rTop) / 2)],
+        rotation: eulerFromDirZ(sa * (rTop - rMid), yTop - yMid, ca * (rTop - rMid)),
+        materialKey: 'tileDark',
+      });
+    }
+    return parts;
+  };
+
+  // 5. 三重深蓝琉璃攒尖圆檐（凹弧反宇曲坡 + 径向瓦垄脊条 + 檐口金珠）
   // 第一重檐（下檐外裙）
   pushComponent(sink, prefix, 'roof_c_mid_lower__01', {
     shape: {
       form: 'composite',
-      parts: [
-        { shape: { form: 'dome', radius: 8.15, height: 2.35, radialSegments: 48, heightSegments: 14, openTopRatio: 0.42, curvePower: 1.85 }, offset: [0, 0, 0], materialKey: 'glazedBlue' },
-        { shape: { form: 'torus', radius: 8.05, tube: 0.14, radialSegments: 8, tubularSegments: 48, axis: 'y' }, offset: [0, -1.12, 0], materialKey: 'gold' },
-      ],
+      parts: makeConicalRoofParts(8.15, 2.35, 48, 14, 0.42, 1.85, 16),
     },
     position: [0, altarTop + 5.15, 0],
     materialKey: 'glazedBlue',
@@ -287,10 +388,7 @@ export function generateRotunda(
   pushComponent(sink, prefix, 'roof_c_mid_lower__02', {
     shape: {
       form: 'composite',
-      parts: [
-        { shape: { form: 'dome', radius: 6.45, height: 2.2, radialSegments: 44, heightSegments: 14, openTopRatio: 0.36, curvePower: 1.9 }, offset: [0, 0, 0], materialKey: 'glazedBlue' },
-        { shape: { form: 'torus', radius: 6.36, tube: 0.12, radialSegments: 8, tubularSegments: 44, axis: 'y' }, offset: [0, -1.04, 0], materialKey: 'gold' },
-      ],
+      parts: makeConicalRoofParts(6.45, 2.2, 44, 14, 0.36, 1.9, 14),
     },
     position: [0, altarTop + 7.65, 0],
     materialKey: 'glazedBlue',
@@ -301,10 +399,7 @@ export function generateRotunda(
   pushComponent(sink, prefix, 'roof_c_mid_upper__01', {
     shape: {
       form: 'composite',
-      parts: [
-        { shape: { form: 'dome', radius: 4.85, height: 3.45, radialSegments: 40, heightSegments: 16, openTopRatio: 0.04, curvePower: 2.0 }, offset: [0, 0, 0], materialKey: 'glazedBlue' },
-        { shape: { form: 'torus', radius: 4.78, tube: 0.11, radialSegments: 8, tubularSegments: 40, axis: 'y' }, offset: [0, -1.66, 0], materialKey: 'gold' },
-      ],
+      parts: makeConicalRoofParts(4.85, 3.45, 40, 16, 0.04, 2.0, 12),
     },
     position: [0, topRoofCenterY, 0],
     materialKey: 'glazedBlue',
@@ -367,15 +462,17 @@ export function generateRotunda(
     });
   }
 
-  // 6. 多层鎏金宝顶（宝瓶 + 莲座 + 火焰顶珠）
+  // 6. 多层鎏金莲座双层宝瓶火焰宝顶
   pushComponent(sink, prefix, 'finial', {
     shape: {
       form: 'composite',
       parts: [
-        { shape: { form: 'frustum', radiusTop: 0.62, radiusBottom: 0.85, height: 0.42, radialSegments: 20, axis: 'y' }, offset: [0, 0, 0], materialKey: 'gold' },
-        { shape: { form: 'frustum', radiusTop: 0.46, radiusBottom: 0.62, height: 0.55, radialSegments: 20, axis: 'y' }, offset: [0, 0.46, 0], materialKey: 'gold' },
-        { shape: { form: 'sphere', radius: 0.44, widthSegments: 16, heightSegments: 12 }, offset: [0, 1.0, 0], materialKey: 'gold' },
-        { shape: { form: 'frustum', radiusTop: 0.05, radiusBottom: 0.26, height: 0.95, radialSegments: 14, axis: 'y' }, offset: [0, 1.65, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.78, radiusBottom: 0.98, height: 0.28, radialSegments: 24, axis: 'y' }, offset: [0, -0.1, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.62, radiusBottom: 0.85, height: 0.42, radialSegments: 20, axis: 'y' }, offset: [0, 0.2, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.46, radiusBottom: 0.62, height: 0.55, radialSegments: 20, axis: 'y' }, offset: [0, 0.64, 0], materialKey: 'gold' },
+        { shape: { form: 'sphere', radius: 0.44, widthSegments: 16, heightSegments: 12 }, offset: [0, 1.15, 0], materialKey: 'gold' },
+        { shape: { form: 'sphere', radius: 0.28, widthSegments: 14, heightSegments: 10 }, offset: [0, 1.62, 0], materialKey: 'gold' },
+        { shape: { form: 'frustum', radiusTop: 0.04, radiusBottom: 0.22, height: 1.05, radialSegments: 14, axis: 'y' }, offset: [0, 2.25, 0], materialKey: 'gold' },
       ],
     },
     position: [0, topRoofCenterY + 1.85, 0],

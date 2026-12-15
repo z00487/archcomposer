@@ -20,7 +20,7 @@
     ],
     "max": [
       13.4,
-      17.93770438887001,
+      18.164800000000003,
       10.873222270779362
     ]
   },
@@ -66,7 +66,7 @@
               -0.5292,
               0
             ],
-            "materialKey": "travertine"
+            "materialKey": "carvedMarble"
           },
           {
             "shape": {
@@ -114,7 +114,7 @@
               0.3672000000000001,
               0
             ],
-            "materialKey": "travertine"
+            "materialKey": "carvedMarble"
           },
           {
             "shape": {
@@ -146,7 +146,7 @@
               0.8478000000000001,
               0
             ],
-            "materialKey": "marble"
+            "materialKey": "carvedMarble"
           },
           {
             "shape": {
@@ -163,6 +163,675 @@
               0
             ],
             "materialKey": "marble"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.28,
+              "radiusBottom": 0.42,
+              "height": 0.56,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              -7.2,
+              1.6300000000000001,
+              5.7
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.34,
+              "height": 0.08,
+              "radialSegments": 12,
+              "axis": "y"
+            },
+            "offset": [
+              -7.2,
+              1.9500000000000002,
+              5.7
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.26,
+              "radiusBottom": 0.38,
+              "height": 0.5,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              7.2,
+              1.6,
+              5.7
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.42,
+                0.32,
+                0.42
+              ]
+            },
+            "offset": [
+              7.2,
+              1.9900000000000002,
+              5.7
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.34,
+              "height": 0.38,
+              "radialSegments": 12,
+              "axis": "y"
+            },
+            "offset": [
+              -1.55,
+              1.57,
+              5.85
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "cylinder",
+              "radius": 0.34,
+              "height": 0.38,
+              "radialSegments": 12,
+              "axis": "y"
+            },
+            "offset": [
+              1.55,
+              1.57,
+              5.85
+            ],
+            "materialKey": "bronze"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              -13.2,
+              -0.4255600000000001,
+              -8.379999999999999
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              -13.2,
+              -0.4255600000000001,
+              8.379999999999999
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              13.2,
+              -0.4255600000000001,
+              -8.379999999999999
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              13.2,
+              -0.4255600000000001,
+              8.379999999999999
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -9.2,
+              -0.4255600000000001,
+              8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -9.2,
+              -0.4255600000000001,
+              -8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -3.5,
+              -0.4255600000000001,
+              8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -3.5,
+              -0.4255600000000001,
+              -8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              3.5,
+              -0.4255600000000001,
+              8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              3.5,
+              -0.4255600000000001,
+              -8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              9.2,
+              -0.4255600000000001,
+              8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              9.2,
+              -0.4255600000000001,
+              -8.36
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              -12.15,
+              0.44816000000000006,
+              -7.43
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              -12.15,
+              0.44816000000000006,
+              7.43
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              12.15,
+              0.44816000000000006,
+              -7.43
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              12.15,
+              0.44816000000000006,
+              7.43
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -9.2,
+              0.44816000000000006,
+              7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -9.2,
+              0.44816000000000006,
+              -7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -3.5,
+              0.44816000000000006,
+              7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -3.5,
+              0.44816000000000006,
+              -7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              3.5,
+              0.44816000000000006,
+              7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              3.5,
+              0.44816000000000006,
+              -7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              9.2,
+              0.44816000000000006,
+              7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              9.2,
+              0.44816000000000006,
+              -7.41
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              -11.299999999999999,
+              1.2128,
+              -6.63
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              -11.299999999999999,
+              1.2128,
+              6.63
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              11.299999999999999,
+              1.2128,
+              -6.63
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.22,
+                0.16,
+                0.56
+              ]
+            },
+            "offset": [
+              11.299999999999999,
+              1.2128,
+              6.63
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -9.2,
+              1.2128,
+              6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -9.2,
+              1.2128,
+              -6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -3.5,
+              1.2128,
+              6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              -3.5,
+              1.2128,
+              -6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              3.5,
+              1.2128,
+              6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              3.5,
+              1.2128,
+              -6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              9.2,
+              1.2128,
+              6.61
+            ],
+            "materialKey": "carvedMarble"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.18,
+                0.14,
+                0.5
+              ]
+            },
+            "offset": [
+              9.2,
+              1.2128,
+              -6.61
+            ],
+            "materialKey": "carvedMarble"
           }
         ]
       },
@@ -176,12 +845,12 @@
         "min": [
           -13.4,
           -0.44999999999999996,
-          -8.2
+          -8.659999999999998
         ],
         "max": [
           13.4,
-          2.25,
-          8.2
+          3.0500000000000007,
+          8.659999999999998
         ]
       },
       "materialKey": "marble"
@@ -467,8 +1136,8 @@
             "shape": {
               "form": "box",
               "size": [
-                1.672,
-                0.22,
+                1.748,
+                0.24,
                 5.0591165236630005
               ]
             },
@@ -482,20 +1151,20 @@
               0,
               0
             ],
-            "materialKey": "travertine"
+            "materialKey": "carvedMarble"
           },
           {
             "shape": {
               "form": "box",
               "size": [
-                1.216,
-                0.26,
-                4.646127419690511
+                0.6839999999999999,
+                0.28,
+                4.749374695683633
               ]
             },
             "offset": [
               0,
-              0.2,
+              0.21,
               0
             ],
             "rotation": [
@@ -4588,7 +5257,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -4640,7 +5309,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__02",
@@ -4732,7 +5401,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -4784,7 +5453,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__03",
@@ -4876,7 +5545,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -4928,7 +5597,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__04",
@@ -5020,7 +5689,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5072,7 +5741,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__05",
@@ -5164,7 +5833,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5216,7 +5885,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__06",
@@ -5308,7 +5977,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5360,7 +6029,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_c_lower__01",
@@ -5452,7 +6121,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5504,7 +6173,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_c_lower__02",
@@ -5596,7 +6265,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5648,7 +6317,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_c_lower__03",
@@ -5740,7 +6409,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5792,7 +6461,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_c_lower__04",
@@ -5884,7 +6553,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -5936,7 +6605,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__01",
@@ -6028,7 +6697,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6080,7 +6749,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__02",
@@ -6172,7 +6841,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6224,7 +6893,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__03",
@@ -6316,7 +6985,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6368,7 +7037,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__04",
@@ -6460,7 +7129,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6512,7 +7181,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__05",
@@ -6604,7 +7273,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6656,7 +7325,7 @@
           5.6496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__06",
@@ -6748,7 +7417,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6800,7 +7469,7 @@
           -5.1504
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__07",
@@ -6892,7 +7561,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -6944,7 +7613,7 @@
           -1.6503999999999999
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_w_lower__08",
@@ -7036,7 +7705,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -7088,7 +7757,7 @@
           2.1496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__07",
@@ -7180,7 +7849,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -7232,7 +7901,7 @@
           -1.6503999999999999
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/columnbase_e_lower__08",
@@ -7324,7 +7993,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -7376,7 +8045,7 @@
           2.1496
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/door_c_front_lower__01",
@@ -8737,8 +9406,8 @@
               "form": "box",
               "size": [
                 20.6,
-                0.44,
-                0.42
+                0.52,
+                0.44
               ]
             },
             "offset": [
@@ -8746,15 +9415,15 @@
               0,
               5.4
             ],
-            "materialKey": "lacquer"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
               "form": "box",
               "size": [
                 20.6,
-                0.44,
-                0.42
+                0.52,
+                0.44
               ]
             },
             "offset": [
@@ -8762,14 +9431,14 @@
               0,
               -5.4
             ],
-            "materialKey": "lacquer"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
               "form": "box",
               "size": [
-                0.42,
                 0.44,
+                0.52,
                 10.8
               ]
             },
@@ -8778,14 +9447,14 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
               "form": "box",
               "size": [
-                0.42,
                 0.44,
+                0.52,
                 10.8
               ]
             },
@@ -8794,7 +9463,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
@@ -8811,6 +9480,230 @@
               -4.75
             ],
             "materialKey": "lacquer"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                2.1,
+                0.72,
+                0.14
+              ]
+            },
+            "offset": [
+              0,
+              -0.34,
+              5.62
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                1.82,
+                0.5,
+                0.16
+              ]
+            },
+            "offset": [
+              0,
+              -0.34,
+              5.640000000000001
+            ],
+            "materialKey": "woodDark"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              -7.2,
+              -0.32,
+              5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              -7.2,
+              -0.32,
+              -5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              -4.4,
+              -0.32,
+              5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              -4.4,
+              -0.32,
+              -5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              -1.6,
+              -0.32,
+              5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              -1.6,
+              -0.32,
+              -5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              1.6,
+              -0.32,
+              5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              1.6,
+              -0.32,
+              -5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              4.4,
+              -0.32,
+              5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              4.4,
+              -0.32,
+              -5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              7.2,
+              -0.32,
+              5.4
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.68,
+                0.24,
+                0.26
+              ]
+            },
+            "offset": [
+              7.2,
+              -0.32,
+              -5.4
+            ],
+            "materialKey": "gold"
           }
         ]
       },
@@ -8822,17 +9715,17 @@
       "rotX": 0,
       "aabb": {
         "min": [
-          -10.41,
+          -10.42,
           2.6679999999999997,
-          -5.61
+          -5.62
         ],
         "max": [
-          10.41,
-          6.659999999999999,
-          5.61
+          10.42,
+          6.699999999999999,
+          5.720000000000001
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "paintedArchitrave"
     },
     {
       "id": "palace@1/dougong_se_lower__01",
@@ -13008,7 +13901,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13060,7 +13953,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_w_upper__02",
@@ -13087,7 +13980,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13139,7 +14032,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_w_upper__03",
@@ -13166,7 +14059,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13218,7 +14111,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_w_upper__04",
@@ -13245,7 +14138,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13297,7 +14190,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_c_upper__01",
@@ -13324,7 +14217,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13376,7 +14269,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_c_upper__02",
@@ -13403,7 +14296,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13455,7 +14348,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_c_upper__03",
@@ -13482,7 +14375,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13534,7 +14427,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_c_upper__04",
@@ -13561,7 +14454,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13613,7 +14506,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_c_upper__05",
@@ -13640,7 +14533,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13692,7 +14585,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_c_upper__06",
@@ -13719,7 +14612,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13771,7 +14664,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_e_upper__01",
@@ -13798,7 +14691,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13850,7 +14743,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_e_upper__02",
@@ -13877,7 +14770,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -13929,7 +14822,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_e_upper__03",
@@ -13956,7 +14849,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -14008,7 +14901,7 @@
           4.308
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/column_e_upper__04",
@@ -14035,7 +14928,7 @@
               0,
               0
             ],
-            "materialKey": "lacquer"
+            "materialKey": "vermilionLacquer"
           },
           {
             "shape": {
@@ -14087,7 +14980,7 @@
           -3.8919999999999995
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "vermilionLacquer"
     },
     {
       "id": "palace@1/beam_c_upper__01",
@@ -14105,8 +14998,8 @@
               "form": "box",
               "size": [
                 16.799999999999997,
-                0.38,
-                0.36
+                0.44,
+                0.38
               ]
             },
             "offset": [
@@ -14114,15 +15007,15 @@
               0,
               4.1
             ],
-            "materialKey": "gold"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
               "form": "box",
               "size": [
                 16.799999999999997,
-                0.38,
-                0.36
+                0.44,
+                0.38
               ]
             },
             "offset": [
@@ -14130,14 +15023,14 @@
               0,
               -4.1
             ],
-            "materialKey": "gold"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
               "form": "box",
               "size": [
-                0.36,
                 0.38,
+                0.44,
                 8.6
               ]
             },
@@ -14146,14 +15039,14 @@
               0,
               0
             ],
-            "materialKey": "gold"
+            "materialKey": "paintedArchitrave"
           },
           {
             "shape": {
               "form": "box",
               "size": [
-                0.36,
                 0.38,
+                0.44,
                 8.6
               ]
             },
@@ -14161,6 +15054,198 @@
               8.2,
               0,
               0
+            ],
+            "materialKey": "paintedArchitrave"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16.86,
+                0.1,
+                0.42
+              ]
+            },
+            "offset": [
+              0,
+              0.24,
+              4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                16.86,
+                0.1,
+                0.42
+              ]
+            },
+            "offset": [
+              0,
+              0.24,
+              -4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              -5.4,
+              -0.28,
+              4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              -5.4,
+              -0.28,
+              -4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              -2.7,
+              -0.28,
+              4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              -2.7,
+              -0.28,
+              -4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.28,
+              4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              0,
+              -0.28,
+              -4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              2.7,
+              -0.28,
+              4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              2.7,
+              -0.28,
+              -4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              5.4,
+              -0.28,
+              4.1
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.58,
+                0.2,
+                0.24
+              ]
+            },
+            "offset": [
+              5.4,
+              -0.28,
+              -4.1
             ],
             "materialKey": "gold"
           }
@@ -14174,17 +15259,17 @@
       "rotX": 0,
       "aabb": {
         "min": [
-          -8.399999999999999,
-          11.592400000000003,
-          -4.3
+          -8.43,
+          11.402400000000002,
+          -4.31
         ],
         "max": [
-          8.399999999999999,
-          11.972400000000002,
-          4.3
+          8.43,
+          12.072400000000002,
+          4.31
         ]
       },
-      "materialKey": "lacquer"
+      "materialKey": "paintedArchitrave"
     },
     {
       "id": "palace@1/window_w_front_upper__01",
@@ -18654,9 +19739,9 @@
               ]
             },
             "offset": [
-              0.5180199999999999,
-              -0.9855600000000002,
-              1.131625
+              0.47487999999999975,
+              -0.962640000000001,
+              1.0915
             ],
             "rotation": [
               0,
@@ -18675,9 +19760,9 @@
               ]
             },
             "offset": [
-              0.733719999999999,
-              -1.1001600000000014,
-              1.3322499999999997
+              0.6474399999999996,
+              -1.0543200000000013,
+              1.2520000000000002
             ],
             "rotation": [
               0,
@@ -18696,9 +19781,30 @@
               ]
             },
             "offset": [
-              0.949419999999999,
-              -1.2147600000000007,
-              1.5328749999999993
+              0.8199999999999994,
+              -1.1459999999999997,
+              1.4125
+            ],
+            "rotation": [
+              0,
+              0.821592042435979,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              0.9925600000000001,
+              -1.23768,
+              1.573
             ],
             "rotation": [
               0,
@@ -18738,9 +19844,9 @@
               ]
             },
             "offset": [
-              1.3808200000000008,
-              -1.4439600000000012,
-              1.9341250000000003
+              1.3376799999999998,
+              -1.4210400000000003,
+              1.8939999999999997
             ],
             "rotation": [
               0,
@@ -18759,9 +19865,9 @@
               ]
             },
             "offset": [
-              1.5965200000000008,
-              -1.5585600000000006,
-              2.13475
+              1.5102400000000005,
+              -1.5127200000000005,
+              2.0544999999999995
             ],
             "rotation": [
               0,
@@ -18780,9 +19886,30 @@
               ]
             },
             "offset": [
-              1.812219999999999,
-              -1.67316,
-              2.3353749999999995
+              1.6827999999999994,
+              -1.6044000000000007,
+              2.2150000000000003
+            ],
+            "rotation": [
+              0,
+              0.821592042435979,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              1.8553600000000001,
+              -1.696080000000001,
+              2.3754999999999993
             ],
             "rotation": [
               0,
@@ -18876,9 +20003,9 @@
               ]
             },
             "offset": [
-              -0.5180199999999999,
-              -0.9855600000000002,
-              1.131625
+              -0.47487999999999975,
+              -0.962640000000001,
+              1.0915
             ],
             "rotation": [
               0,
@@ -18897,9 +20024,9 @@
               ]
             },
             "offset": [
-              -0.733719999999999,
-              -1.1001600000000014,
-              1.3322499999999997
+              -0.6474399999999996,
+              -1.0543200000000013,
+              1.2520000000000002
             ],
             "rotation": [
               0,
@@ -18918,9 +20045,30 @@
               ]
             },
             "offset": [
-              -0.949419999999999,
-              -1.2147600000000007,
-              1.5328749999999993
+              -0.8199999999999994,
+              -1.1459999999999997,
+              1.4125
+            ],
+            "rotation": [
+              0,
+              -0.821592042435979,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              -0.9925600000000001,
+              -1.23768,
+              1.573
             ],
             "rotation": [
               0,
@@ -18960,9 +20108,9 @@
               ]
             },
             "offset": [
-              -1.3808200000000008,
-              -1.4439600000000012,
-              1.9341250000000003
+              -1.3376799999999998,
+              -1.4210400000000003,
+              1.8939999999999997
             ],
             "rotation": [
               0,
@@ -18981,9 +20129,9 @@
               ]
             },
             "offset": [
-              -1.5965200000000008,
-              -1.5585600000000006,
-              2.13475
+              -1.5102400000000005,
+              -1.5127200000000005,
+              2.0544999999999995
             ],
             "rotation": [
               0,
@@ -19002,9 +20150,30 @@
               ]
             },
             "offset": [
-              -1.812219999999999,
-              -1.67316,
-              2.3353749999999995
+              -1.6827999999999994,
+              -1.6044000000000007,
+              2.2150000000000003
+            ],
+            "rotation": [
+              0,
+              -0.821592042435979,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              -1.8553600000000001,
+              -1.696080000000001,
+              2.3754999999999993
             ],
             "rotation": [
               0,
@@ -19098,9 +20267,9 @@
               ]
             },
             "offset": [
-              0.5180199999999999,
-              -0.9855600000000002,
-              -1.131625
+              0.47487999999999975,
+              -0.962640000000001,
+              -1.0915
             ],
             "rotation": [
               0,
@@ -19119,9 +20288,9 @@
               ]
             },
             "offset": [
-              0.733719999999999,
-              -1.1001600000000014,
-              -1.3322499999999997
+              0.6474399999999996,
+              -1.0543200000000013,
+              -1.2520000000000002
             ],
             "rotation": [
               0,
@@ -19140,9 +20309,30 @@
               ]
             },
             "offset": [
-              0.949419999999999,
-              -1.2147600000000007,
-              -1.5328749999999993
+              0.8199999999999994,
+              -1.1459999999999997,
+              -1.4125
+            ],
+            "rotation": [
+              0,
+              2.320000611153814,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              0.9925600000000001,
+              -1.23768,
+              -1.573
             ],
             "rotation": [
               0,
@@ -19182,9 +20372,9 @@
               ]
             },
             "offset": [
-              1.3808200000000008,
-              -1.4439600000000012,
-              -1.9341250000000003
+              1.3376799999999998,
+              -1.4210400000000003,
+              -1.8939999999999997
             ],
             "rotation": [
               0,
@@ -19203,9 +20393,9 @@
               ]
             },
             "offset": [
-              1.5965200000000008,
-              -1.5585600000000006,
-              -2.13475
+              1.5102400000000005,
+              -1.5127200000000005,
+              -2.0544999999999995
             ],
             "rotation": [
               0,
@@ -19224,9 +20414,30 @@
               ]
             },
             "offset": [
-              1.812219999999999,
-              -1.67316,
-              -2.3353749999999995
+              1.6827999999999994,
+              -1.6044000000000007,
+              -2.2150000000000003
+            ],
+            "rotation": [
+              0,
+              2.320000611153814,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              1.8553600000000001,
+              -1.696080000000001,
+              -2.3754999999999993
             ],
             "rotation": [
               0,
@@ -19320,9 +20531,9 @@
               ]
             },
             "offset": [
-              -0.5180199999999999,
-              -0.9855600000000002,
-              -1.131625
+              -0.47487999999999975,
+              -0.962640000000001,
+              -1.0915
             ],
             "rotation": [
               0,
@@ -19341,9 +20552,9 @@
               ]
             },
             "offset": [
-              -0.733719999999999,
-              -1.1001600000000014,
-              -1.3322499999999997
+              -0.6474399999999996,
+              -1.0543200000000013,
+              -1.2520000000000002
             ],
             "rotation": [
               0,
@@ -19362,9 +20573,30 @@
               ]
             },
             "offset": [
-              -0.949419999999999,
-              -1.2147600000000007,
-              -1.5328749999999993
+              -0.8199999999999994,
+              -1.1459999999999997,
+              -1.4125
+            ],
+            "rotation": [
+              0,
+              -2.320000611153814,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              -0.9925600000000001,
+              -1.23768,
+              -1.573
             ],
             "rotation": [
               0,
@@ -19404,9 +20636,9 @@
               ]
             },
             "offset": [
-              -1.3808200000000008,
-              -1.4439600000000012,
-              -1.9341250000000003
+              -1.3376799999999998,
+              -1.4210400000000003,
+              -1.8939999999999997
             ],
             "rotation": [
               0,
@@ -19425,9 +20657,9 @@
               ]
             },
             "offset": [
-              -1.5965200000000008,
-              -1.5585600000000006,
-              -2.13475
+              -1.5102400000000005,
+              -1.5127200000000005,
+              -2.0544999999999995
             ],
             "rotation": [
               0,
@@ -19446,9 +20678,30 @@
               ]
             },
             "offset": [
-              -1.812219999999999,
-              -1.67316,
-              -2.3353749999999995
+              -1.6827999999999994,
+              -1.6044000000000007,
+              -2.2150000000000003
+            ],
+            "rotation": [
+              0,
+              -2.320000611153814,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "box",
+              "size": [
+                0.16,
+                0.22,
+                0.2
+              ]
+            },
+            "offset": [
+              -1.8553600000000001,
+              -1.696080000000001,
+              -2.3754999999999993
             ],
             "rotation": [
               0,
@@ -19493,15 +20746,31 @@
           {
             "shape": {
               "form": "frustum",
-              "radiusTop": 0.26,
-              "radiusBottom": 0.42,
-              "height": 0.28,
-              "radialSegments": 12,
+              "radiusTop": 0.34,
+              "radiusBottom": 0.5,
+              "height": 0.22,
+              "radialSegments": 14,
               "axis": "y"
             },
             "offset": [
               0,
+              -0.06,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.24,
+              "radiusBottom": 0.34,
+              "height": 0.28,
+              "radialSegments": 14,
+              "axis": "y"
+            },
+            "offset": [
               0,
+              0.16,
               0
             ],
             "materialKey": "gold"
@@ -19515,7 +20784,23 @@
             },
             "offset": [
               0,
-              0.3,
+              0.4,
+              0
+            ],
+            "materialKey": "gold"
+          },
+          {
+            "shape": {
+              "form": "frustum",
+              "radiusTop": 0.04,
+              "radiusBottom": 0.14,
+              "height": 0.42,
+              "radialSegments": 10,
+              "axis": "y"
+            },
+            "offset": [
+              0,
+              0.68,
               0
             ],
             "materialKey": "gold"
@@ -19530,14 +20815,14 @@
       "rotX": 0,
       "aabb": {
         "min": [
-          -0.42,
-          17.134800000000002,
-          -0.42
+          -0.5,
+          17.1048,
+          -0.5
         ],
         "max": [
-          0.42,
-          17.794800000000002,
-          0.42
+          0.5,
+          18.164800000000003,
+          0.5
         ]
       },
       "materialKey": "gold"
