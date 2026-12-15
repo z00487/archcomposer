@@ -49,7 +49,7 @@ export const DEFAULT_LLM_SETTINGS: LlmSettings = {
   model: 'deepseek-flash',
   apiKey: '',
   temperature: 0.4,
-  timeoutMs: 60000,
+  timeoutMs: 150000,
 };
 
 /**
@@ -169,6 +169,7 @@ export function createLlmComplete(settings: () => LlmSettings): Complete {
         body: JSON.stringify({
           model: s.model,
           temperature: s.temperature,
+          timeoutMs: s.timeoutMs,
           jsonMode: request.jsonMode,
           system: request.system,
           user: request.user,

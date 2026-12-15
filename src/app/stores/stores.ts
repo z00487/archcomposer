@@ -227,7 +227,7 @@ export function createSettingsStore(): Store<SettingsState> {
         model: 'deepseek-flash',
         apiKey: '',
         temperature: 0.4,
-        timeoutMs: 60000,
+        timeoutMs: 150000,
       },
       proxyReachable: null,
       proxyHasKey: false,

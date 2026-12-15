@@ -43,8 +43,8 @@ import { diagnoseFeedback } from '../domain/language/feedback.ts';
 import { IntentKind } from '../domain/types/intent.ts';
 import { generateDraft } from '../app/generate/generate.ts';
 import { normalizeLlmSettings, loadLlmSettings, saveLlmSettings } from '../app/llm/settings-store.ts';
-import { MODEL_PRESETS, DEFAULT_LLM_SETTINGS } from '../app/llm/client.ts';
-import { LlmStoryboardGenerator } from '../domain/generator/llm-generator.ts';
+import { MODEL_PRESETS, DEFAULT_LLM_SETTINGS, createLlmComplete } from '../app/llm/client.ts';
+import { LlmStoryboardGenerator, buildUserPrompt } from '../domain/generator/llm-generator.ts';
 import type { ComponentId } from '../domain/types/component.ts';
 
 const SCENE: SceneSummary = testScene(1.6);
@@ -709,6 +709,55 @@ describe('建筑知识表的行为', () => {
     expect(out.draft.steps[1].motionKind).toBe('drift');
     expect(out.draft.steps[1].motionDegrees).toBe(14);
     expect(out.draft.notes.some((n) => n.includes('校准各步节奏'))).toBe(true);
+  });
+
+  it('默认超时提升到 150s 且请求体向代理透传 timeoutMs；120+ 构件提示词控制在 50 项内并保留各类型代表', async () => {
+    expect(DEFAULT_LLM_SETTINGS.timeoutMs).toBe(150000);
+
+    let capturedBody = '';
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url, init) => {
+      capturedBody = String(init?.body ?? '');
+      return new Response(JSON.stringify({ ok: true, text: '{"title":"x","steps":[]}' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    try {
+      const complete = createLlmComplete(() => ({
+        ...DEFAULT_LLM_SETTINGS,
+        timeoutMs: 180000,
+      }));
+      await complete({ system: 'sys', user: 'usr', jsonMode: true });
+      const payload = JSON.parse(capturedBody) as { timeoutMs?: number };
+      expect(payload.timeoutMs).toBe(180000);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    const manyComponents = Array.from({ length: 120 }, (_, i) => ({
+      id: `palace@1/${i % 2 === 0 ? 'column' : 'roof'}_c__${String(i + 1).padStart(2, '0')}` as ComponentId,
+      kind: i % 2 === 0 ? 'column' : 'roof',
+      label: `构件 ${i}`,
+      role: '主体',
+      part: '中心',
+      scale: 1 + (i % 5),
+      heightRatio: 0.5,
+    }));
+    const userPrompt = buildUserPrompt({
+      goal: '整体讲解',
+      audience: '游客',
+      targetDurationMs: 60000,
+      components: manyComponents,
+      modelPrefix: 'palace',
+    });
+    const catalogLines = userPrompt
+      .split('\n')
+      .filter((line) => line.startsWith('- palace@1/'));
+    expect(catalogLines).toHaveLength(50);
+    expect(catalogLines.some((l) => l.includes('column_c__'))).toBe(true);
+    expect(catalogLines.some((l) => l.includes('roof_c__'))).toBe(true);
   });
 });
 

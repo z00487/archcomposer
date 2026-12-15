@@ -92,7 +92,7 @@ export function readProxyConfig(env = process.env, rootDir = PROJECT_ROOT) {
     apiKey,
     upstream: source.LLM_UPSTREAM || 'https://api.deepseek.com/v1/chat/completions',
     defaultModel: source.LLM_MODEL || 'deepseek-flash',
-    timeoutMs: Number(source.LLM_TIMEOUT_MS || 60000),
+    timeoutMs: Number(source.LLM_TIMEOUT_MS || 150000),
   };
 }
 
@@ -240,8 +240,12 @@ export async function handleLlmRequest(req, res, pathname) {
         : {}),
   };
 
+  const effectiveTimeoutMs =
+    typeof payload.timeoutMs === 'number' && Number.isFinite(payload.timeoutMs)
+      ? Math.min(300000, Math.max(5000, Math.round(payload.timeoutMs)))
+      : config.timeoutMs;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs);
 
   try {
     const response = await fetch(config.upstream, {
@@ -310,7 +314,7 @@ export async function handleLlmRequest(req, res, pathname) {
     sendJson(res, isAbort ? 504 : 502, {
       ok: false,
       error: isAbort
-        ? `上游请求超时（${Math.round(config.timeoutMs / 1000)} 秒）`
+        ? `上游请求超时（${Math.round(effectiveTimeoutMs / 1000)} 秒）`
         : `请求上游失败：${err?.message ?? String(err)}`,
     });
     return true;

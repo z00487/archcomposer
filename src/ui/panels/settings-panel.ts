@@ -25,7 +25,7 @@ import { el, fill } from '../components/dom.ts';
 
 export interface SettingsPanelDeps {
   settings: SettingsStore;
-  onSave(patch: { endpoint?: string; model?: string; apiKey?: string; temperature?: number }): void;
+  onSave(patch: { endpoint?: string; model?: string; apiKey?: string; temperature?: number; timeoutMs?: number }): void;
   onProbe(): void;
 }
 
@@ -68,6 +68,15 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     step: '0.1',
     'aria-label': '采样温度',
   }) as HTMLInputElement;
+  const timeoutInput = el('input', {
+    id: 'set-timeout',
+    class: 'studio-minutes',
+    type: 'number',
+    min: '10',
+    max: '300',
+    step: '10',
+    'aria-label': '请求超时（秒）',
+  }) as HTMLInputElement;
 
   const saveButton = el('button', { id: 'set-save', class: 'apply-button', type: 'button', text: '保存设置' });
   const probeButton = el('button', { id: 'set-probe', class: 'quiet-button', type: 'button', text: '检测代理' });
@@ -91,9 +100,15 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
       text: '可自由填写，下拉里是常用预设。不限于表里的名字——换厂商时改模型名之外，还要在服务端把 LLM_UPSTREAM 改成对应端点，否则请求仍打到原来那家。',
     }),
     el('label', { class: 'studio-field', for: 'set-key' }, [el('span', { text: 'API key' }), keyInput]),
-    el('label', { class: 'studio-inline', for: 'set-temp' }, [
-      el('span', { text: '采样温度' }),
-      tempInput,
+    el('div', { class: 'studio-row' }, [
+      el('label', { class: 'studio-inline', for: 'set-temp' }, [
+        el('span', { text: '采样温度' }),
+        tempInput,
+      ]),
+      el('label', { class: 'studio-inline', for: 'set-timeout' }, [
+        el('span', { text: '超时（秒）' }),
+        timeoutInput,
+      ]),
     ]),
     el('p', {
       class: 'field-hint muted small',
@@ -105,11 +120,15 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
 
   saveButton.addEventListener('click', () => {
     const temperature = Number(tempInput.value);
+    const timeoutSec = Number(timeoutInput.value);
     deps.onSave({
       endpoint: endpointInput.value.trim() || '/api/llm',
       model: modelInput.value.trim() || 'deepseek-flash',
       apiKey: keyInput.value.trim(),
       temperature: Number.isFinite(temperature) ? Math.min(1.5, Math.max(0, temperature)) : 0.4,
+      timeoutMs: Number.isFinite(timeoutSec)
+        ? Math.round(Math.min(300, Math.max(10, timeoutSec)) * 1000)
+        : 150000,
     });
   });
 
@@ -137,6 +156,9 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     if (document.activeElement !== modelInput) modelInput.value = state.llm.model;
     if (document.activeElement !== keyInput) keyInput.value = state.llm.apiKey;
     if (document.activeElement !== tempInput) tempInput.value = String(state.llm.temperature);
+    if (document.activeElement !== timeoutInput) {
+      timeoutInput.value = String(Math.round(state.llm.timeoutMs / 1000));
+    }
 
     const tone = state.proxyReachable === null ? '' : state.proxyReachable && state.proxyHasKey ? 'ok' : 'warn';
     const notes = [el('p', { class: `set-note set-note-${tone || 'idle'}`, text: state.proxyNote })];

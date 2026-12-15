@@ -77,7 +77,7 @@ export interface CompletionResult {
 
 export type Complete = (request: CompletionRequest) => Promise<CompletionResult>;
 
-const MAX_CATALOG_ENTRIES = 120;
+const MAX_CATALOG_ENTRIES = 50;
 
 /**
  * 把场景构件清单压成提示词里的一行行文本。

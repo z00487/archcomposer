@@ -28,7 +28,7 @@ import {
 } from './instructions.ts';
 
 const VALID_INTENTS = new Set<string>(Object.keys(INTENT_LABELS));
-const MAX_EDITOR_CATALOG = 120;
+const MAX_EDITOR_CATALOG = 56;
 
 export const STORYBOARD_EDIT_TOOLS: LlmToolDefinition[] = [
   {
@@ -189,17 +189,64 @@ function summarizeStoryboard(context: ParseContext): string {
     .join('\n');
 }
 
-function summarizeComponents(context: ParseContext): string {
+function summarizeComponents(
+  context: ParseContext,
+  selectedComponentId?: string | null,
+): string {
   const scene = context.scene;
   if (!scene || scene.components.length === 0) return '（场景无构件）';
   const visible = scene.components.filter((c) => c.visible);
-  const subset = visible.slice(0, MAX_EDITOR_CATALOG);
-  const lines = subset.map((c) => {
+  const byId = new Map(visible.map((c) => [c.id, c]));
+
+  const chosen: typeof visible = [];
+  const seenIds = new Set<string>();
+  const addComp = (c: (typeof visible)[number] | undefined): void => {
+    if (!c || seenIds.has(c.id)) return;
+    seenIds.add(c.id);
+    chosen.push(c);
+  };
+
+  if (selectedComponentId) addComp(byId.get(selectedComponentId));
+  for (const step of context.storyboard.steps) {
+    if (step.target.form === 'single') {
+      addComp(byId.get(step.target.component.id));
+    } else {
+      addComp(byId.get(step.target.from.id));
+      addComp(byId.get(step.target.to.id));
+    }
+  }
+
+  // 按类型轮询补齐代表构件，避免 100+ 构件全塞进提示词引发推理模型超时
+  const buckets = new Map<string, (typeof visible)[number][]>();
+  for (const c of visible) {
+    if (seenIds.has(c.id)) continue;
+    const list = buckets.get(c.semantics.kind) ?? [];
+    list.push(c);
+    buckets.set(c.semantics.kind, list);
+  }
+  const kinds = [...buckets.keys()];
+  const cursors = new Map<string, number>();
+  while (chosen.length < MAX_EDITOR_CATALOG) {
+    let added = false;
+    for (const k of kinds) {
+      const list = buckets.get(k)!;
+      const idx = cursors.get(k) ?? 0;
+      if (idx < list.length) {
+        addComp(list[idx]);
+        cursors.set(k, idx + 1);
+        added = true;
+        if (chosen.length >= MAX_EDITOR_CATALOG) break;
+      }
+    }
+    if (!added) break;
+  }
+
+  const lines = chosen.map((c) => {
     const kLabel = KIND_LABELS[c.semantics.kind as keyof typeof KIND_LABELS] ?? c.semantics.kind;
     return `- ${c.id} ｜ ${kLabel} ｜ ${c.semantics.label || c.id}`;
   });
-  if (visible.length > subset.length) {
-    lines.push(`（共 ${visible.length} 个构件，已展示前 ${subset.length} 项）`);
+  if (visible.length > chosen.length) {
+    lines.push(`（模型共 ${visible.length} 个构件，已优先展示分镜已用与按类型均衡抽样 ${chosen.length} 项）`);
   }
   return lines.join('\n');
 }
@@ -527,6 +574,7 @@ export async function parseEditWithLlm(
     '1. 只能使用工具清单中的函数；所有 targetId / componentIds 必须逐字来自当前构件清单，绝对不能编造。',
     '2. 序号均为 1 起；如果用户说「这一步 / 当前镜头」，传入或沿用当前选中步骤序号。',
     '3. 若用户一次提出多个修改（如改旁白并设推近运镜），可以同时调用多个工具或一次调用 update_step 传多字段。',
+    '4. 可用工具名：move_step、delete_step、duplicate_step、add_step、update_step、set_effects、replace_target、re_solve_step。若当前网关未注入原生 tool_calls，请直接输出纯 JSON：{"toolCalls":[{"name":"工具名","arguments":{...}}]}，不要附加解释文字。',
   ].join('\n');
 
   const user = [
@@ -538,7 +586,7 @@ export async function parseEditWithLlm(
     summarizeStoryboard(context),
     '',
     '可用构件清单：',
-    summarizeComponents(context),
+    summarizeComponents(context, options.selectedComponentId),
     '',
     `创作者指令：${raw}`,
   ].join('\n');

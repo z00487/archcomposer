@@ -23,8 +23,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { el, fill, byId, solveStateClass, solveStateBadge, escapeHtml } from '../ui/components/dom.ts';
 import { createComponentPanel, createSemanticsView } from '../ui/panels/component-panel.ts';
 import { createInspectorPanel, type ImportView } from '../ui/panels/inspector-panel.ts';
+import { createSettingsPanel } from '../ui/panels/settings-panel.ts';
 import { createIntentDialog } from '../ui/intent/intent-dialog.ts';
-import { createSelectionStore, createStoryboardStore, createSceneStore } from '../app/stores/stores.ts';
+import { createSelectionStore, createStoryboardStore, createSceneStore, createSettingsStore } from '../app/stores/stores.ts';
 import { BUILTIN_MODELS, type BuiltinModelId } from '../runtime/model/builtin.ts';
 import type { RegisteredComponent } from '../runtime/model/registry.ts';
 import type { PredictionBundle } from '../domain/types/storyboard.ts';
@@ -897,5 +898,28 @@ describe('内置形制切换区', () => {
     for (const model of BUILTIN_MODELS) {
       expect(model.formName).toContain('简化示意形制');
     }
+  });
+});
+
+describe('大模型设置面板的超时配置', () => {
+  it('展示秒级超时输入框，点击保存时回传毫秒数 timeoutMs', () => {
+    const settings = createSettingsStore();
+    const saved: Array<{ timeoutMs?: number }> = [];
+    const panel = createSettingsPanel({
+      settings,
+      onSave: (patch) => saved.push(patch),
+      onProbe: () => {},
+    });
+    document.body.append(panel.root);
+    panel.render();
+
+    const timeoutInput = panel.root.querySelector('#set-timeout') as HTMLInputElement;
+    expect(timeoutInput).not.toBeNull();
+    expect(timeoutInput.value).toBe('150');
+
+    timeoutInput.value = '210';
+    (panel.root.querySelector('#set-save') as HTMLButtonElement).click();
+    expect(saved).toHaveLength(1);
+    expect(saved[0].timeoutMs).toBe(210000);
   });
 });
