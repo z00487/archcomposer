@@ -207,12 +207,28 @@ function normalizeSolveState(value: unknown): Storyboard['steps'][number]['solve
 function normalizeMotion(value: unknown): Storyboard['steps'][number]['motion'] {
   if (typeof value !== 'object' || value === null) return null;
   const m = value as Record<string, unknown>;
-  if (m.kind !== 'orbit') return null;
-  if (typeof m.degrees !== 'number' || !Number.isFinite(m.degrees) || m.degrees === 0) return null;
   const pivot = Array.isArray(m.pivot) && m.pivot.length === 3 && m.pivot.every((n) => typeof n === 'number')
     ? (m.pivot as [number, number, number])
     : null;
-  return { kind: 'orbit', degrees: m.degrees, pivot };
+  if (m.kind === 'orbit') {
+    if (typeof m.degrees !== 'number' || !Number.isFinite(m.degrees) || m.degrees === 0) return null;
+    return { kind: 'orbit', degrees: m.degrees, pivot };
+  }
+  if (m.kind === 'dolly') {
+    const zoomRatio =
+      typeof m.zoomRatio === 'number' && Number.isFinite(m.zoomRatio) && m.zoomRatio > 0
+        ? m.zoomRatio
+        : 0.84;
+    return { kind: 'dolly', degrees: 0, pivot, zoomRatio };
+  }
+  if (m.kind === 'drift') {
+    const degrees =
+      typeof m.degrees === 'number' && Number.isFinite(m.degrees) && m.degrees !== 0
+        ? m.degrees
+        : 16;
+    return { kind: 'drift', degrees, pivot };
+  }
+  return null;
 }
 
 // ── 下载 / 打开 ────────────────────────────────────────────────

@@ -20,6 +20,8 @@ export interface TimelineDeps {
   onPause(): void;
   onStop(): void;
   onSeek(index: number): void;
+  ttsEnabled?: () => boolean;
+  onToggleTts?(): void;
 }
 
 export interface Timeline {
@@ -33,15 +35,26 @@ export function createTimeline(deps: TimelineDeps): Timeline {
   const pauseButton = el('button', { class: 'timeline-button', type: 'button', text: '❙❙ 暂停' }) as HTMLButtonElement;
   const stopButton = el('button', { class: 'timeline-button', type: 'button', text: '■ 停止' }) as HTMLButtonElement;
   const clock = el('span', { class: 'timeline-clock', id: 'timeline-clock', text: '0:00' });
+  const ttsButton = el('button', {
+    class: 'timeline-button timeline-tts-btn',
+    id: 'timeline-tts',
+    type: 'button',
+    text: '🔊 语音讲解',
+    title: '播放分镜时是否使用浏览器中文语音同步朗读旁白',
+  }) as HTMLButtonElement;
   const narration = el('div', { class: 'timeline-narration', id: 'playback-narration' });
   const blocked = el('div', { class: 'timeline-blocked', id: 'playback-blocked', hidden: true });
 
-  const controls = el('div', { class: 'timeline-controls' }, [playButton, pauseButton, stopButton, clock]);
+  const controlNodes: Node[] = [playButton, pauseButton, stopButton];
+  if (deps.onToggleTts) controlNodes.push(ttsButton);
+  controlNodes.push(clock);
+  const controls = el('div', { class: 'timeline-controls' }, controlNodes);
   const root = el('section', { class: 'timeline-section' }, [controls, track, narration, blocked]);
 
   playButton.addEventListener('click', () => deps.onPlay());
   pauseButton.addEventListener('click', () => deps.onPause());
   stopButton.addEventListener('click', () => deps.onStop());
+  ttsButton.addEventListener('click', () => deps.onToggleTts?.());
 
   function render(): void {
     const steps = deps.storyboard.get().storyboard.steps;
@@ -49,6 +62,9 @@ export function createTimeline(deps: TimelineDeps): Timeline {
     const total = totalDuration(steps);
     const isPlaying = playback.playing;
     const isPaused = !isPlaying && playback.index >= 0 && steps.length > 0;
+    const ttsOn = deps.ttsEnabled?.() ?? true;
+    ttsButton.classList.toggle('is-active', ttsOn);
+    ttsButton.textContent = ttsOn ? '🔊 语音讲解' : '🔇 静音旁白';
     playButton.textContent = isPlaying ? '▶ 播放中' : isPaused ? '▶ 继续' : '▶ 播放';
     playButton.classList.toggle('is-active', isPlaying);
     playButton.disabled = isPlaying || steps.length === 0;

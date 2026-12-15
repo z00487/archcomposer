@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { orbitAroundPivot, v3distance, quatLookAt } from '../core/math.ts';
 import { poseAtMotion, resolveMotionPivot, describeStepMotion } from '../domain/motion/motion.ts';
-import { orbitMotion, describeMotion, MOTION_PRESETS, MotionKind } from '../domain/types/motion.ts';
+import { orbitMotion, dollyMotion, driftMotion, describeMotion, MOTION_PRESETS, MotionKind } from '../domain/types/motion.ts';
 import { createStep } from '../domain/types/storyboard.ts';
 import type { StoryboardStep } from '../domain/types/storyboard.ts';
 import type { Pose } from '../domain/types/geometry.ts';
@@ -210,8 +210,33 @@ describe('运镜的描述与预设', () => {
     expect(describeStepMotion(stepWithMotion(360))).toContain('360');
   });
 
-  it('kind 常量与构造器一致', () => {
+  it('kind 常量与构造器一致，dolly / drift 运镜平滑连续', () => {
     expect(orbitMotion(90).kind).toBe(MotionKind.Orbit);
+    expect(dollyMotion(0.84).kind).toBe(MotionKind.Dolly);
+    expect(driftMotion(16).kind).toBe(MotionKind.Drift);
+    expect(describeMotion(dollyMotion(0.84))).toContain('推近');
+    expect(describeMotion(dollyMotion(1.22))).toContain('拉远');
+    expect(describeMotion(driftMotion(16))).toContain('16');
+
+    const scene = testScene();
+    const dollyStep: StoryboardStep = {
+      ...createStep(singleTarget('hall@1/column_c__01'), '推近'),
+      camera: southPose(),
+      motion: dollyMotion(0.8),
+    };
+    const d0 = poseAtMotion(dollyStep, scene, 0)!;
+    const d1 = poseAtMotion(dollyStep, scene, 1)!;
+    const pivot = resolveMotionPivot(dollyStep.motion!, dollyStep, scene);
+    expect(v3distance(d1.position, pivot)).toBeLessThan(v3distance(d0.position, pivot));
+
+    const driftStep: StoryboardStep = {
+      ...createStep(singleTarget('hall@1/column_c__01'), '侧移'),
+      camera: southPose(),
+      motion: driftMotion(16),
+    };
+    const r0 = poseAtMotion(driftStep, scene, 0)!;
+    const r1 = poseAtMotion(driftStep, scene, 1)!;
+    expect(v3distance(r0.position, r1.position)).toBeGreaterThan(0.5);
   });
 });
 

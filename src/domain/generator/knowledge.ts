@@ -338,7 +338,19 @@ export function generateRuleDraft(request: GenerationRequest): GenerationDraft {
       step.partnerId = picked.partner.id;
       step.reason = `揭示「${picked.primary.label}」与「${picked.partner.label}」的关系`;
     }
-    if (entry.motionDegrees) step.motionDegrees = entry.motionDegrees;
+    if (entry.motionDegrees) {
+      step.motionKind = 'orbit';
+      step.motionDegrees = entry.motionDegrees;
+    } else if (entry.intentKind === 'SHOW_OVERVIEW') {
+      step.motionKind = 'orbit';
+      step.motionDegrees = 180;
+    } else if (entry.intentKind === 'EMPHASIZE' || entry.intentKind === 'REDUCE_OCCLUSION') {
+      step.motionKind = 'dolly';
+      step.zoomRatio = 0.85;
+    } else {
+      step.motionKind = 'drift';
+      step.motionDegrees = 14;
+    }
 
     steps.push(step);
     stepOrders.push(entry.order);
@@ -358,6 +370,7 @@ export function generateRuleDraft(request: GenerationRequest): GenerationDraft {
         targetId: overviewPicked.primary.id,
         intentKind: 'SHOW_OVERVIEW',
         durationMs: 4000,
+        motionKind: 'orbit',
         motionDegrees: 180,
         transition: 'smooth',
         reason: '收束步：回到整体回顾已讲结构',

@@ -18,11 +18,11 @@
  */
 import type { StoryboardStep } from '../types/storyboard.ts';
 import type { CameraMotion } from '../types/motion.ts';
-import { MotionKind } from '../types/motion.ts';
+import { MotionKind, describeMotion } from '../types/motion.ts';
 import type { SceneSummary } from '../types/solver.ts';
 import type { Pose, Vec3 } from '../types/geometry.ts';
 import { targetIds } from '../types/solver.ts';
-import { aabbCenter, orbitAroundPivot } from '../../core/math.ts';
+import { aabbCenter, orbitAroundPivot, quatLookAt, v3add, v3length, v3scale, v3sub } from '../../core/math.ts';
 
 /** 取一步的环绕枢轴。规则见文件头。 */
 export function resolveMotionPivot(
@@ -86,12 +86,46 @@ export function poseAtMotion(
   if (!step.camera) return null;
   const motion = step.motion;
   if (!motion) return step.camera;
-  if (motion.kind !== MotionKind.Orbit) return step.camera;
 
   const clamped = t < 0 ? 0 : t > 1 ? 1 : t;
   const pivot = resolveMotionPivot(motion, step, scene);
-  const radians = ((motion.degrees * Math.PI) / 180) * clamped;
-  return orbitAroundPivot(step.camera, pivot, radians);
+
+  if (motion.kind === MotionKind.Orbit) {
+    const radians = ((motion.degrees * Math.PI) / 180) * clamped;
+    return orbitAroundPivot(step.camera, pivot, radians);
+  }
+
+  if (motion.kind === MotionKind.Dolly) {
+    const offset = v3sub(step.camera.position, pivot);
+    const dist = v3length(offset);
+    if (dist < 1e-4) return step.camera;
+    const targetRatio = motion.zoomRatio ?? 0.84;
+    const scale = 1 + (targetRatio - 1) * clamped;
+    const nextDist = Math.max(0.4, dist * scale);
+    const dir = v3scale(offset, 1 / dist);
+    const position = v3add(pivot, v3scale(dir, nextDist));
+    return {
+      position,
+      quaternion: quatLookAt(v3sub(pivot, position), [0, 1, 0]),
+      fovY: step.camera.fovY,
+    };
+  }
+
+  if (motion.kind === MotionKind.Drift) {
+    const deg = motion.degrees || 16;
+    const radians = ((deg * Math.PI) / 180) * clamped;
+    const orbited = orbitAroundPivot(step.camera, pivot, radians);
+    const radius = Math.hypot(orbited.position[0] - pivot[0], orbited.position[2] - pivot[2]);
+    const lift = Math.sin(clamped * Math.PI) * Math.min(0.45, radius * 0.025);
+    const position: Vec3 = [orbited.position[0], orbited.position[1] + lift, orbited.position[2]];
+    return {
+      position,
+      quaternion: quatLookAt(v3sub(pivot, position), [0, 1, 0]),
+      fovY: step.camera.fovY,
+    };
+  }
+
+  return step.camera;
 }
 
 /**
@@ -107,5 +141,5 @@ export function motionEndPose(step: StoryboardStep, scene: SceneSummary | null):
 /** 供 UI 与文档展示：把这一步的运镜描述成人话（无运镜返回空串）。 */
 export function describeStepMotion(step: StoryboardStep): string {
   if (!step.motion) return '';
-  return `运镜：环绕 ${Math.round(step.motion.degrees)}°`;
+  return `运镜：${describeMotion(step.motion)}`;
 }

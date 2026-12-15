@@ -73,6 +73,7 @@ import { createAppStores, activeStep } from './app/stores/stores.ts';
 import * as cmd from './app/commands/commands.ts';
 import { computeContextIds } from './domain/solver/context.ts';
 import { createPlaybackController } from './app/playback/playback.ts';
+import { createSpeechNarrator } from './app/playback/narrator.ts';
 import { downloadStoryboard, readStoryboardFile, loadExampleStoryboard, estimateSize } from './app/io/io.ts';
 import { generateDraft } from './app/generate/generate.ts';
 import { loadLlmSettings, saveLlmSettings } from './app/llm/settings-store.ts';
@@ -154,6 +155,16 @@ app.innerHTML = `
             <button id="hud-highlight" class="hud-btn" type="button">✦ 高亮</button>
             <button id="hud-hide" class="hud-btn" type="button">◉ 隐藏</button>
             <button id="hud-add-step" class="hud-btn primary" type="button">＋ 建镜头</button>
+          </div>
+        </div>
+        <div id="viewport-subtitle" class="viewport-subtitle" hidden>
+          <div class="subtitle-meta">
+            <span id="subtitle-step-badge" class="subtitle-badge"></span>
+            <span id="subtitle-step-title" class="subtitle-title"></span>
+          </div>
+          <p id="subtitle-text" class="subtitle-text"></p>
+          <div class="subtitle-progress-track">
+            <div id="subtitle-progress-bar" class="subtitle-progress-bar"></div>
           </div>
         </div>
         <div id="loading" class="loading">正在构建三维建筑舞台…</div>
@@ -347,6 +358,10 @@ const stepPanel = createStepPanel({
     cmd.setStepMotion(ctx, id, degrees === null ? null : orbitMotion(degrees));
     refreshAll();
   },
+  onSetMotionSpec: (id, motion) => {
+    cmd.setStepMotion(ctx, id, motion);
+    refreshAll();
+  },
   onCaptureCamera: (id) => {
     if (cmd.updateStepCameraFromCurrent(ctx, id, viewport.getPose(), effects.capture())) {
       refreshAll();
@@ -516,6 +531,35 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
 
 const inspector = createInspectorPanel(inspectorDeps);
 
+const TTS_STORAGE_KEY = 'archcomposer.tts';
+let savedTts = true;
+try {
+  savedTts = window.localStorage.getItem(TTS_STORAGE_KEY) !== 'false';
+} catch {
+  savedTts = true;
+}
+const narrator = createSpeechNarrator(savedTts);
+
+const subtitleHost = byId<HTMLElement>('viewport-subtitle');
+const subtitleBadge = byId<HTMLElement>('subtitle-step-badge');
+const subtitleTitle = byId<HTMLElement>('subtitle-step-title');
+const subtitleText = byId<HTMLElement>('subtitle-text');
+const subtitleProgressBar = byId<HTMLElement>('subtitle-progress-bar');
+
+function syncSubtitleHud(): void {
+  const pb = stores.playback.get();
+  const steps = stores.storyboard.get().storyboard.steps;
+  if (!pb.playing || pb.index < 0 || pb.index >= steps.length) {
+    subtitleHost.hidden = true;
+    return;
+  }
+  const step = steps[pb.index];
+  subtitleHost.hidden = false;
+  subtitleBadge.textContent = `${String(pb.index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+  subtitleTitle.textContent = step.title;
+  subtitleText.textContent = step.narration || step.title;
+}
+
 const timeline = createTimeline({
   storyboard: stores.storyboard,
   playback: stores.playback,
@@ -537,6 +581,18 @@ const timeline = createTimeline({
     playback.previewStep(index);
     refreshAll();
   },
+  ttsEnabled: () => narrator.isEnabled(),
+  onToggleTts: () => {
+    const next = !narrator.isEnabled();
+    narrator.setEnabled(next);
+    try {
+      window.localStorage.setItem(TTS_STORAGE_KEY, String(next));
+    } catch {
+      /* 隐私模式忽略 */
+    }
+    timeline.render();
+    toast(next ? '已开启播放语音讲解' : '已切换为静音字幕播放', 'ok');
+  },
 });
 
 const playback = createPlaybackController({
@@ -546,6 +602,10 @@ const playback = createPlaybackController({
   effects,
   viewport,
   scene: () => stores.scene.get().summary,
+  narrator,
+  onProgress: (progress) => {
+    subtitleProgressBar.style.width = `${Math.round(Math.max(0, Math.min(1, progress)) * 100)}%`;
+  },
 });
 
 const intentDialog = createIntentDialog({
@@ -1857,7 +1917,10 @@ stores.storyboard.subscribe((state, prev) => {
       : '';
   }
 });
-stores.playback.subscribe(() => timeline.render());
+stores.playback.subscribe(() => {
+  timeline.render();
+  syncSubtitleHud();
+});
 stores.selection.subscribe(() => refreshAll());
 // 生成与语言这两个 Store 的变化**全部**来自异步回调（生成要等网络、探活要等
 // 请求），因此统一用订阅驱动重绘，而不是让每个回调各自记得调一次 `refreshAll`——

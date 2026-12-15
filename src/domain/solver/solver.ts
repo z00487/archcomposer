@@ -32,7 +32,7 @@ import { IntentKind } from '../types/intent.ts';
 import { evaluateFidelity } from '../fidelity/fidelity.ts';
 import { computeContextIds } from './context.ts';
 import { findOccluders, focusPoint, focusScale, sampleCandidates } from './sampling.ts';
-import { canonicalizePose, clamp, v3distance } from '../../core/math.ts';
+import { canonicalizePose, clamp, v3distance, v3sub } from '../../core/math.ts';
 
 /** 判定「求解成功」的保真度门槛。低于它即便找到了最优候选也报 Failed（FR-19）。 */
 export const SOLVE_ACCEPT_THRESHOLD = 0.65;
@@ -152,8 +152,24 @@ export function scoreCandidate(
 
   // 先验与意图分加权：意图分占大头（1 - PRIOR_WEIGHT），先验只做微微的偏置；
   // 附带轻微透明化代价，让「天然无遮挡」的机位永远优先于「需要把前面构件调透明」的机位。
+  // 当存在种子位姿且候选已达标时，加轻微方向连续偏置，减少相邻镜头突然 180° 跳轴。
   const transparencyCost = Math.min(effects.transparent.length, 3) * 0.02;
-  const score = clamp(report.overall * (1 - PRIOR_WEIGHT) + prior * PRIOR_WEIGHT - transparencyCost, 0, 1);
+  let continuityBonus = 0;
+  if (request.seed && report.overall >= 0.8) {
+    const seedVec = v3sub(request.seed.position, focus);
+    const candVec = v3sub(pose.position, focus);
+    const sLen = Math.hypot(seedVec[0], seedVec[2]);
+    const cLen = Math.hypot(candVec[0], candVec[2]);
+    if (sLen > 1e-4 && cLen > 1e-4) {
+      const dot = (seedVec[0] * candVec[0] + seedVec[2] * candVec[2]) / (sLen * cLen);
+      continuityBonus = ((dot + 1) * 0.5) * 0.025;
+    }
+  }
+  const score = clamp(
+    report.overall * (1 - PRIOR_WEIGHT) + prior * PRIOR_WEIGHT - transparencyCost + continuityBonus,
+    0,
+    1,
+  );
 
   return {
     pose,

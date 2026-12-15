@@ -95,6 +95,19 @@ describe('★ 往返（round-trip）', () => {
     expect(step.solveNote).toBe(original.solveNote);
   });
 
+  it('dolly 与 drift 运镜可无损序列化往返', () => {
+    const board = sampleBoard();
+    board.steps[0].motion = { kind: 'dolly', degrees: 0, pivot: null, zoomRatio: 0.84 };
+    const r1 = parseStoryboard(serializeStoryboard(board));
+    expect(r1.ok).toBe(true);
+    expect(r1.storyboard!.steps[0].motion).toEqual({ kind: 'dolly', degrees: 0, pivot: null, zoomRatio: 0.84 });
+
+    board.steps[0].motion = { kind: 'drift', degrees: 16, pivot: null };
+    const r2 = parseStoryboard(serializeStoryboard(board));
+    expect(r2.ok).toBe(true);
+    expect(r2.storyboard!.steps[0].motion).toEqual({ kind: 'drift', degrees: 16, pivot: null });
+  });
+
   it('★ 意图的谓词与来源留痕完整保留（论文要区分「系统推断的」与「用户确认的」）', () => {
     const result = parseStoryboard(serializeStoryboard(sampleBoard()));
     const intent = result.storyboard!.steps[0].intent!;

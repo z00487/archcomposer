@@ -23,7 +23,8 @@ import type { StoryboardStep } from '../../domain/types/storyboard.ts';
 import type { Pose } from '../../domain/types/geometry.ts';
 import type { SceneSummary } from '../../domain/types/solver.ts';
 import { poseAtMotion, resolveMotionPivot } from '../../domain/motion/motion.ts';
-import { clonePose, lerp, poseDistance, quatSlerp } from '../../core/math.ts';
+import { clonePose, lerp, orbitAroundPivot, poseDistance, quatSlerp } from '../../core/math.ts';
+import type { Narrator } from './narrator.ts';
 
 export interface PlaybackDeps {
   playback: PlaybackStore;
@@ -33,6 +34,12 @@ export interface PlaybackDeps {
   viewport: Viewport;
   /** 场景摘要（可选）：运镜解析枢轴时要用它找目标包围盒中心 */
   scene?: () => SceneSummary | null;
+  /** 可选语音讲解器（Web Speech API） */
+  narrator?: Narrator;
+  /** 静止镜头是否叠加柔和纪录片呼吸微运镜（默认 true） */
+  cinematicIdle?: boolean;
+  /** 60fps 步骤进度回调 [0, 1]，用于字幕进度条，避免触发全量 Store 重绘 */
+  onProgress?: (progress: number, stepIndex: number, totalSteps: number) => void;
 }
 
 /** 播放器的对外能力。 */
@@ -60,6 +67,20 @@ function interpolatePose(a: Pose, b: Pose, t: number): Pose {
     ],
     quaternion: quatSlerp(a.quaternion, b.quaternion, t),
     fovY: lerp(a.fovY, b.fovY, t),
+  };
+}
+
+/**
+ * 防穿模弧线插值：长距离转场时略微抬升相机弧线（sin(tπ)），避免直线穿过屋檐或墙体。
+ */
+function interpolatePoseArc(a: Pose, b: Pose, t: number): Pose {
+  const base = interpolatePose(a, b, t);
+  const dist = poseDistance(a, b);
+  if (dist <= 1.5) return base;
+  const lift = Math.sin(t * Math.PI) * Math.min(2.2, dist * 0.14);
+  return {
+    ...base,
+    position: [base.position[0], base.position[1] + lift, base.position[2]],
   };
 }
 
@@ -139,57 +160,101 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
 
     const duration = Math.max(step.durationMs, 1);
     const start = performance.now();
-    // 瞬切模式：时长压到极短，但仍走同一套循环，保证状态一致性
-    const effectiveDuration = step.transition === 'cut' ? Math.min(180, duration) : duration;
-
     const sceneSummary = deps.scene?.() ?? null;
-    // 带环绕运镜的步骤如果当前相机不在起点位姿上，先留出短暂前导段平滑过渡到起点，避免第 0 帧跳切
-    const hasLeadIn = Boolean(step.motion && step.transition !== 'cut' && poseDistance(from, to) > 0.05);
-    const leadRatio = hasLeadIn ? Math.min(0.25, Math.max(0.15, 700 / effectiveDuration)) : 0;
+    const dist = poseDistance(from, to);
+
+    // ★ 两段式电影节奏：
+    //   Phase 1 (0 .. transMs)：防穿模弧线平滑入镜 + 透明度渐变；
+    //   Phase 2 (transMs .. duration)：到达目标机位后驻留讲解 + 运镜（或柔和呼吸微运镜）。
+    const transMs =
+      step.transition === 'cut'
+        ? Math.min(140, duration * 0.15)
+        : dist < 0.05
+          ? 0
+          : Math.min(Math.max(750, Math.min(1400, dist * 140)), duration * 0.38);
+
+    const stepsList = deps.storyboard.get().storyboard.steps;
+    const stepIdx = stepsList.findIndex((s) => s.id === step.id);
+    const totalSteps = stepsList.length;
+
+    // 同步触发创作者语音讲解
+    deps.narrator?.speak(step.narration || step.title);
+
+    const fallbackPivot: [number, number, number] = targetComponent
+      ? [
+          (targetComponent.aabb.min[0] + targetComponent.aabb.max[0]) / 2,
+          (targetComponent.aabb.min[1] + targetComponent.aabb.max[1]) / 2,
+          (targetComponent.aabb.min[2] + targetComponent.aabb.max[2]) / 2,
+        ]
+      : [0, 0, 0];
+
+    const idleBreathing = deps.cinematicIdle !== false;
+    let settledPose: Pose = to;
+    let speechHoldStartedAt: number | null = null;
+    const MAX_SPEECH_GRACE_MS = 3500;
 
     cancelled = false;
     const tick = (): void => {
       if (cancelled) return;
       const now = performance.now();
-      const t = Math.min(1, (now - start) / effectiveDuration);
-      const e = ease(t);
+      const elapsed = now - start;
+      const totalT = Math.min(1, elapsed / duration);
+      deps.onProgress?.(totalT, stepIdx, totalSteps);
 
-      // ★ 有运镜时，相机走的是「环绕曲线」而不是两点之间的直线补间——
-      //   若这里仍用 interpolatePose(from, to, e)，环绕会被压成一条弦，
-      //   表现为「绕不过去、直接从起点飘到终点」。
-      if (step.motion) {
-        if (hasLeadIn && t < leadRatio) {
-          deps.viewport.setPose(interpolatePose(from, to, ease(t / leadRatio)));
-        } else {
-          const motionT = hasLeadIn ? ease((t - leadRatio) / (1 - leadRatio)) : e;
-          const m = poseAtMotion(step, sceneSummary, motionT);
-          if (m) deps.viewport.setPose(m);
+      if (transMs > 0 && elapsed < transMs) {
+        const transE = ease(elapsed / transMs);
+        deps.viewport.setPose(interpolatePoseArc(from, to, transE));
+        for (const entry of step.effects.transparent) {
+          const component = deps.effects.model?.byId.get(entry.id);
+          if (!component) continue;
+          const startOpacity = fromOpacity.get(entry.id) ?? 1;
+          deps.effects.setOpacity(component.object, lerp(startOpacity, entry.opacity, transE));
         }
       } else {
-        deps.viewport.setPose(interpolatePose(from, to, e));
+        // 确保透明过渡在到达 Phase 2 时已经到位
+        for (const entry of step.effects.transparent) {
+          const component = deps.effects.model?.byId.get(entry.id);
+          if (component) deps.effects.setOpacity(component.object, entry.opacity);
+        }
+        const dwellSpan = Math.max(1, duration - transMs);
+        const dwellT = Math.min(1, Math.max(0, (elapsed - transMs) / dwellSpan));
+        const dwellE = ease(dwellT);
+
+        if (step.motion) {
+          const m = poseAtMotion(step, sceneSummary, dwellE);
+          if (m) {
+            settledPose = m;
+            deps.viewport.setPose(m);
+          }
+        } else if (idleBreathing && step.transition !== 'cut') {
+          const drifted = orbitAroundPivot(to, fallbackPivot, ((5 * Math.PI) / 180) * dwellE);
+          settledPose = drifted;
+          deps.viewport.setPose(drifted);
+        } else {
+          settledPose = to;
+          deps.viewport.setPose(to);
+        }
       }
 
-      // 透明度逐帧插值
-      for (const entry of step.effects.transparent) {
-        const component = deps.effects.model?.byId.get(entry.id);
-        if (!component) continue;
-        const startOpacity = fromOpacity.get(entry.id) ?? 1;
-        deps.effects.setOpacity(component.object, lerp(startOpacity, entry.opacity, e));
-      }
-
-      if (t < 1) {
+      if (elapsed < duration) {
         rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-        // 环绕结束时相机停在转完全角处，而不是回到 step.camera。
-        // 记录终点而不是起点，下一步的补间才是从「转完的位置」继续。
-        const settled = step.motion ? (poseAtMotion(step, sceneSummary, 1) ?? to) : to;
-        deps.camera.set((s) => ({ ...s, pose: clonePose(settled) }));
-        // 环绕后的注视点仍在枢轴上，这样用户接手拖动时是绕着目标转的
-        const pivot = step.motion ? tryPivot(step, sceneSummary) : null;
-        if (pivot) deps.viewport.setTarget(pivot);
-        onDone();
+        return;
       }
+
+      // 若语音还在朗读本句，适度等待（最多 +3.5s）避免切句生硬
+      if (deps.narrator?.isSpeaking()) {
+        if (speechHoldStartedAt === null) speechHoldStartedAt = now;
+        if (now - speechHoldStartedAt < MAX_SPEECH_GRACE_MS) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+      }
+
+      rafId = 0;
+      deps.camera.set((s) => ({ ...s, pose: clonePose(settledPose) }));
+      const pivot = step.motion ? tryPivot(step, sceneSummary) : null;
+      if (pivot) deps.viewport.setTarget(pivot);
+      onDone();
     };
     rafId = requestAnimationFrame(tick);
   }
@@ -275,13 +340,16 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       const cur = deps.playback.get().index;
       pausedIndex = cur >= 0 ? cur : null;
       cancelLoop();
+      deps.narrator?.cancel();
       deps.playback.set((s) => ({ ...s, playing: false }));
     },
 
     stop(): void {
       pausedIndex = null;
       cancelLoop();
+      deps.narrator?.cancel();
       deps.effects.restoreAll();
+      deps.onProgress?.(0, -1, 0);
       deps.playback.set((s) => ({ ...s, playing: false, index: -1, blockedReason: null, narration: '' }));
     },
 
@@ -291,6 +359,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       if (!step || !step.camera) return;
       pausedIndex = null;
       cancelLoop();
+      deps.narrator?.cancel();
       deps.effects.apply(step.effects);
       deps.viewport.setPose(step.camera);
       deps.storyboard.set((s) => ({ ...s, activeStepId: step.id }));
