@@ -110,8 +110,8 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 
 | 形制             | 构件  | 说明                                                               |
 | -------------- | --- | ---------------------------------------------------------------- |
-| 重檐庑殿大殿（太和殿式）   | 145 | 东方宫殿地标：三层汉白玉须弥座、丹陛御路、七开间朱红廊柱、立体斗拱与黄琉璃重檐庑殿顶                       |
-| 三重檐攒尖圆殿（祈年殿式）  | 82  | 东方祭坛地标：三层白石圆形祭坛、四向石阶、朱红十二柱廊与深蓝琉璃三重攒尖顶                           |
+| 重檐庑殿大殿（太和殿式）   | 145 | 东方宫殿地标：三层汉白玉浮雕须弥座、排水螭首、丹陛御路、朱红大漆廊柱、和玺彩画额枋与黄琉璃重檐庑殿顶                       |
+| 三重檐攒尖圆殿（祈年殿式）  | 83  | 东方祭坛地标：三层浮雕圆坛与完整三环汉白玉栏杆、四向御路踏道、朱漆柱廊与和玺彩画箍梁、深蓝琉璃径向瓦垄三重攒尖顶                           |
 | 多层飞檐名楼（黄鹤楼式）   | 91  | 东方名楼地标：高台城座、三层八角递进挑台平座、环楼汉白玉栏杆与反宇飞檐塔刹                            |
 | 古典穹顶神殿（万神殿式）   | 32  | 西方古典地标：八柱科林斯柱廊、三角山花与青铜大门、巨型鼓座、阶梯半球穹顶及顶部天窗                        |
 | 双塔玫瑰窗主座教堂（哥特式） | 38  | 西方哥特地标：对称双钟楼、三重尖券拱门、彩绘玫瑰花窗、外侧飞扶壁与交叉尖塔                            |
@@ -247,7 +247,7 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `npm run check` / `check:layering` / `verify:output` | 单独跑验证链里的某一步（调试时用）                                |
 | `npm run smoke:naming` / `smoke:model` / `smoke:pavilion` | 命名规范 / 厅堂生成器 / 楼阁生成器的冒烟断言                    |
 
-**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 476 项测试。
+**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 487 项测试。
 只想快速确认代码没坏时，`npm run check`（类型，约 10 秒）或 `npm run test` 就够。
 
 ---
@@ -259,37 +259,38 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | 步骤      | 命令                             | 检查什么                                              |
 | ------- | ------------------------------ | ------------------------------------------------- |
 | ① 类型    | `tsc --noEmit`                 | 类型正确性；`erasableSyntaxOnly` 禁用 `enum`；无未使用变量       |
-| ② 分层    | `check-layering.ts`            | **40 个领域层文件零越界引用**（L3 不许碰 three，也不许反向依赖上层）        |
+| ② 分层    | `check-layering.ts`            | **41 个领域层文件零越界引用**（L3 不许碰 three，也不许反向依赖上层）        |
 | ③ 生成    | `gen:model` + `gen:pavilion` + `gen:landmarks` | 重新生成 **7 个程序化形制** 模型（确定性生成）              |
 | ④ 交付物   | `verify-output.ts`             | 内置形制清单 ↔ 磁盘文件；7 个形制 **三链一致**（命名链 / 几何链 / 语义链）、零警告；示例分镜与模型一致且可复现 |
 | ⑤ 冒烟    | `smoke:naming` + `smoke:model` + `smoke:pavilion` | 37 + 38 + 77 项手写断言                                |
 | ⑥ 生成器自检 | `smoke:generate`               | 知识表、离线生成、确定性、LLM 输出校验、降级路径、提示词                   |
 | ⑦ 文档走查  | `walkthrough`                  | 路径 B 的五步在真实模型上跑通（含「意图逐字段未变」的断言）                   |
-| ⑧ 测试    | `vitest run`                   | **476 项单元测试**（19 个文件，Vitest 实际报告值）                  |
+| ⑧ 测试    | `vitest run`                   | **487 项单元测试**（20 个文件，Vitest 实际报告值）                  |
 
-当前状态：**全绿通过**。`npm run build` 生产构建约 340 ms，主包 `968.50 kB`（`270.49 kB gzip`），随附本地 Draco WASM/JS 解码资产。
+当前状态：**全绿通过**。`npm run build` 生产构建约 460 ms，主包 `1,000.94 kB`（`280.07 kB gzip`），随附本地 Draco WASM/JS 解码资产。
 
 ### 测试分布
 
 | 文件                        | 项数  | 覆盖                                    |
 | ------------------------- | --- | ------------------------------------- |
-| `motion.test.ts`          | 23  | 运镜                                    |
+| `motion.test.ts`          | 23  | 运镜（orbit / dolly / drift）             |
 | `predicates.test.ts`      | 22  | 谓词求值                                  |
 | `pavilion-naming.test.ts` | 38  | 楼阁词表与命名规则                             |
 | `language.test.ts`        | 45  | 指令解析、小数时长、方位限定（A-2/A-4）与反馈归因         |
 | `builtin-models.test.ts`  | 18  | 内置形制清单（L2）、资产路径、按钮种数与装配顺序             |
 | `storyboard.test.ts`      | 29  | 分镜完整性与不变量                             |
 | `analyze.test.ts`         | 24  | 示范意图推断                                |
-| `io.test.ts`              | 21  | 存取往返、畸形目标与高版本拒读（A-1/A-3）               |
+| `io.test.ts`              | 22  | 存取往返、运镜字段兼容、畸形目标与高版本拒读（A-1/A-3）        |
 | `import.test.ts`          | 39  | **外部模型导入**（预检 / 归一化 / 命名报告）           |
 | `framing.test.ts`         | 14  | **取景与落地**                             |
 | `showcase-models.test.ts` | 7   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射        |
 | `redirect.test.ts`        | 19  | 意图保持重定向                               |
-| `generate.test.ts`        | 42  | **生成端的接缝**、自动转场与收束步                  |
+| `generate.test.ts`        | 43  | **生成端的接缝**、语气/规划对齐、自动转场与收束步            |
 | `retrieval.test.ts`       | 9   | 本地知识库语料覆盖与确定性 BM25 检索（RAG）            |
+| `llm-editor.test.ts`      | 5   | Structured Tool Calling 编排解析、ID 白名单校验与规则回退 |
 | `solver.test.ts`          | 35  | 采样求解器（含遮挡射线、关系采样与边界条件）                |
 | `landmarks.test.ts`       | 7   | 五座东西方地标形制生成与语义校验                      |
-| `commands.test.ts`        | 38  | 命令层（唯一写入口）                            |
+| `commands.test.ts`        | 42  | 命令层（唯一写入口、撤销/重做历史栈与一步新增重解）            |
 | `effects.test.ts`         | 2   | X 光透视渲染叠加层与状态恢复                       |
 | `ui.test.ts`              | 44  | L5 界面（`happy-dom`）                    |
 
@@ -360,7 +361,7 @@ archcomposer/
 │  ├─ app/             L4 应用：命令层（唯一写入口）、Store 装配、播放、存取、
 │  │                   LLM 客户端与设置（llm/）、生成编排（generate/）
 │  ├─ ui/              L5 界面：面板（编创台/分镜/构件/场景库/设置）、时间轴、意图对话框
-│  └─ __tests__/       476 项测试（19 个文件）
+│  └─ __tests__/       487 项测试（20 个文件）
 ├─ scripts/            生成器（emit-landmarks.ts 等）、分层守卫、交付物自检、BuildingNet 服务与基准、
 │                      E1 对照实验（eval-redirect-baseline.ts）、文档走查、生成器自检、LLM 代理（llm-proxy.mjs）
 ├─ experiments/        E1 跨目标重定向基线对照实验产出（e1-redirect-{demohall,pavilion}.{json,md}）
@@ -535,7 +536,7 @@ Navisworks 这类现有工具的视点**没有等价物**——它们的视点�
 ### 3. 仍未实现或偏离的技术路线项（如实说明）
 
 - **创作者用户研究（E2 / E3）**：未进行真人对比实验，创作效率与主观可控性两栏暂无真人被试数据。
-- **Structured Tool Calling**：未实现；当前采用 OpenAI 兼容 `response_format: json_object` + `extractJson` + `normalizeDraft` 白名单校验，在领域层保证「不编造构件 ID」。
+- **Structured Tool Calling**：自然语言分镜编辑通道已接入 OpenAI `tools`/`tool_choice` Structured Tool Calling（`src/domain/language/llm-editor.ts` + `scripts/llm-proxy.mjs` 透传），草案生成通道沿用 `response_format: json_object` + `normalizeDraft` 白名单校验。
 - **React / WebGPU / Gaussian Splatting**：UI 沿用原型继承的无框架 DOM + 自研 Observable Store；渲染采用 `WebGLRenderer`（性能瓶颈在相机重定向求解而非光栅化渲染）；Gaussian Splatting 在开题中属「根据进展探索」，本轮未实现。
 - **LLM 在线生成质量**：`/api/llm` 代理链路已打通，但完整提示词下的生成分镜质量尚未建立自动化或人工评测集。
 
@@ -614,3 +615,22 @@ chip 知道自己是哪个构件、模型组知道自己的几何、结果槽知
    - `src/domain/solver/sampling.ts` 改进遮挡剔除与关系取景尺度；`src/app/commands/commands.ts` 在 `adoptDraft` 中为同心关系放宽画面间距下限，对单目标 `REVEAL_RELATION` 自动规范为 `KEEP_CONTEXT`，并对遮挡失败步自动切换 `REDUCE_OCCLUSION` 重解，显著提升实景复杂模型求解成功率。
 6. **响应式网格与顶栏防挤压修复**：
    - 修复 `src/style.css` 中 `@media (max-width:980px)` 选择器权重低于桌面端 `.workspace > .side-panel` 导致窄屏视口被压缩、`快捷键` 按钮折行的问题，确保桌面宽屏与窄屏双端排版稳健。
+
+---
+
+## 组合一专项升级记录（编辑体验、大模型控制、电影感运镜配音与模型精细度）
+
+围绕真实手工测试反馈的 4 项核心痛点，按 **1A + 2A + 3A + 4C** 完成系统升级：
+
+1. **1A 分镜编辑效率重构（`commands.ts`、`step-panel.ts`、`main.ts`）**：
+   - 分镜表支持 **秒级浮点时长输入**、**按旁白字数估算时长（220 字/分）**、**转场方式（平滑过渡 / 硬切）下拉选择**、**从当前视口采集机位（📹）**、**HTML5 拖拽排序**、**无弹窗一键删除**与**一步「＋ 添加并求解」**。
+   - 命令层新增每分镜历史栈撤销/重做（`undoStoryboard` / `redoStoryboard` + `Ctrl/Cmd+Z` / `Ctrl/Cmd+Y`）。
+2. **2A 大模型指令识别与生成对齐（`llm-editor.ts`、`llm-generator.ts`、`llm-proxy.mjs`、`studio-panel.ts`）**：
+   - 代理健康检查通过时默认开启「使用大模型」开关；编创台新增「讲解风格（科普导览 / 建筑专业 / 故事娓娓）」选项，展示规划摘要（`planSummary`），传递 `existingSteps` 上下文避免重复并按 `25%` 误差自动校准分镜时长。
+   - 「用一句话改」优先调用 8 工具 **Structured Tool Calling**（`parseEditWithLlm`，经真实构件 ID 白名单校验），网络或代理不可用时静默回退本地规则解析（`parseInstructions`）；命令层同步支持 `AddStep` 与 `SetTransition`。
+3. **3A 电影感叙事播放、语音配音与字幕 HUD（`playback.ts`、`narrator.ts`、`motion.ts`、`solver.ts`、`timeline.ts`）**：
+   - 新增 `dolly`（景别推拉）与 `drift`（轻柔漂移）运镜原语；播放引擎升级为**两阶段圆弧插值**：先用 28%–35% 时长以球面大圆弧从上一步平滑衔接至目标机位，再于驻留期叠加 `orbit`/`dolly`/`drift` 或 `±5°` 轻柔呼吸漂移。
+   - 接入浏览器原生 **Web Speech API**（`narrator.ts`）随播放逐句中文配音，并在三维视口底部叠加浮空电影感字幕 HUD 与分段进度条（支持时间轴一键开关配音）；求解器为连续机位增加柔和连续性加权（不改变意图保真度评分）。
+4. **4C 程序化材质与天坛/故宫地标细节升级（`generated-model.ts`、`generate-palace.ts`、`generate-rotunda.ts`、`showcase.ts`）**：
+   - 新增 `paintedArchitrave`（和玺彩画）、`carvedMarble`（汉白玉浮雕云纹）、`vermilionLacquer`（宫廷朱红大漆）与 512px 琉璃瓦当滴水纹理。
+   - 重建 `palace`（太和殿式 145 构件：三层浮雕须弥座 + 排水螭首 + 丹陛御路 + 日晷铜鼎 + 彩画额枋匾额 + 九脊兽）与 `rotunda`（祈年殿式 83 构件：三环汉白玉栏杆 + 三层排水螭首 + 彩画箍梁 + 径向瓦垄脊条与檐口金珠）；`showcase.ts` 对原 `temple-of-heaven.glb` / `forbidden-city.glb` 如实标注为「园区轴线总览（测绘素模体块）」并引导切换内置高精度地标或上传外部高精度 GLB。
