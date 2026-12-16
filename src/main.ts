@@ -24,6 +24,7 @@ import { clonePose } from './core/math.ts';
 import { buildModelGroup, type GeometryFile } from './runtime/generated-model.ts';
 import { registerModel, toSceneSummary, searchComponents } from './runtime/model/registry.ts';
 import { normalizeExternalModel, disposeModelTree } from './runtime/model/normalize.ts';
+import { calibrateModelMaterials } from './runtime/model/material-calibrate.ts';
 import {
   describeLoadFailure,
   fileExtension,
@@ -608,6 +609,11 @@ const playback = createPlaybackController({
   },
 });
 
+// 播放途中用户主动拖拽或滚轮缩放时，立即自动暂停播放并将镜头控制权交还鼠标
+viewport.onUserInteract(() => {
+  if (playback.isPlaying()) playback.pause();
+});
+
 const intentDialog = createIntentDialog({
   onAccept: (prediction) => {
     cmd.acceptPrediction(ctx, prediction);
@@ -922,6 +928,7 @@ function adoptModel(
   prefix: string,
   label: string,
   keepOrigin: boolean,
+  groundOffset = 0,
 ): { componentCount: number; summary: NameReportSummary } {
   // ★ 释放上一棵树。顺序很重要：**先摘掉、再释放**，否则正在渲染的那一帧
   //   会用到已经被 dispose 的几何（表现是场景闪一下黑或直接报 WebGL 错误）。
@@ -933,7 +940,7 @@ function adoptModel(
     console.info(`[M1] 已释放上一个模型：${released} 个 mesh 的几何与材质`);
   }
 
-  viewport.frame(root, keepOrigin);
+  viewport.frame(root, keepOrigin, { groundOffset });
   mountedRoot = root;
 
   // 阴影必须逐 mesh 打开（默认 false 且不继承），否则整栋建筑贴在
@@ -1047,23 +1054,6 @@ function createGltfLoader(): GLTFLoader {
   return loader;
 }
 
-function prepareShowcaseTree(root: THREE.Object3D): void {
-  root.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    if (mesh.geometry && !mesh.geometry.getAttribute('normal')) {
-      mesh.geometry.computeVertexNormals();
-    }
-    const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
-    for (const mat of mats) {
-      if (mat instanceof THREE.MeshStandardMaterial) {
-        mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.05);
-        mat.needsUpdate = true;
-      }
-    }
-  });
-}
-
 function loadShowcaseModel(id: ShowcaseModelId): void {
   const item = showcaseById(id);
   if (!item) {
@@ -1084,7 +1074,9 @@ function loadShowcaseModel(id: ShowcaseModelId): void {
         return;
       }
       loading.textContent = `正在装配「${item.title}」的高精网格与材质…`;
-      prepareShowcaseTree(gltf.scene);
+      calibrateModelMaterials(gltf.scene, {
+        maxAnisotropy: viewport.renderer.capabilities.getMaxAnisotropy(),
+      });
       normalizeExternalModel(gltf.scene, {
         targetMaxDimension: item.targetMaxDimension,
         groundY: viewport.ground.position.y + item.groundOffset,
@@ -1097,7 +1089,13 @@ function loadShowcaseModel(id: ShowcaseModelId): void {
       revokeBlobUrls();
       setImportView({ kind: 'idle' });
 
-      const { componentCount } = adoptModel(gltf.scene, item.prefix, `${item.title} · 实景 GLB`, false);
+      const { componentCount } = adoptModel(
+        gltf.scene,
+        item.prefix,
+        `${item.title} · 实景 GLB`,
+        false,
+        item.groundOffset,
+      );
       toast(`已载入「${item.title}」（${componentCount} 个构件，用时 ${Math.round(performance.now() - startedAt)} ms）`, 'ok');
     },
     (event) => {
@@ -1503,7 +1501,9 @@ function parseExternalModel(
     '',
     (gltf) => {
       loading.textContent = `正在整理 ${file.name} 的构件…`;
-      prepareShowcaseTree(gltf.scene);
+      calibrateModelMaterials(gltf.scene, {
+        maxAnisotropy: viewport.renderer.capabilities.getMaxAnisotropy(),
+      });
       applyExternalSemantics(gltf.scene);
       finalizeExternalTree(gltf.scene, file, prefix, startedAt, false);
     },
@@ -1646,7 +1646,11 @@ lightingButtons.forEach((btn) => {
   });
 });
 
-byId<HTMLButtonElement>('toggle-ao').addEventListener('click', (event) => {
+const aoBtn = byId<HTMLButtonElement>('toggle-ao');
+const initialAo = viewport.isAoEnabled();
+aoBtn.classList.toggle('is-active', initialAo);
+aoBtn.setAttribute('aria-pressed', String(initialAo));
+aoBtn.addEventListener('click', (event) => {
   const btn = event.currentTarget as HTMLButtonElement;
   const next = btn.getAttribute('aria-pressed') !== 'true';
   const active = viewport.setAoEnabled(next);
@@ -1879,8 +1883,16 @@ try {
 }
 
 // 渲染循环
+let lastFrameTime = performance.now();
 function animate(): void {
   requestAnimationFrame(animate);
+  const now = performance.now();
+  const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+
+  viewport.tick(dt);
+  effects.tick(dt);
+
   // 录制中持续采样相机（M5 内部有抽稀，不会逐帧堆积）
   if (recorder.recording) {
     recorder.sampleCamera(viewport.getPose());
