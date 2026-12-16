@@ -49,10 +49,10 @@ export const FRAMING_RATIO = {
   cameraX: 1.35,
   cameraY: 0.95,
   cameraZ: 1.55,
-  /** 最近裁面占 `maxDim` 的比例。**这是除法**：near 是绝对距离，不是相对量 */
-  near: 1 / 1000,
-  /** 最远裁面相对 `maxDim` 的倍数，留出雾的余量 */
-  far: 100,
+  /** 最近裁面占 `maxDim` 的比例。收紧至 1/100 保障高视角深度缓冲精度，避免 Z-fighting */
+  near: 1 / 100,
+  /** 最远裁面相对 `maxDim` 的倍数，与 near 形成 3500:1 的高精深度范围 */
+  far: 35,
   minDistance: 0.12,
   maxDistance: 8,
   /**
@@ -93,6 +93,7 @@ export function seatForFraming(
   root: THREE.Object3D,
   keepOrigin: boolean,
   groundY = -0.46,
+  groundOffset = 0,
 ): { size: THREE.Vector3; center: THREE.Vector3; isEmpty: boolean } {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
@@ -102,11 +103,11 @@ export function seatForFraming(
 
   if (keepOrigin) return { size, center, isEmpty: false };
 
-  // x/z 居中 + y 落地。**顺序上先算完位移再一次写**，避免「改一半再量一次」
-  // 那种需要小心推理中间状态的写法。
+  // x/z 居中 + y 落地（保留 groundOffset 离地微距，防止实景 GLB 底座与地面共面闪烁）。
+  // **顺序上先算完位移再一次写**，避免「改一半再量一次」那种需要小心推理中间状态的写法。
   root.position.x -= center.x;
   root.position.z -= center.z;
-  root.position.y += groundY - box.min.y;
+  root.position.y += groundY + groundOffset - box.min.y;
   root.updateMatrixWorld(true);
 
   // 位移之后重新量一次：只做 x/z 时可以直接用原盒推，但带上落地之后，

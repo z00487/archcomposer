@@ -129,6 +129,19 @@ describe('取景：模型落地（导入路径的那次下沉）', () => {
     expect(Number.isNaN(result.size.x)).toBe(false);
     expect(Number.isNaN(result.center.y)).toBe(false);
   });
+
+  it('★ 传入 groundOffset 时保留模型底面离地微距且重复调用幂等（防止底座与地面共面闪烁）', () => {
+    const root = tallTree();
+    const offset = 0.03;
+    normalizeExternalModel(root, { targetMaxDimension: 18, groundY: GROUND_Y + offset });
+    seatForFraming(root, false, GROUND_Y, offset);
+    const first = new THREE.Box3().setFromObject(root);
+    expect(first.min.y).toBeCloseTo(GROUND_Y + offset, 4);
+
+    seatForFraming(root, false, GROUND_Y, offset);
+    const second = new THREE.Box3().setFromObject(root);
+    expect(second.min.y).toBeCloseTo(first.min.y, 6);
+  });
 });
 
 describe('取景：相机与阴影相机的解算', () => {
@@ -187,5 +200,13 @@ describe('取景：相机与阴影相机的解算', () => {
     expect(ratio).toBeGreaterThan(0.85);
     expect(ratio).toBeLessThan(1.15);
     expect(external.maxDistance).toBeGreaterThan(0);
+  });
+
+  it('★ 相机远近裁面比收紧至 <= 4000（保障高视角深度缓冲精度，避免 Z-fighting）', () => {
+    for (const dim of [2, 12, 18, 60]) {
+      const f = solveFraming([dim, dim, dim], false);
+      expect(f.far / f.near).toBeLessThanOrEqual(4000);
+      expect(f.near).toBeGreaterThan(0);
+    }
   });
 });
