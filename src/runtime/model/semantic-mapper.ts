@@ -106,13 +106,51 @@ function primaryMaterialName(mesh: THREE.Mesh): string {
 
 function classifyMosquePrimitive(rawName: string, matName: string, yNorm: number): SpecMapping {
   const hay = `${rawName} ${matName}`.toLowerCase();
+  if (/dome_interior/.test(hay)) {
+    return { kind: ComponentKind.Roof, locators: ['c', 'upper'], label: '主穹顶内壁彩绘穹窿' };
+  }
+  if (/dome_tile/.test(hay)) {
+    return { kind: ComponentKind.Finial, locators: [], label: '绿松石琉璃大穹顶与双塔冠' };
+  }
   if (/roof|cobalt|dome/.test(hay)) {
     return yNorm > 0.62
       ? { kind: ComponentKind.Finial, locators: [], label: '宣礼塔冠与琉璃小穹顶' }
       : { kind: ComponentKind.Roof, locators: ['c', 'upper'], label: '钴蓝琉璃主屋面与大穹顶' };
   }
+  if (/muq_/.test(hay)) {
+    return { kind: ComponentKind.Dougong, locators: ['c', 'front'], label: '米哈拉布穆卡纳斯蜂窝拱' };
+  }
+  if (/mihrab|border_script|cartouche/.test(hay)) {
+    return { kind: ComponentKind.Gable, locators: ['w'], label: '米哈拉布圣龛与书法铭文带' };
+  }
+  if (/crystal/.test(hay)) {
+    return { kind: ComponentKind.Finial, locators: [], label: '礼拜大殿中央水晶吊灯' };
+  }
+  if (/octagon|drum_/.test(hay)) {
+    return { kind: ComponentKind.Dougong, locators: ['c', 'front'], label: '方转圆八角过渡与穹顶鼓座' };
+  }
+  if (/cuttile/.test(hay)) {
+    return { kind: ComponentKind.Gable, locators: ['e'], label: '正立面剪瓷拼花琉璃饰面' };
+  }
+  if (/girih/.test(hay)) {
+    return { kind: ComponentKind.Gable, locators: ['e'], label: '吉里赫几何釉砖饰面' };
+  }
+  if (/turquoise/.test(hay)) {
+    return { kind: ComponentKind.Gable, locators: ['e'], label: '绿松石釉面腰带与塔身饰环' };
+  }
+  if (/carpet/.test(hay)) {
+    return { kind: ComponentKind.Platform, locators: [], label: '礼拜大殿编织地毯' };
+  }
+  if (/pier_/.test(hay)) {
+    return { kind: ComponentKind.Column, locators: ['c', 'lower'], label: '殿内四方柱墩与柱头饰面' };
+  }
+  if (/gold/.test(hay)) {
+    return yNorm > 0.4
+      ? { kind: ComponentKind.Finial, locators: [], label: '穹顶与塔尖鎏金新月宝顶' }
+      : { kind: ComponentKind.Dougong, locators: ['c', 'front'], label: '殿内圣龛与柱头鎏金饰线' };
+  }
   if (/panjara|window|glass/.test(hay)) {
-    return { kind: ComponentKind.Window, locators: ['c', 'front'], label: '中亚透雕几何花窗与采光窗' };
+    return { kind: ComponentKind.Window, locators: ['c', 'front'], label: '中亚透雕几何花窗（潘贾拉）' };
   }
   if (/door/.test(hay)) {
     return { kind: ComponentKind.Door, locators: ['c', 'front'], label: '雕花木质主入口拱门' };

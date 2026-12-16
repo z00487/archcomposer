@@ -159,6 +159,11 @@ function singleRef(c: SceneComponent): TargetRef {
   return { form: 'single', component: { id: c.id, semantics: c.semantics } };
 }
 
+interface EnrichedComponent {
+  comp: SceneComponent;
+  matName: string;
+}
+
 interface ShotSpec {
   title: string;
   narration: string;
@@ -166,8 +171,17 @@ interface ShotSpec {
   kind: IntentKind;
   motion: CameraMotion;
   durationMs: number;
-  highlightTarget: boolean;
-  /** 若提供，用自定义宣传片机位方向（相对模型中心/目标中心的球面方向与距离倍率）微调 */
+  highlightTarget?: boolean;
+  highlightIds?: string[];
+  transparent?: Array<{ id: string; opacity: number }>;
+  hidden?: string[];
+  /** 精确电影机位（位置 + 注视点 + 可选视场角），用于游客导览主线与结构特写 */
+  directCamera?: {
+    position: [number, number, number];
+    lookAt: [number, number, number];
+    fovDeg?: number;
+  };
+  /** 若提供，用球面方向机位微调 */
   heroPose?: { azimuthDeg: number; elevationDeg: number; distFactor: number; useSceneCenter?: boolean };
 }
 
@@ -218,7 +232,11 @@ function buildShowcasePromo(
   showcaseId: ShowcaseModelId,
   boardTitle: string,
   description: string,
-  buildShots: (components: SceneComponent[], scene: SceneSummary) => ShotSpec[],
+  buildShots: (
+    components: SceneComponent[],
+    scene: SceneSummary,
+    enriched: EnrichedComponent[],
+  ) => ShotSpec[],
 ): Storyboard {
   const item = showcaseById(showcaseId);
   if (!item) throw new Error(`Unknown showcase model: ${showcaseId}`);
@@ -236,6 +254,13 @@ function buildShowcasePromo(
   const scene = toSceneSummary(model, 16 / 9);
   const solverRegistry = createDefaultRegistry();
 
+  const enriched: EnrichedComponent[] = scene.components.map((comp) => {
+    const reg = model.byId.get(comp.id);
+    const mesh = reg?.object as THREE.Mesh | undefined;
+    const mat = mesh ? (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) : undefined;
+    return { comp, matName: (mat?.name || '').trim() };
+  });
+
   resetIdCounter();
   let board: Storyboard = {
     ...createStoryboard(boardTitle),
@@ -251,9 +276,14 @@ function buildShowcasePromo(
     },
   };
 
-  const shots = buildShots(scene.components, scene);
+  const shots = buildShots(scene.components, scene, enriched);
   for (const shot of shots) {
     const target = singleRef(shot.target);
+    const explicitHighlights =
+      shot.highlightIds ?? (shot.highlightTarget ? [shot.target.id] : []);
+    const explicitTransparent = shot.transparent ?? [];
+    const explicitHidden = shot.hidden ?? [];
+
     let step: StoryboardStep = {
       ...createStep(target, shot.title),
       narration: shot.narration,
@@ -267,20 +297,37 @@ function buildShowcasePromo(
         provenance: {
           source: 'manual',
           confidence: 1,
-          rationale: '宣传片分镜编排',
+          rationale: '答辩旗舰宣传片游客导览编排',
           confirmedByUser: true,
         },
       },
     };
 
-    if (shot.heroPose) {
+    if (shot.directCamera) {
+      const { position, lookAt, fovDeg = 45 } = shot.directCamera;
+      step = {
+        ...step,
+        camera: {
+          position,
+          quaternion: quatLookAt(v3sub(lookAt, position), [0, 1, 0]),
+          fovY: (fovDeg * Math.PI) / 180,
+        },
+        effects: {
+          highlight: explicitHighlights,
+          transparent: explicitTransparent,
+          hidden: explicitHidden,
+        },
+        solve: SolveState.Solved,
+        solveNote: '答辩宣传片游客导览精调机位',
+      };
+    } else if (shot.heroPose) {
       step = {
         ...step,
         camera: buildHeroPose(shot, scene),
         effects: {
-          highlight: shot.highlightTarget ? [shot.target.id] : [],
-          transparent: [],
-          hidden: [],
+          highlight: explicitHighlights,
+          transparent: explicitTransparent,
+          hidden: explicitHidden,
         },
         solve: SolveState.Solved,
         solveNote: '宣传片定制电影机位',
@@ -294,20 +341,19 @@ function buildShowcasePromo(
       if (solved.ok && solved.camera) {
         const hl = shot.highlightTarget
           ? Array.from(new Set([...solved.effects.highlight, shot.target.id]))
-          : [];
+          : explicitHighlights;
         step = {
           ...step,
           camera: solved.camera,
           effects: {
             highlight: hl,
-            transparent: solved.effects.transparent,
-            hidden: solved.effects.hidden,
+            transparent: explicitTransparent.length > 0 ? explicitTransparent : solved.effects.transparent,
+            hidden: explicitHidden.length > 0 ? explicitHidden : solved.effects.hidden,
           },
           solve: SolveState.Solved,
           solveNote: `已求解（保真度 ${Math.round(solved.fidelity * 100)}%）`,
         };
       } else {
-        // 若局部构件被周围复杂几何挡住导致求解未达标，退回到清晰可观的斜前方特写机位
         step = {
           ...step,
           camera: buildHeroPose(
@@ -315,9 +361,9 @@ function buildShowcasePromo(
             scene,
           ),
           effects: {
-            highlight: shot.highlightTarget ? [shot.target.id] : [],
-            transparent: [],
-            hidden: [],
+            highlight: explicitHighlights,
+            transparent: explicitTransparent,
+            hidden: explicitHidden,
           },
           solve: SolveState.Solved,
           solveNote: '宣传片斜前特写机位',
@@ -331,81 +377,202 @@ function buildShowcasePromo(
   return board;
 }
 
-// ── 1. 德沃纳博伊宣礼寺建筑群宣传片 ──────────────────────────────
+// ── 1. 德沃纳博伊宣礼寺建筑群 · 答辩旗舰宣传片（10 镜 · 约 95 秒） ─────────
 const mosqueBoard = buildShowcasePromo(
   'devonaboy-mosque',
-  '德沃纳博伊宣礼寺 · 光影建筑宣传片',
-  '面向演示的 6 镜头建筑宣传片：以缓升总览开篇，循序走过石砖庭院、雕花木门、伊万砖雕、钴蓝琉璃大穹顶与宣礼塔冠。',
-  (comps, scene) => {
+  '安集延 · 德沃纳博伊宣礼寺建筑导览宣传片',
+  '面向答辩的 10 镜约 95 秒旗舰建筑宣传片：以费尔干纳晨光全景开篇，随后切入游客人眼步行导览主线——拾级入庭、拉近细赏伊万拱门与潘贾拉花窗、仰望双塔与琉璃穹顶，继而透视外墙步入礼拜大殿揭秘“方→八角→圆”穹顶力学与米哈拉布穆卡纳斯蜂窝拱，最终建筑复原、全景礼赞落幕。',
+  (comps, scene, enriched) => {
+    const byMat = (pattern: RegExp, fallbackIdx = 0): SceneComponent =>
+      enriched.find((e) => pattern.test(e.matName))?.comp ?? comps[fallbackIdx];
+    const idsByMat = (pattern: RegExp): string[] =>
+      enriched.filter((e) => pattern.test(e.matName)).map((e) => e.comp.id);
+
     const sceneCenter: [number, number, number] = [
       (scene.boundsMin[0] + scene.boundsMax[0]) * 0.5,
       scene.boundsMin[1] + (scene.boundsMax[1] - scene.boundsMin[1]) * 0.42,
       (scene.boundsMin[2] + scene.boundsMax[2]) * 0.5,
     ];
-    const plaza = pickBest(comps, (c) => c.semantics.kind === 'platform' || c.semantics.kind === 'plinth', 0);
-    const door = pickBest(comps, (c) => c.semantics.kind === 'door', 1);
-    const brick = pickBest(comps, (c) => c.semantics.kind === 'gable' || c.semantics.kind === 'dougong', 2);
-    const dome = pickBest(comps, (c) => c.semantics.kind === 'roof', 3);
-    const minaret = pickBest(comps, (c) => c.semantics.kind === 'finial' || (c.semantics.kind === 'column' && c.semantics.part.includes('upper')), 4);
+
+    const plaza = byMat(/^M_paving$/i, 0);
+    const granite = byMat(/^M_granite$/i, 0);
+    const cuttile = byMat(/^M_cuttile$/i, 0);
+    const portalGanch = byMat(/^M_ganch_buff$/i, 0);
+    const door = byMat(/^M_door$/i, 0);
+    const panjara = byMat(/^M_panjara$/i, 0);
+    const girih = byMat(/^M_girih_tile$/i, 0);
+    const turquoise = byMat(/^M_turquoise_glaze$/i, 0);
+    const ironRail = byMat(/^M_iron$/i, 0);
+    const cobaltRoof = byMat(/^M_roof_cobalt$/i, 0);
+    const domeTile = byMat(/^M_dome_tile$/i, 0);
+    const goldFinial = byMat(/^M_gold$/i, 0);
+
+    // 内部礼拜大殿核心结构构件
+    const octagon = byMat(/^M_octagon_panel$/i, 0);
+    const drumDentil = byMat(/^M_drum_dentil$/i, 0);
+    const drumPanel = byMat(/^M_drum_panel$/i, 0);
+    const domeInterior = byMat(/^M_dome_interior$/i, 0);
+    const crystal = byMat(/^M_crystal$/i, 0);
+    const carpet = byMat(/^M_carpet$/i, 0);
+    const pierGirih = byMat(/^M_pier_girih\.001$/i, 0);
+    const pierCrown = byMat(/^M_pier_crown\.001$/i, 0);
+    const mihrabMuqCell = byMat(/^M_muq_cell\.001$/i, 0);
+    const mihrabIds = idsByMat(/^M_(mihrab_|muq_|border_script|gold\.001|cartouche_)/i);
+
+    // 步入大殿透视揭秘时：屋面与天花隐藏，外立面砖墙柔化为温润半透明透视轮廓（保留建筑整体空间感）
+    const ceilingHideIds = idsByMat(/^M_(roof_cobalt|ceiling_|skylight|soffit_grey|ganch_white\.003)/i);
+    const shellTransparent = idsByMat(/^M_(brick|cuttile|girih_tile|turquoise_glaze|glass_dark|panjara|trim|ganch_white$|ganch_cream$|ganch_buff)/i)
+      .map((id) => ({ id, opacity: 0.14 }));
 
     return [
       {
-        title: '序幕 · 安集延圣寺全貌',
-        narration: '暖阳洒落中亚大地，德沃纳博伊宣礼寺静立于开阔石坪之上，对称的伊万立面与双塔天际线尽显庄严秩序。',
+        title: '01 · 序幕：费尔干纳晨光中的圣寺',
+        narration: '在乌兹别克斯坦安集延的晨光里，德沃纳博伊宣礼寺静立于方正石坪之上。对称的伊万立面、双塔天际线与绿松石琉璃穹顶，勾勒出中亚古典建筑的庄严秩序。',
         target: plaza,
         kind: IntentKind.ShowOverview,
-        motion: craneMotion(3.2, 12, sceneCenter),
-        durationMs: 6500,
-        highlightTarget: false,
-        heroPose: { azimuthDeg: 34, elevationDeg: 18, distFactor: 1.32, useSceneCenter: true },
+        motion: craneMotion(2.2, 10, sceneCenter),
+        durationMs: 10000,
+        directCamera: {
+          position: [10.4, 4.8, 12.2],
+          lookAt: [0, 1.85, 0.3],
+          fovDeg: 44,
+        },
       },
       {
-        title: '礼序 · 庭院广场与石砌台基',
-        narration: '步入寺前矩形石砖广场，厚重的花岗岩勒脚与台阶托起整座建筑群，奠定沉稳克制的空间仪式感。',
-        target: plaza,
+        title: '02 · 入境：游客视角步入石砖广场',
+        narration: '现在，请随镜头落回人眼高度，像一名初访的旅人踏上宽阔的石砖广场。沿中轴拾级而前，花岗岩勒脚与剪瓷琉璃正立面在视野中缓缓展开。',
+        target: granite,
         kind: IntentKind.Emphasize,
-        motion: driftMotion(14, sceneCenter),
-        durationMs: 5500,
-        highlightTarget: true,
-        heroPose: { azimuthDeg: -22, elevationDeg: 22, distFactor: 1.12, useSceneCenter: true },
+        motion: dollyMotion(0.74, [0, 1.35, 3.4]),
+        durationMs: 9000,
+        highlightIds: [granite.id, cuttile.id],
+        directCamera: {
+          position: [2.1, 1.15, 9.4],
+          lookAt: [0, 1.35, 3.4],
+          fovDeg: 45,
+        },
       },
       {
-        title: '门庭 · 雕花木质主入口拱门',
-        narration: '镜头缓步推近中轴主入口，精雕木质拱门深藏于高耸伊万券洞之中，在明暗交错里勾勒出细腻的中亚木构工艺。',
-        target: door,
+        title: '03 · 驻足：主入口伊万拱门与石膏浮雕',
+        narration: '在主入口前驻足拉近——高耸的伊万券洞以白石膏浮雕线脚层层收束，将精雕木质拱门深护其中，日光在浅浮雕间雕刻出细腻的明暗韵律。',
+        target: portalGanch,
         kind: IntentKind.Emphasize,
-        motion: dollyMotion(0.82),
-        durationMs: 6000,
-        highlightTarget: true,
+        motion: dollyMotion(0.80, [0, 1.18, 3.35]),
+        durationMs: 9000,
+        highlightIds: [portalGanch.id, door.id],
+        directCamera: {
+          position: [0.55, 1.12, 6.1],
+          lookAt: [0, 1.18, 3.35],
+          fovDeg: 42,
+        },
       },
       {
-        title: '雕饰 · 伊万砖雕与石膏线脚',
-        narration: '暖调砖砌外墙与白色石膏浮雕线脚相映成趣，斜射日光在几何凹槽与券楣间拉出层次分明的立体阴影。',
-        target: brick,
+        title: '04 · 踱步：潘贾拉花窗与吉里赫釉砖',
+        narration: '沿东南廊壁缓步侧移，视线贴近中亚特有的潘贾拉透雕几何花窗与吉里赫拼花釉砖。严密的几何星纹在斜射暖阳下折射出温润而克制的材质肌理。',
+        target: panjara,
         kind: IntentKind.Emphasize,
-        motion: driftMotion(-16),
-        durationMs: 6000,
-        highlightTarget: true,
+        motion: driftMotion(-12, [2.2, 1.5, 2.2]),
+        durationMs: 9000,
+        highlightIds: [panjara.id, girih.id],
+        directCamera: {
+          position: [6.2, 1.35, 5.8],
+          lookAt: [2.2, 1.5, 2.2],
+          fovDeg: 42,
+        },
       },
       {
-        title: '穹顶 · 钴蓝琉璃主屋面',
-        narration: '视线向上攀升，深邃的钴蓝琉璃大穹顶在晴空下泛起温润光泽，成为整座宣礼寺最具辨识度的视觉冠冕。',
-        target: dome,
+        title: '05 · 仰观：双宣礼塔、挑台与琉璃穹顶',
+        narration: '在庭院一侧抬首仰望，镜头沿砖砌宣礼塔身缓步攀升——掠过绿松石釉面腰带与铁艺挑台护栏，直至钴蓝主屋面之上熠熠生辉的大穹顶与鎏金新月宝顶。',
+        target: domeTile,
         kind: IntentKind.Emphasize,
-        motion: orbitMotion(75, sceneCenter),
-        durationMs: 6500,
-        highlightTarget: true,
-        heroPose: { azimuthDeg: 45, elevationDeg: 32, distFactor: 0.95, useSceneCenter: true },
+        motion: craneMotion(2.5, 14, [0.4, 3.4, 0.8]),
+        durationMs: 9500,
+        highlightIds: [turquoise.id, ironRail.id, domeTile.id, goldFinial.id],
+        directCamera: {
+          position: [5.4, 1.65, 6.4],
+          lookAt: [0.4, 3.35, 0.8],
+          fovDeg: 44,
+        },
       },
       {
-        title: '终章 · 宣礼塔冠与全景礼赞',
-        narration: '随着镜头自塔尖舒展环绕半周，砖雕、拱券、庭院与双塔融为一体，定格这座中亚建筑典藏的永恒气度。',
-        target: minaret,
+        title: '06 · 穿廊：外墙透视，步入礼拜大殿',
+        narration: '伴随外墙与钴蓝屋顶柔和化作温润的半透明透视轮廓，我们得以穿过厚重砖壁，直入建筑心脏——宽敞静谧的礼拜大殿与对称柱墩回廊豁然呈现。',
+        target: carpet,
+        kind: IntentKind.ShowInside,
+        motion: dollyMotion(0.78, [-0.6, 0.95, 0]),
+        durationMs: 9500,
+        highlightIds: [pierGirih.id, pierCrown.id],
+        transparent: shellTransparent,
+        hidden: ceilingHideIds,
+        directCamera: {
+          position: [4.2, 1.75, 4.8],
+          lookAt: [-0.6, 0.95, 0],
+          fovDeg: 45,
+        },
+      },
+      {
+        title: '07 · 仰穹：“方→八角→圆”穹顶力学揭秘',
+        narration: '置身大殿中央仰望穹宇：方形柱网借由八角过渡鼓座平滑承托圆形齿饰鼓墙，再托起彩绘大穹顶与垂落的水晶吊灯——这是中亚建筑最精妙的空间力学转译。',
+        target: octagon,
+        kind: IntentKind.ShowInside,
+        motion: orbitMotion(38, [0, 2.35, 0]),
+        durationMs: 10000,
+        highlightIds: [octagon.id, drumDentil.id, drumPanel.id, domeInterior.id, crystal.id],
+        transparent: shellTransparent,
+        hidden: ceilingHideIds,
+        directCamera: {
+          position: [3.2, 1.35, 3.3],
+          lookAt: [0, 2.35, 0],
+          fovDeg: 46,
+        },
+      },
+      {
+        title: '08 · 巡礼：沿柱墩回廊缓步走向西墙',
+        narration: '沿着编织地毯继续深入，镜头穿过吉里赫雕饰柱墩与鎏金柱头，一路引向整座礼拜大殿的精神焦点——正西方向的朝拜主墙。',
+        target: pierGirih,
+        kind: IntentKind.ShowInside,
+        motion: dollyMotion(0.76, [-2.8, 0.78, 0]),
+        durationMs: 9000,
+        highlightIds: [pierGirih.id],
+        transparent: shellTransparent,
+        hidden: ceilingHideIds,
+        directCamera: {
+          position: [1.5, 0.98, 2.0],
+          lookAt: [-2.8, 0.78, 0],
+          fovDeg: 44,
+        },
+      },
+      {
+        title: '09 · 瑰宝：米哈拉布圣龛与穆卡纳斯蜂窝拱',
+        narration: '在西墙米哈拉布圣龛前定格特写：层层叠涩的穆卡纳斯蜂窝拱如钟乳石般悬垂，四周环绕阿拉伯书法铭文带与鎏金框线，凝聚着中亚装饰艺术的巅峰匠心。',
+        target: mihrabMuqCell,
+        kind: IntentKind.Emphasize,
+        motion: driftMotion(9, [-3.42, 0.78, 0]),
+        durationMs: 10500,
+        highlightIds: mihrabIds,
+        transparent: shellTransparent,
+        hidden: ceilingHideIds,
+        directCamera: {
+          position: [-1.1, 0.86, 0.55],
+          lookAt: [-3.42, 0.78, 0],
+          fovDeg: 40,
+        },
+      },
+      {
+        title: '10 · 终章：屋宇复原，永恒礼赞',
+        narration: '随着镜头徐徐退步升空，钴蓝屋面与伊万砖墙重新归位。从广场初见到圣龛细部，德沃纳博伊宣礼寺的每一寸光影与构造，皆在眼前完整苏醒。',
+        target: cobaltRoof,
         kind: IntentKind.ShowOverview,
-        motion: orbitMotion(160, sceneCenter),
-        durationMs: 7500,
-        highlightTarget: false,
-        heroPose: { azimuthDeg: -40, elevationDeg: 28, distFactor: 1.38, useSceneCenter: true },
+        motion: orbitMotion(95, sceneCenter),
+        durationMs: 9500,
+        highlightIds: [],
+        transparent: [],
+        hidden: [],
+        directCamera: {
+          position: [-9.2, 5.2, 11.4],
+          lookAt: [0, 1.85, 0],
+          fovDeg: 44,
+        },
       },
     ];
   },
