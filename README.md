@@ -631,6 +631,9 @@ chip 知道自己是哪个构件、模型组知道自己的几何、结果槽知
 3. **3A 电影感叙事播放、语音配音与字幕 HUD（`playback.ts`、`narrator.ts`、`motion.ts`、`solver.ts`、`timeline.ts`）**：
    - 新增 `dolly`（景别推拉）与 `drift`（轻柔漂移）运镜原语；播放引擎升级为**两阶段圆弧插值**：先用 28%–35% 时长以球面大圆弧从上一步平滑衔接至目标机位，再于驻留期叠加 `orbit`/`dolly`/`drift` 或 `±5°` 轻柔呼吸漂移。
    - 接入浏览器原生 **Web Speech API**（`narrator.ts`）随播放逐句中文配音，并在三维视口底部叠加浮空电影感字幕 HUD 与分段进度条（支持时间轴一键开关配音）；求解器为连续机位增加柔和连续性加权（不改变意图保真度评分）。
-4. **4C 程序化材质与天坛/故宫地标细节升级（`generated-model.ts`、`generate-palace.ts`、`generate-rotunda.ts`、`showcase.ts`）**：
+4. **4C 程序化材质与地标细节升级（`generated-model.ts`、`generate-palace.ts`、`generate-rotunda.ts`）**：
    - 新增 `paintedArchitrave`（和玺彩画）、`carvedMarble`（汉白玉浮雕云纹）、`vermilionLacquer`（宫廷朱红大漆）与 512px 琉璃瓦当滴水纹理。
-   - 重建 `palace`（太和殿式 145 构件：三层浮雕须弥座 + 排水螭首 + 丹陛御路 + 日晷铜鼎 + 彩画额枋匾额 + 九脊兽）与 `rotunda`（祈年殿式 83 构件：三环汉白玉栏杆 + 三层排水螭首 + 彩画箍梁 + 径向瓦垄脊条与檐口金珠）；`showcase.ts` 对原 `temple-of-heaven.glb` / `forbidden-city.glb` 如实标注为「园区轴线总览（测绘素模体块）」并引导切换内置高精度地标或上传外部高精度 GLB。
+   - 重建 `palace`（太和殿式 145 构件：三层浮雕须弥座 + 排水螭首 + 丹陛御路 + 日晷铜鼎 + 彩画额枋匾额 + 九脊兽）与 `rotunda`（祈年殿式 83 构件：三环汉白玉栏杆 + 三层排水螭首 + 彩画箍梁 + 径向瓦垄脊条与檐口金珠）。
+5. **推理模型超时适配与单体实景模型替换（`llm-proxy.mjs`、`settings-panel.ts`、`showcase.ts`、`semantic-mapper.ts`）**：
+   - 针对推理模型（如 `DeepSeek`）生成耗时较长的问题，将前后端与代理默认超时提升至 **150 秒**（支持在设置面板 `#set-timeout` 配置 10~300 秒并透传代理），将生成/编辑构件清单分别精简为均衡抽样 50 / 56 项，并为剥离原生 `tools` 的网关补充纯 JSON `toolCalls` 回退约定。
+   - 移除原建筑群体块 `temple-of-heaven.glb` 与 `forbidden-city.glb`，替换为两座华丽单体实测建筑 **德国新天鹅堡（`neuschwanstein.glb`）** 与 **伦敦圣保罗大教堂（`st-pauls.glb`）**，并在 `semantic-mapper.ts` 补齐精确中文语义映射。
