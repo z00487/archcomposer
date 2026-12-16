@@ -49,34 +49,34 @@
       },
       "camera": {
         "position": [
-          10.4,
-          4.8,
-          12.2
+          9.8,
+          4.4,
+          11.4
         ],
         "quaternion": [
-          -0.08625975284414791,
-          0.34995310070322616,
-          0.03238152461316473,
-          0.9322250367862854
+          -0.09067468437101331,
+          0.3542281080452009,
+          0.03453296767963534,
+          0.9301118337211778
         ],
         "fovY": 0.767944870877505
       },
       "motion": {
         "kind": "crane",
-        "degrees": 10,
+        "degrees": 8,
         "pivot": [
           0,
           2.269294497989118,
           0
         ],
-        "elevationDelta": 2.2
+        "elevationDelta": 1.6
       },
       "effects": {
         "highlight": [],
         "transparent": [],
         "hidden": []
       },
-      "durationMs": 10000,
+      "durationMs": 9500,
       "transition": "smooth",
       "solve": "solved",
       "solveNote": "答辩宣传片游客导览精调机位"
@@ -84,7 +84,7 @@
     {
       "id": "step_003",
       "title": "02 · 入境：游客视角步入石砖广场",
-      "narration": "现在，请随镜头落回人眼高度，像一名初访的旅人踏上宽阔的石砖广场。沿中轴拾级而前，花岗岩勒脚与剪瓷琉璃正立面在视野中缓缓展开。",
+      "narration": "现在，镜头落回真实人眼高度，带您以一名初访旅人的视角踏上石砖广场。沿中轴缓步向前，高耸的宣礼双塔与花岗岩台阶在视野上方缓缓展开。",
       "target": {
         "form": "single",
         "component": {
@@ -128,15 +128,15 @@
       },
       "camera": {
         "position": [
-          2.1,
-          1.15,
-          9.4
+          1.35,
+          0.14,
+          8.8
         ],
         "quaternion": [
-          0.01550285731639358,
-          0.16752277596186457,
-          -0.0026346443824971375,
-          0.9857427857194981
+          0.0803316139386727,
+          0.12178239690193499,
+          -0.009889273590796685,
+          0.9892512733753108
         ],
         "fovY": 0.7853981633974483
       },
@@ -145,10 +145,10 @@
         "degrees": 0,
         "pivot": [
           0,
-          1.35,
+          1.05,
           3.4
         ],
-        "zoomRatio": 0.74
+        "zoomRatio": 0.7
       },
       "effects": {
         "highlight": [
@@ -166,7 +166,7 @@
     {
       "id": "step_004",
       "title": "03 · 驻足：主入口伊万拱门与石膏浮雕",
-      "narration": "在主入口前驻足拉近——高耸的伊万券洞以白石膏浮雕线脚层层收束，将精雕木质拱门深护其中，日光在浅浮雕间雕刻出细腻的明暗韵律。",
+      "narration": "在主入口台阶前驻足拉近——伊万券洞以白石膏浅浮雕与剪瓷琉璃层层收束，将精雕木质拱门深护其中，日光在几何纹样间雕刻出温润的明暗层次。",
       "target": {
         "form": "single",
         "component": {
@@ -210,15 +210,15 @@
       },
       "camera": {
         "position": [
-          0.55,
-          1.12,
-          6.1
+          0.45,
+          0.18,
+          5.8
         ],
         "quaternion": [
-          0.01064335707505477,
-          0.09853198185992414,
-          -0.001053900040566249,
-          0.995076407516344
+          0.1858046126570248,
+          0.0901837016778142,
+          -0.017128415828348308,
+          0.9782894066881596
         ],
         "fovY": 0.7330382858376184
       },
@@ -227,10 +227,10 @@
         "degrees": 0,
         "pivot": [
           0,
-          1.18,
-          3.35
+          1.15,
+          3.38
         ],
-        "zoomRatio": 0.8
+        "zoomRatio": 0.78
       },
       "effects": {
         "highlight": [
@@ -248,7 +248,7 @@
     {
       "id": "step_005",
       "title": "04 · 踱步：潘贾拉花窗与吉里赫釉砖",
-      "narration": "沿东南廊壁缓步侧移，视线贴近中亚特有的潘贾拉透雕几何花窗与吉里赫拼花釉砖。严密的几何星纹在斜射暖阳下折射出温润而克制的材质肌理。",
+      "narration": "沿东南廊壁缓步侧行，贴近细赏中亚特有的潘贾拉透雕几何花窗与吉里赫拼花釉砖。严密的星纹格栅在斜阳下投出细腻光影，既遮蔽烈日又引入柔风。",
       "target": {
         "form": "single",
         "component": {
@@ -292,25 +292,25 @@
       },
       "camera": {
         "position": [
-          6.2,
-          1.35,
-          5.8
+          5.4,
+          0.22,
+          5.2
         ],
         "quaternion": [
-          0.012727528544874599,
-          0.40679909519671276,
-          -0.005668362718727058,
-          0.9134113946236736
+          0.12642481397439,
+          0.40137180266482386,
+          -0.05604430083567824,
+          0.9054150864553621
         ],
         "fovY": 0.7330382858376184
       },
       "motion": {
         "kind": "drift",
-        "degrees": -12,
+        "degrees": -10,
         "pivot": [
           2.2,
-          1.5,
-          2.2
+          1.45,
+          2.3
         ]
       },
       "effects": {
@@ -328,8 +328,8 @@
     },
     {
       "id": "step_006",
-      "title": "05 · 仰观：双宣礼塔、挑台与琉璃穹顶",
-      "narration": "在庭院一侧抬首仰望，镜头沿砖砌宣礼塔身缓步攀升——掠过绿松石釉面腰带与铁艺挑台护栏，直至钴蓝主屋面之上熠熠生辉的大穹顶与鎏金新月宝顶。",
+      "title": "05 · 仰望：宣礼塔挑台与绿松石大穹顶",
+      "narration": "在庭院一隅抬首仰望，视线沿砖砌宣礼塔身徐徐攀升——掠过绿松石釉面腰带与铁艺挑台护栏，直至钴蓝主屋面之上熠熠生辉的大穹顶与鎏金新月宝顶。",
       "target": {
         "form": "single",
         "component": {
@@ -373,27 +373,27 @@
       },
       "camera": {
         "position": [
-          5.4,
-          1.65,
-          6.4
+          4.6,
+          0.28,
+          5.6
         ],
         "quaternion": [
-          0.10381779966634462,
-          0.35420724878794535,
-          -0.039602955610878905,
-          0.9285422420576224
+          0.19719048314785279,
+          0.3491359685541059,
+          -0.07540827275741907,
+          0.9129806028703159
         ],
-        "fovY": 0.767944870877505
+        "fovY": 0.7853981633974483
       },
       "motion": {
         "kind": "crane",
-        "degrees": 14,
+        "degrees": 10,
         "pivot": [
-          0.4,
-          3.4,
+          0.3,
+          3.2,
           0.8
         ],
-        "elevationDelta": 2.5
+        "elevationDelta": 2.2
       },
       "effects": {
         "highlight": [
@@ -405,15 +405,15 @@
         "transparent": [],
         "hidden": []
       },
-      "durationMs": 9500,
+      "durationMs": 9000,
       "transition": "smooth",
       "solve": "solved",
       "solveNote": "答辩宣传片游客导览精调机位"
     },
     {
       "id": "step_007",
-      "title": "06 · 穿廊：外墙透视，步入礼拜大殿",
-      "narration": "伴随外墙与钴蓝屋顶柔和化作温润的半透明透视轮廓，我们得以穿过厚重砖壁，直入建筑心脏——宽敞静谧的礼拜大殿与对称柱墩回廊豁然呈现。",
+      "title": "06 · 入殿：步入静谧宏阔的礼拜大殿",
+      "narration": "跨过门槛步入礼拜大殿内部，喧嚣瞬间退去。宽阔的编织地毯向纵深铺展，四方柱墩与尖券拱廊撑起庄严而通透的室内礼拜空间。",
       "target": {
         "form": "single",
         "component": {
@@ -447,83 +447,197 @@
       },
       "camera": {
         "position": [
-          4.2,
-          1.75,
-          4.8
+          2.35,
+          0.24,
+          2.15
         ],
         "quaternion": [
-          -0.05415909823594417,
-          0.38202532702672687,
-          0.02243343301522484,
-          0.9222907256779411
+          0.03353536560937177,
+          0.4838888705323949,
+          -0.018560656248259463,
+          0.8742896786923445
         ],
-        "fovY": 0.7853981633974483
+        "fovY": 0.8028514559173915
       },
       "motion": {
         "kind": "dolly",
         "degrees": 0,
         "pivot": [
-          -0.6,
-          0.95,
-          0
+          -1.4,
+          0.58,
+          -0.2
         ],
         "zoomRatio": 0.78
       },
       "effects": {
-        "highlight": [
-          "showcase_devonaboy_mosque@1/gable_e__06",
-          "showcase_devonaboy_mosque@1/column_c_lower__02"
-        ],
-        "transparent": [
+        "highlight": [],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 9000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "答辩宣传片游客导览精调机位"
+    },
+    {
+      "id": "step_008",
+      "title": "07 · 柱廊：吉里赫柱墩、鎏金柱头与彩绘腰带",
+      "narration": "在殿内缓步穿行，近距离细观四方柱墩上的吉里赫几何纹饰与鎏金柱头；向上延伸，伊斯利米卷草纹腰带与精致檐口彩绘环绕整座大厅，处处见匠心。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/gable_e__06",
+          "semantics": {
+            "kind": "gable",
+            "part": "e",
+            "label": "吉里赫几何釉砖饰面"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_7",
+        "kind": "EMPHASIZE",
+        "predicates": [
           {
-            "id": "showcase_devonaboy_mosque@1/gable_e__01",
-            "opacity": 0.14
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
           },
           {
-            "id": "showcase_devonaboy_mosque@1/window_c_front__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/window_c_front__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__02",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__02",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__04",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__22",
-            "opacity": 0.14
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
           }
         ],
-        "hidden": [
-          "showcase_devonaboy_mosque@1/roof_c_upper__01",
-          "showcase_devonaboy_mosque@1/plinth__03",
-          "showcase_devonaboy_mosque@1/gable_w__05",
-          "showcase_devonaboy_mosque@1/gable_w__06",
-          "showcase_devonaboy_mosque@1/gable_w__07",
-          "showcase_devonaboy_mosque@1/dougong_c_front__14"
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "答辩旗舰宣传片游客导览编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          1.15,
+          0.34,
+          1.15
+        ],
+        "quaternion": [
+          0.06739615602280524,
+          0.4459421930456205,
+          -0.03369807801140262,
+          0.8918843860912409
+        ],
+        "fovY": 0.7504915783575616
+      },
+      "motion": {
+        "kind": "drift",
+        "degrees": 8,
+        "pivot": [
+          -0.85,
+          0.72,
+          -0.35
         ]
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/gable_e__06",
+          "showcase_devonaboy_mosque@1/column_c_lower__02",
+          "showcase_devonaboy_mosque@1/dougong_c_front__13",
+          "showcase_devonaboy_mosque@1/gable_w__01",
+          "showcase_devonaboy_mosque@1/gable_w__03"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 9000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "答辩宣传片游客导览精调机位"
+    },
+    {
+      "id": "step_009",
+      "title": "08 · 仰穹：水晶吊灯与彩绘大穹顶内壁",
+      "narration": "行至大殿正中抬首仰望——璀璨的水晶吊灯自穹顶中心垂落，抬头望去，八角过渡带与彩绘穹窿层层收拢，将天光柔和引入礼拜空间。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/roof_c_upper__02",
+          "semantics": {
+            "kind": "roof",
+            "part": "c-upper",
+            "label": "主穹顶内壁彩绘穹窿"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_8",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "答辩旗舰宣传片游客导览编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          0.65,
+          0.2,
+          0.65
+        ],
+        "quaternion": [
+          0.5208717885553854,
+          0.3160658400717563,
+          -0.21575215907717168,
+          0.7630504377040798
+        ],
+        "fovY": 0.8726646259971648
+      },
+      "motion": {
+        "kind": "orbit",
+        "degrees": 28,
+        "pivot": [
+          0,
+          2.55,
+          0
+        ]
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/finial__03",
+          "showcase_devonaboy_mosque@1/roof_c_upper__02"
+        ],
+        "transparent": [],
+        "hidden": []
       },
       "durationMs": 9500,
       "transition": "smooth",
@@ -531,9 +645,99 @@
       "solveNote": "答辩宣传片游客导览精调机位"
     },
     {
-      "id": "step_008",
-      "title": "07 · 仰穹：“方→八角→圆”穹顶力学揭秘",
-      "narration": "置身大殿中央仰望穹宇：方形柱网借由八角过渡鼓座平滑承托圆形齿饰鼓墙，再托起彩绘大穹顶与垂落的水晶吊灯——这是中亚建筑最精妙的空间力学转译。",
+      "id": "step_00a",
+      "title": "09 · 圣龛：米哈拉布、穆卡纳斯蜂窝拱与宣讲台",
+      "narration": "走向正西朝拜主墙，在米哈拉布圣龛前定格特写：层层叠涩的穆卡纳斯钟乳石蜂窝拱、上方阿拉伯书法铭文带与右侧白色宣讲台阶梯，凝聚着中亚装饰艺术的巅峰。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/dougong_c_front__20",
+          "semantics": {
+            "kind": "dougong",
+            "part": "c-front",
+            "label": "米哈拉布穆卡纳斯蜂窝拱"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_9",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "答辩旗舰宣传片游客导览编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          -1.15,
+          0.42,
+          0.42
+        ],
+        "quaternion": [
+          0.043085982936997766,
+          0.6385515140250152,
+          -0.035845405698775375,
+          0.7675354512340155
+        ],
+        "fovY": 0.7330382858376184
+      },
+      "motion": {
+        "kind": "drift",
+        "degrees": 8,
+        "pivot": [
+          -3.42,
+          0.68,
+          0
+        ]
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/gable_w__09",
+          "showcase_devonaboy_mosque@1/dougong_c_front__16",
+          "showcase_devonaboy_mosque@1/dougong_c_front__18",
+          "showcase_devonaboy_mosque@1/dougong_c_front__19",
+          "showcase_devonaboy_mosque@1/dougong_c_front__20",
+          "showcase_devonaboy_mosque@1/gable_w__10",
+          "showcase_devonaboy_mosque@1/gable_w__12",
+          "showcase_devonaboy_mosque@1/gable_w__13",
+          "showcase_devonaboy_mosque@1/gable_w__14",
+          "showcase_devonaboy_mosque@1/gable_w__15",
+          "showcase_devonaboy_mosque@1/plinth__08"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 10000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "答辩宣传片游客导览精调机位"
+    },
+    {
+      "id": "step_00b",
+      "title": "10 · 揭秘：透视外墙，“方→八角→圆”穹顶力学",
+      "narration": "镜头升起并开启建筑透视——褪去钴蓝屋顶与砖墙外壳后，可以清晰读懂大殿如何通过八角过渡鼓座与齿饰鼓墙，把方形柱网稳稳承托为头顶的圆形大穹顶。",
       "target": {
         "form": "single",
         "component": {
@@ -546,7 +750,7 @@
         }
       },
       "intent": {
-        "id": "intent_7",
+        "id": "intent_10",
         "predicates": [
           {
             "measure": "visible",
@@ -567,24 +771,24 @@
       },
       "camera": {
         "position": [
+          5.2,
           3.2,
-          1.35,
-          3.3
+          5.4
         ],
         "quaternion": [
-          0.09907384539232618,
-          0.37341392716992344,
-          -0.04014775547907656,
-          0.9214849808242699
+          -0.06144930729376161,
+          0.3731300175853638,
+          0.0247766670681423,
+          0.9254102276173832
         ],
-        "fovY": 0.8028514559173915
+        "fovY": 0.7853981633974483
       },
       "motion": {
         "kind": "orbit",
-        "degrees": 38,
+        "degrees": 40,
         "pivot": [
           0,
-          2.35,
+          2.2,
           0
         ]
       },
@@ -647,271 +851,15 @@
           "showcase_devonaboy_mosque@1/dougong_c_front__14"
         ]
       },
-      "durationMs": 10000,
+      "durationMs": 9500,
       "transition": "smooth",
       "solve": "solved",
       "solveNote": "答辩宣传片游客导览精调机位"
     },
     {
-      "id": "step_009",
-      "title": "08 · 巡礼：沿柱墩回廊缓步走向西墙",
-      "narration": "沿着编织地毯继续深入，镜头穿过吉里赫雕饰柱墩与鎏金柱头，一路引向整座礼拜大殿的精神焦点——正西方向的朝拜主墙。",
-      "target": {
-        "form": "single",
-        "component": {
-          "id": "showcase_devonaboy_mosque@1/gable_e__06",
-          "semantics": {
-            "kind": "gable",
-            "part": "e",
-            "label": "吉里赫几何釉砖饰面"
-          }
-        }
-      },
-      "intent": {
-        "id": "intent_8",
-        "predicates": [
-          {
-            "measure": "visible",
-            "subjects": [],
-            "test": {
-              "op": "==",
-              "value": 1
-            },
-            "weight": 1
-          }
-        ],
-        "provenance": {
-          "source": "manual",
-          "confidence": 1,
-          "rationale": "答辩旗舰宣传片游客导览编排",
-          "confirmedByUser": true
-        }
-      },
-      "camera": {
-        "position": [
-          1.5,
-          0.98,
-          2
-        ],
-        "quaternion": [
-          -0.017766812955038905,
-          0.5375930012226909,
-          0.011330938998492295,
-          0.8429411101703447
-        ],
-        "fovY": 0.767944870877505
-      },
-      "motion": {
-        "kind": "dolly",
-        "degrees": 0,
-        "pivot": [
-          -2.8,
-          0.78,
-          0
-        ],
-        "zoomRatio": 0.76
-      },
-      "effects": {
-        "highlight": [
-          "showcase_devonaboy_mosque@1/gable_e__06"
-        ],
-        "transparent": [
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/window_c_front__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/window_c_front__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__02",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__02",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__04",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__22",
-            "opacity": 0.14
-          }
-        ],
-        "hidden": [
-          "showcase_devonaboy_mosque@1/roof_c_upper__01",
-          "showcase_devonaboy_mosque@1/plinth__03",
-          "showcase_devonaboy_mosque@1/gable_w__05",
-          "showcase_devonaboy_mosque@1/gable_w__06",
-          "showcase_devonaboy_mosque@1/gable_w__07",
-          "showcase_devonaboy_mosque@1/dougong_c_front__14"
-        ]
-      },
-      "durationMs": 9000,
-      "transition": "smooth",
-      "solve": "solved",
-      "solveNote": "答辩宣传片游客导览精调机位"
-    },
-    {
-      "id": "step_00a",
-      "title": "09 · 瑰宝：米哈拉布圣龛与穆卡纳斯蜂窝拱",
-      "narration": "在西墙米哈拉布圣龛前定格特写：层层叠涩的穆卡纳斯蜂窝拱如钟乳石般悬垂，四周环绕阿拉伯书法铭文带与鎏金框线，凝聚着中亚装饰艺术的巅峰匠心。",
-      "target": {
-        "form": "single",
-        "component": {
-          "id": "showcase_devonaboy_mosque@1/dougong_c_front__20",
-          "semantics": {
-            "kind": "dougong",
-            "part": "c-front",
-            "label": "米哈拉布穆卡纳斯蜂窝拱"
-          }
-        }
-      },
-      "intent": {
-        "id": "intent_9",
-        "kind": "EMPHASIZE",
-        "predicates": [
-          {
-            "measure": "screenCoverage",
-            "subjects": [],
-            "test": {
-              "op": ">=",
-              "value": 0.12
-            },
-            "weight": 1
-          },
-          {
-            "measure": "unoccluded",
-            "subjects": [],
-            "test": {
-              "op": "==",
-              "value": 1
-            },
-            "weight": 1
-          }
-        ],
-        "provenance": {
-          "source": "manual",
-          "confidence": 1,
-          "rationale": "答辩旗舰宣传片游客导览编排",
-          "confirmedByUser": true
-        }
-      },
-      "camera": {
-        "position": [
-          -1.1,
-          0.86,
-          0.55
-        ],
-        "quaternion": [
-          -0.013154431559493984,
-          0.6201242868864254,
-          0.010400522016205425,
-          0.7843243327130295
-        ],
-        "fovY": 0.6981317007977318
-      },
-      "motion": {
-        "kind": "drift",
-        "degrees": 9,
-        "pivot": [
-          -3.42,
-          0.78,
-          0
-        ]
-      },
-      "effects": {
-        "highlight": [
-          "showcase_devonaboy_mosque@1/gable_w__09",
-          "showcase_devonaboy_mosque@1/dougong_c_front__16",
-          "showcase_devonaboy_mosque@1/dougong_c_front__18",
-          "showcase_devonaboy_mosque@1/dougong_c_front__19",
-          "showcase_devonaboy_mosque@1/dougong_c_front__20",
-          "showcase_devonaboy_mosque@1/gable_w__10",
-          "showcase_devonaboy_mosque@1/gable_w__12",
-          "showcase_devonaboy_mosque@1/gable_w__13",
-          "showcase_devonaboy_mosque@1/gable_w__14",
-          "showcase_devonaboy_mosque@1/gable_w__15"
-        ],
-        "transparent": [
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/window_c_front__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/window_c_front__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__01",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__02",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__02",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/gable_e__04",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__03",
-            "opacity": 0.14
-          },
-          {
-            "id": "showcase_devonaboy_mosque@1/dougong_c_front__22",
-            "opacity": 0.14
-          }
-        ],
-        "hidden": [
-          "showcase_devonaboy_mosque@1/roof_c_upper__01",
-          "showcase_devonaboy_mosque@1/plinth__03",
-          "showcase_devonaboy_mosque@1/gable_w__05",
-          "showcase_devonaboy_mosque@1/gable_w__06",
-          "showcase_devonaboy_mosque@1/gable_w__07",
-          "showcase_devonaboy_mosque@1/dougong_c_front__14"
-        ]
-      },
-      "durationMs": 10500,
-      "transition": "smooth",
-      "solve": "solved",
-      "solveNote": "答辩宣传片游客导览精调机位"
-    },
-    {
-      "id": "step_00b",
-      "title": "10 · 终章：屋宇复原，永恒礼赞",
-      "narration": "随着镜头徐徐退步升空，钴蓝屋面与伊万砖墙重新归位。从广场初见到圣龛细部，德沃纳博伊宣礼寺的每一寸光影与构造，皆在眼前完整苏醒。",
+      "id": "step_00c",
+      "title": "11 · 终章：屋宇复原，晨光礼赞",
+      "narration": "随着钴蓝屋面与伊万砖墙重新归位，镜头徐徐退步环绕。从广场初见到圣龛细部，德沃纳博伊宣礼寺的空间秩序与构造美学，在温暖光影中完整苏醒。",
       "target": {
         "form": "single",
         "component": {
@@ -924,7 +872,7 @@
         }
       },
       "intent": {
-        "id": "intent_10",
+        "id": "intent_11",
         "kind": "SHOW_OVERVIEW",
         "predicates": [
           {
@@ -955,21 +903,21 @@
       },
       "camera": {
         "position": [
-          -9.2,
-          5.2,
-          11.4
+          -8.8,
+          4.6,
+          10.8
         ],
         "quaternion": [
-          -0.10576836635132515,
-          -0.3309164694866325,
-          -0.03735499642078702,
-          0.9369695550786469
+          -0.09972808077407583,
+          -0.33335157017725137,
+          -0.035485742231443185,
+          0.9368413967496121
         ],
         "fovY": 0.767944870877505
       },
       "motion": {
         "kind": "orbit",
-        "degrees": 95,
+        "degrees": 75,
         "pivot": [
           0,
           2.269294497989118,
@@ -990,9 +938,9 @@
   "schemaVersion": 1,
   "meta": {
     "author": "ArchComposer Studio",
-    "description": "面向答辩的 10 镜约 95 秒旗舰建筑宣传片：以费尔干纳晨光全景开篇，随后切入游客人眼步行导览主线——拾级入庭、拉近细赏伊万拱门与潘贾拉花窗、仰望双塔与琉璃穹顶，继而透视外墙步入礼拜大殿揭秘“方→八角→圆”穹顶力学与米哈拉布穆卡纳斯蜂窝拱，最终建筑复原、全景礼赞落幕。",
+    "description": "面向答辩的 11 镜约 1 分 43 秒旗舰建筑宣传片：以晨光全景建立开篇，随后落回真实人眼高度（y≈0.14–0.42）沿游客游览主线步入广场、细赏伊万拱门与潘贾拉花窗、仰望双塔与琉璃穹顶，继而实心步入礼拜大殿深度漫游柱墩/柱头/腰带、水晶吊灯与彩绘穹窿、西墙米哈拉布圣龛与穆卡纳斯蜂窝拱，随后局部透视揭秘“方→八角→圆”穹顶力学，最终建筑复原礼赞落幕。",
     "createdAt": "2026-12-16T00:00:00.000Z",
-    "updatedAt": "2026-12-16T12:20:41.473Z"
+    "updatedAt": "2026-12-16T12:39:01.239Z"
   },
   "modelRef": {
     "name": "德沃纳博伊宣礼寺建筑群（安集延实测） · 实景 GLB",

@@ -377,11 +377,11 @@ function buildShowcasePromo(
   return board;
 }
 
-// ── 1. 德沃纳博伊宣礼寺建筑群 · 答辩旗舰宣传片（10 镜 · 约 95 秒） ─────────
+// ── 1. 德沃纳博伊宣礼寺建筑群 · 答辩旗舰宣传片（11 镜 · 约 103 秒） ─────────
 const mosqueBoard = buildShowcasePromo(
   'devonaboy-mosque',
   '安集延 · 德沃纳博伊宣礼寺建筑导览宣传片',
-  '面向答辩的 10 镜约 95 秒旗舰建筑宣传片：以费尔干纳晨光全景开篇，随后切入游客人眼步行导览主线——拾级入庭、拉近细赏伊万拱门与潘贾拉花窗、仰望双塔与琉璃穹顶，继而透视外墙步入礼拜大殿揭秘“方→八角→圆”穹顶力学与米哈拉布穆卡纳斯蜂窝拱，最终建筑复原、全景礼赞落幕。',
+  '面向答辩的 11 镜约 1 分 43 秒旗舰建筑宣传片：以晨光全景建立开篇，随后落回真实人眼高度（y≈0.14–0.42）沿游客游览主线步入广场、细赏伊万拱门与潘贾拉花窗、仰望双塔与琉璃穹顶，继而实心步入礼拜大殿深度漫游柱墩/柱头/腰带、水晶吊灯与彩绘穹窿、西墙米哈拉布圣龛与穆卡纳斯蜂窝拱，随后局部透视揭秘“方→八角→圆”穹顶力学，最终建筑复原礼赞落幕。',
   (comps, scene, enriched) => {
     const byMat = (pattern: RegExp, fallbackIdx = 0): SceneComponent =>
       enriched.find((e) => pattern.test(e.matName))?.comp ?? comps[fallbackIdx];
@@ -407,7 +407,7 @@ const mosqueBoard = buildShowcasePromo(
     const domeTile = byMat(/^M_dome_tile$/i, 0);
     const goldFinial = byMat(/^M_gold$/i, 0);
 
-    // 内部礼拜大殿核心结构构件
+    // 内部礼拜大殿精细构件
     const octagon = byMat(/^M_octagon_panel$/i, 0);
     const drumDentil = byMat(/^M_drum_dentil$/i, 0);
     const drumPanel = byMat(/^M_drum_panel$/i, 0);
@@ -416,10 +416,13 @@ const mosqueBoard = buildShowcasePromo(
     const carpet = byMat(/^M_carpet$/i, 0);
     const pierGirih = byMat(/^M_pier_girih\.001$/i, 0);
     const pierCrown = byMat(/^M_pier_crown\.001$/i, 0);
+    const pierGold = byMat(/^M_gold\.003$/i, 0);
+    const islimiBorder = byMat(/^M_islimi_border\.002$/i, 0);
+    const hallFrieze = byMat(/^M_hall_frieze\.001$/i, 0);
     const mihrabMuqCell = byMat(/^M_muq_cell\.001$/i, 0);
-    const mihrabIds = idsByMat(/^M_(mihrab_|muq_|border_script|gold\.001|cartouche_)/i);
+    const mihrabIds = idsByMat(/^M_(mihrab_|muq_|border_script|gold\.001|cartouche_|balustrade\.001)/i);
 
-    // 步入大殿透视揭秘时：屋面与天花隐藏，外立面砖墙柔化为温润半透明透视轮廓（保留建筑整体空间感）
+    // 仅在第 10 镜“方→八角→圆”穹顶力学揭秘时开启局部透视
     const ceilingHideIds = idsByMat(/^M_(roof_cobalt|ceiling_|skylight|soffit_grey|ganch_white\.003)/i);
     const shellTransparent = idsByMat(/^M_(brick|cuttile|girih_tile|turquoise_glaze|glass_dark|panjara|trim|ganch_white$|ganch_cream$|ganch_buff)/i)
       .map((id) => ({ id, opacity: 0.14 }));
@@ -430,147 +433,155 @@ const mosqueBoard = buildShowcasePromo(
         narration: '在乌兹别克斯坦安集延的晨光里，德沃纳博伊宣礼寺静立于方正石坪之上。对称的伊万立面、双塔天际线与绿松石琉璃穹顶，勾勒出中亚古典建筑的庄严秩序。',
         target: plaza,
         kind: IntentKind.ShowOverview,
-        motion: craneMotion(2.2, 10, sceneCenter),
-        durationMs: 10000,
+        motion: craneMotion(1.6, 8, sceneCenter),
+        durationMs: 9500,
         directCamera: {
-          position: [10.4, 4.8, 12.2],
-          lookAt: [0, 1.85, 0.3],
+          position: [9.8, 4.4, 11.4],
+          lookAt: [0, 1.5, 0.4],
           fovDeg: 44,
         },
       },
       {
         title: '02 · 入境：游客视角步入石砖广场',
-        narration: '现在，请随镜头落回人眼高度，像一名初访的旅人踏上宽阔的石砖广场。沿中轴拾级而前，花岗岩勒脚与剪瓷琉璃正立面在视野中缓缓展开。',
+        narration: '现在，镜头落回真实人眼高度，带您以一名初访旅人的视角踏上石砖广场。沿中轴缓步向前，高耸的宣礼双塔与花岗岩台阶在视野上方缓缓展开。',
         target: granite,
         kind: IntentKind.Emphasize,
-        motion: dollyMotion(0.74, [0, 1.35, 3.4]),
+        motion: dollyMotion(0.70, [0, 1.05, 3.4]),
         durationMs: 9000,
         highlightIds: [granite.id, cuttile.id],
         directCamera: {
-          position: [2.1, 1.15, 9.4],
-          lookAt: [0, 1.35, 3.4],
+          position: [1.35, 0.14, 8.8],
+          lookAt: [0, 1.05, 3.4],
           fovDeg: 45,
         },
       },
       {
         title: '03 · 驻足：主入口伊万拱门与石膏浮雕',
-        narration: '在主入口前驻足拉近——高耸的伊万券洞以白石膏浮雕线脚层层收束，将精雕木质拱门深护其中，日光在浅浮雕间雕刻出细腻的明暗韵律。',
+        narration: '在主入口台阶前驻足拉近——伊万券洞以白石膏浅浮雕与剪瓷琉璃层层收束，将精雕木质拱门深护其中，日光在几何纹样间雕刻出温润的明暗层次。',
         target: portalGanch,
         kind: IntentKind.Emphasize,
-        motion: dollyMotion(0.80, [0, 1.18, 3.35]),
+        motion: dollyMotion(0.78, [0, 1.15, 3.38]),
         durationMs: 9000,
         highlightIds: [portalGanch.id, door.id],
         directCamera: {
-          position: [0.55, 1.12, 6.1],
-          lookAt: [0, 1.18, 3.35],
+          position: [0.45, 0.18, 5.8],
+          lookAt: [0, 1.15, 3.38],
           fovDeg: 42,
         },
       },
       {
         title: '04 · 踱步：潘贾拉花窗与吉里赫釉砖',
-        narration: '沿东南廊壁缓步侧移，视线贴近中亚特有的潘贾拉透雕几何花窗与吉里赫拼花釉砖。严密的几何星纹在斜射暖阳下折射出温润而克制的材质肌理。',
+        narration: '沿东南廊壁缓步侧行，贴近细赏中亚特有的潘贾拉透雕几何花窗与吉里赫拼花釉砖。严密的星纹格栅在斜阳下投出细腻光影，既遮蔽烈日又引入柔风。',
         target: panjara,
         kind: IntentKind.Emphasize,
-        motion: driftMotion(-12, [2.2, 1.5, 2.2]),
+        motion: driftMotion(-10, [2.2, 1.45, 2.3]),
         durationMs: 9000,
         highlightIds: [panjara.id, girih.id],
         directCamera: {
-          position: [6.2, 1.35, 5.8],
-          lookAt: [2.2, 1.5, 2.2],
+          position: [5.4, 0.22, 5.2],
+          lookAt: [2.2, 1.45, 2.3],
           fovDeg: 42,
         },
       },
       {
-        title: '05 · 仰观：双宣礼塔、挑台与琉璃穹顶',
-        narration: '在庭院一侧抬首仰望，镜头沿砖砌宣礼塔身缓步攀升——掠过绿松石釉面腰带与铁艺挑台护栏，直至钴蓝主屋面之上熠熠生辉的大穹顶与鎏金新月宝顶。',
+        title: '05 · 仰望：宣礼塔挑台与绿松石大穹顶',
+        narration: '在庭院一隅抬首仰望，视线沿砖砌宣礼塔身徐徐攀升——掠过绿松石釉面腰带与铁艺挑台护栏，直至钴蓝主屋面之上熠熠生辉的大穹顶与鎏金新月宝顶。',
         target: domeTile,
         kind: IntentKind.Emphasize,
-        motion: craneMotion(2.5, 14, [0.4, 3.4, 0.8]),
-        durationMs: 9500,
+        motion: craneMotion(2.2, 10, [0.3, 3.2, 0.8]),
+        durationMs: 9000,
         highlightIds: [turquoise.id, ironRail.id, domeTile.id, goldFinial.id],
         directCamera: {
-          position: [5.4, 1.65, 6.4],
-          lookAt: [0.4, 3.35, 0.8],
-          fovDeg: 44,
-        },
-      },
-      {
-        title: '06 · 穿廊：外墙透视，步入礼拜大殿',
-        narration: '伴随外墙与钴蓝屋顶柔和化作温润的半透明透视轮廓，我们得以穿过厚重砖壁，直入建筑心脏——宽敞静谧的礼拜大殿与对称柱墩回廊豁然呈现。',
-        target: carpet,
-        kind: IntentKind.ShowInside,
-        motion: dollyMotion(0.78, [-0.6, 0.95, 0]),
-        durationMs: 9500,
-        highlightIds: [pierGirih.id, pierCrown.id],
-        transparent: shellTransparent,
-        hidden: ceilingHideIds,
-        directCamera: {
-          position: [4.2, 1.75, 4.8],
-          lookAt: [-0.6, 0.95, 0],
+          position: [4.6, 0.28, 5.6],
+          lookAt: [0.3, 3.2, 0.8],
           fovDeg: 45,
         },
       },
       {
-        title: '07 · 仰穹：“方→八角→圆”穹顶力学揭秘',
-        narration: '置身大殿中央仰望穹宇：方形柱网借由八角过渡鼓座平滑承托圆形齿饰鼓墙，再托起彩绘大穹顶与垂落的水晶吊灯——这是中亚建筑最精妙的空间力学转译。',
-        target: octagon,
+        title: '06 · 入殿：步入静谧宏阔的礼拜大殿',
+        narration: '跨过门槛步入礼拜大殿内部，喧嚣瞬间退去。宽阔的编织地毯向纵深铺展，四方柱墩与尖券拱廊撑起庄严而通透的室内礼拜空间。',
+        target: carpet,
         kind: IntentKind.ShowInside,
-        motion: orbitMotion(38, [0, 2.35, 0]),
-        durationMs: 10000,
-        highlightIds: [octagon.id, drumDentil.id, drumPanel.id, domeInterior.id, crystal.id],
-        transparent: shellTransparent,
-        hidden: ceilingHideIds,
+        motion: dollyMotion(0.78, [-1.4, 0.58, -0.2]),
+        durationMs: 9000,
+        highlightIds: [],
         directCamera: {
-          position: [3.2, 1.35, 3.3],
-          lookAt: [0, 2.35, 0],
+          position: [2.35, 0.24, 2.15],
+          lookAt: [-1.4, 0.58, -0.2],
           fovDeg: 46,
         },
       },
       {
-        title: '08 · 巡礼：沿柱墩回廊缓步走向西墙',
-        narration: '沿着编织地毯继续深入，镜头穿过吉里赫雕饰柱墩与鎏金柱头，一路引向整座礼拜大殿的精神焦点——正西方向的朝拜主墙。',
+        title: '07 · 柱廊：吉里赫柱墩、鎏金柱头与彩绘腰带',
+        narration: '在殿内缓步穿行，近距离细观四方柱墩上的吉里赫几何纹饰与鎏金柱头；向上延伸，伊斯利米卷草纹腰带与精致檐口彩绘环绕整座大厅，处处见匠心。',
         target: pierGirih,
-        kind: IntentKind.ShowInside,
-        motion: dollyMotion(0.76, [-2.8, 0.78, 0]),
+        kind: IntentKind.Emphasize,
+        motion: driftMotion(8, [-0.85, 0.72, -0.35]),
         durationMs: 9000,
-        highlightIds: [pierGirih.id],
-        transparent: shellTransparent,
-        hidden: ceilingHideIds,
+        highlightIds: [pierGirih.id, pierCrown.id, pierGold.id, islimiBorder.id, hallFrieze.id],
         directCamera: {
-          position: [1.5, 0.98, 2.0],
-          lookAt: [-2.8, 0.78, 0],
-          fovDeg: 44,
+          position: [1.15, 0.34, 1.15],
+          lookAt: [-0.85, 0.72, -0.35],
+          fovDeg: 43,
         },
       },
       {
-        title: '09 · 瑰宝：米哈拉布圣龛与穆卡纳斯蜂窝拱',
-        narration: '在西墙米哈拉布圣龛前定格特写：层层叠涩的穆卡纳斯蜂窝拱如钟乳石般悬垂，四周环绕阿拉伯书法铭文带与鎏金框线，凝聚着中亚装饰艺术的巅峰匠心。',
+        title: '08 · 仰穹：水晶吊灯与彩绘大穹顶内壁',
+        narration: '行至大殿正中抬首仰望——璀璨的水晶吊灯自穹顶中心垂落，抬头望去，八角过渡带与彩绘穹窿层层收拢，将天光柔和引入礼拜空间。',
+        target: domeInterior,
+        kind: IntentKind.Emphasize,
+        motion: orbitMotion(28, [0, 2.55, 0]),
+        durationMs: 9500,
+        highlightIds: [crystal.id, domeInterior.id],
+        directCamera: {
+          position: [0.65, 0.20, 0.65],
+          lookAt: [0, 2.55, 0],
+          fovDeg: 50,
+        },
+      },
+      {
+        title: '09 · 圣龛：米哈拉布、穆卡纳斯蜂窝拱与宣讲台',
+        narration: '走向正西朝拜主墙，在米哈拉布圣龛前定格特写：层层叠涩的穆卡纳斯钟乳石蜂窝拱、上方阿拉伯书法铭文带与右侧白色宣讲台阶梯，凝聚着中亚装饰艺术的巅峰。',
         target: mihrabMuqCell,
         kind: IntentKind.Emphasize,
-        motion: driftMotion(9, [-3.42, 0.78, 0]),
-        durationMs: 10500,
+        motion: driftMotion(8, [-3.42, 0.68, 0]),
+        durationMs: 10000,
         highlightIds: mihrabIds,
-        transparent: shellTransparent,
-        hidden: ceilingHideIds,
         directCamera: {
-          position: [-1.1, 0.86, 0.55],
-          lookAt: [-3.42, 0.78, 0],
-          fovDeg: 40,
+          position: [-1.15, 0.42, 0.42],
+          lookAt: [-3.42, 0.68, 0],
+          fovDeg: 42,
         },
       },
       {
-        title: '10 · 终章：屋宇复原，永恒礼赞',
-        narration: '随着镜头徐徐退步升空，钴蓝屋面与伊万砖墙重新归位。从广场初见到圣龛细部，德沃纳博伊宣礼寺的每一寸光影与构造，皆在眼前完整苏醒。',
+        title: '10 · 揭秘：透视外墙，“方→八角→圆”穹顶力学',
+        narration: '镜头升起并开启建筑透视——褪去钴蓝屋顶与砖墙外壳后，可以清晰读懂大殿如何通过八角过渡鼓座与齿饰鼓墙，把方形柱网稳稳承托为头顶的圆形大穹顶。',
+        target: octagon,
+        kind: IntentKind.ShowInside,
+        motion: orbitMotion(40, [0, 2.2, 0]),
+        durationMs: 9500,
+        highlightIds: [octagon.id, drumDentil.id, drumPanel.id, domeInterior.id, crystal.id],
+        transparent: shellTransparent,
+        hidden: ceilingHideIds,
+        directCamera: {
+          position: [5.2, 3.2, 5.4],
+          lookAt: [0, 2.2, 0],
+          fovDeg: 45,
+        },
+      },
+      {
+        title: '11 · 终章：屋宇复原，晨光礼赞',
+        narration: '随着钴蓝屋面与伊万砖墙重新归位，镜头徐徐退步环绕。从广场初见到圣龛细部，德沃纳博伊宣礼寺的空间秩序与构造美学，在温暖光影中完整苏醒。',
         target: cobaltRoof,
         kind: IntentKind.ShowOverview,
-        motion: orbitMotion(95, sceneCenter),
+        motion: orbitMotion(75, sceneCenter),
         durationMs: 9500,
         highlightIds: [],
         transparent: [],
         hidden: [],
         directCamera: {
-          position: [-9.2, 5.2, 11.4],
-          lookAt: [0, 1.85, 0],
+          position: [-8.8, 4.6, 10.8],
+          lookAt: [0, 1.6, 0],
           fovDeg: 44,
         },
       },

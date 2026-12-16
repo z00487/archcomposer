@@ -72,17 +72,19 @@ function interpolatePose(a: Pose, b: Pose, t: number): Pose {
 
 /**
  * 防穿模球面/弧线插值：
- *  - 当提供 `pivot` 且水平绕建筑跨度大于 35° 时，沿极坐标弧线扫过立面而非直线穿过建筑；
- *  - 同时叠加柔和的 Y 轴弧线抬升，避免穿模屋檐或墙体。
+ *  - 当提供 `pivot` 且两端均在外部高空且水平绕建筑跨度大于 45° 时，沿极坐标弧线扫过立面；
+ *  - 仅在外部高空远距离转场时叠加克制的 Y 轴弧线抬升，低空游客步行与殿内镜头不做垂直弹跳，
+ *    避免镜头撞顶或忽上忽下。
  */
 function interpolatePoseArc(a: Pose, b: Pose, t: number, pivot?: Vec3): Pose {
   const base = interpolatePose(a, b, t);
   const dist = poseDistance(a, b);
   if (dist <= 1.2) return base;
 
-  const lift = Math.sin(t * Math.PI) * Math.min(2.0, dist * 0.12);
+  const isExteriorElevated = a.position[1] > 1.8 && b.position[1] > 1.8;
+  const lift = isExteriorElevated && dist > 3.5 ? Math.sin(t * Math.PI) * Math.min(1.1, dist * 0.06) : 0;
 
-  if (pivot) {
+  if (pivot && isExteriorElevated) {
     const ax = a.position[0] - pivot[0];
     const az = a.position[2] - pivot[2];
     const bx = b.position[0] - pivot[0];
@@ -96,7 +98,7 @@ function interpolatePoseArc(a: Pose, b: Pose, t: number, pivot?: Vec3): Pose {
       while (delta > Math.PI) delta -= Math.PI * 2;
       while (delta < -Math.PI) delta += Math.PI * 2;
 
-      if (Math.abs(delta) > (35 * Math.PI) / 180) {
+      if (Math.abs(delta) > (45 * Math.PI) / 180) {
         const ang = angA + delta * t;
         const r = lerp(rA, rB, t);
         return {
@@ -125,6 +127,12 @@ function interpolatePoseArc(a: Pose, b: Pose, t: number, pivot?: Vec3): Pose {
 function ease(t: number): number {
   const x = Math.max(0, Math.min(1, t));
   return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+/** 柔和运镜缓动（起步更轻盈、结尾平缓收束，避免入镜到位后出现明显“刹停再起步”顿挫）。 */
+function easeGentleMotion(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return 0.5 - 0.5 * Math.cos(x * Math.PI);
 }
 
 export function createPlaybackController(deps: PlaybackDeps): PlaybackController {
@@ -163,17 +171,17 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
     const dist = poseDistance(from, to);
 
     // ★ 宣传片两段式舒缓节奏：
-    //   Phase 1 (0 .. transMs)：防穿模球面弧线从容入镜 + 差量淡入淡出；
-    //   Phase 2 (transMs .. duration)：到达目标机位后驻留讲解 + 运镜（或柔和呼吸微运镜）。
+    //   Phase 1 (0 .. transMs)：从容平滑入镜（拉长转场窗口，消除急促飞镜）+ 差量淡入淡出；
+    //   Phase 2 (transMs .. duration)：柔和过渡到本镜运镜（余弦缓动，消除刹停顿挫）。
     const transMs =
       step.transition === 'cut'
         ? Math.min(180, duration * 0.15)
         : dist < 0.05
           ? 0
-          : Math.min(Math.max(1100, Math.min(2200, dist * 165)), duration * 0.45);
+          : Math.min(Math.max(1600, Math.min(3000, dist * 210)), duration * 0.42);
 
     // 差量平滑施加构件特效（高亮/隐藏/半透明统一淡入淡出，无 restoreAll 硬切跳闪）
-    const effectFadeMs = step.transition === 'cut' ? 220 : Math.max(450, Math.min(800, transMs || 550));
+    const effectFadeMs = step.transition === 'cut' ? 220 : Math.max(650, Math.min(1200, transMs || 700));
     deps.effects.apply(step.effects, { durationMs: effectFadeMs });
 
     deps.playback.set((s) => ({ ...s, narration: step.narration || step.title }));
@@ -225,7 +233,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       } else {
         const dwellSpan = Math.max(1, duration - transMs);
         const dwellT = Math.min(1, Math.max(0, (elapsed - transMs) / dwellSpan));
-        const dwellE = ease(dwellT);
+        const dwellE = easeGentleMotion(dwellT);
 
         if (step.motion) {
           const m = poseAtMotion(step, sceneSummary, dwellE);
@@ -234,7 +242,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
             deps.viewport.setPose(m);
           }
         } else if (idleBreathing && step.transition !== 'cut') {
-          const drifted = orbitAroundPivot(to, fallbackPivot, ((4 * Math.PI) / 180) * dwellE);
+          const drifted = orbitAroundPivot(to, fallbackPivot, ((3 * Math.PI) / 180) * dwellE);
           settledPose = drifted;
           deps.viewport.setPose(drifted);
         } else {
