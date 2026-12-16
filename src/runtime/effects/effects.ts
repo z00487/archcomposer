@@ -137,6 +137,8 @@ interface ComponentTransition {
   fromHighlight: number;
   toHighlight: number;
   targetHidden: boolean;
+  allowXray: boolean;
+  restoreBaselineOnFinish: boolean;
   elapsed: number;
   duration: number;
 }
@@ -318,6 +320,10 @@ export class EffectManager {
   }
 
   setOpacity(object: THREE.Object3D, opacity: number): void {
+    this.setOpacityInternal(object, opacity, true);
+  }
+
+  private setOpacityInternal(object: THREE.Object3D, opacity: number, allowXray: boolean): void {
     const clamped = Math.max(0, Math.min(1, opacity));
     this.remember(object);
     for (const material of materialsOf(object)) {
@@ -328,7 +334,11 @@ export class EffectManager {
       material.depthWrite = clamped >= 1;
       if (transparentChanged) material.needsUpdate = true;
     }
-    this.syncXrayOverlay(object, clamped);
+    if (allowXray) {
+      this.syncXrayOverlay(object, clamped);
+    } else {
+      this.clearXrayOverlay(object);
+    }
   }
 
   private syncXrayOverlay(object: THREE.Object3D, opacity: number): void {
@@ -448,9 +458,11 @@ export class EffectManager {
       const obj = c.object;
       const targetHidden = hiddenSet.has(c.id);
       const targetHighlight = highlightSet.has(c.id) ? 1 : 0;
-      const targetOpacity = targetHidden ? 0 : (transparentMap.get(c.id) ?? 1);
-
+      const hasExplicitTransparent = transparentMap.has(c.id);
       const curMat = materialsOf(obj)[0];
+      const baselineOpacity = this.snapshots.get(obj)?.[0]?.opacity ?? (curMat ? curMat.opacity : 1);
+      const targetOpacity = targetHidden ? 0 : (transparentMap.get(c.id) ?? baselineOpacity);
+
       const curOpacity = !obj.visible ? 0 : (curMat ? curMat.opacity : 1);
       const curHighlight = this.highlightWeights.get(obj) ?? (this.highlighted.has(obj) ? 1 : 0);
 
@@ -466,10 +478,13 @@ export class EffectManager {
         continue;
       }
 
-      // 从隐藏恢复显现时立即打开 visible 并从 0 淡入
+      const allowXray = !targetHidden && hasExplicitTransparent && targetOpacity < XRAY_OPACITY_THRESHOLD;
+      const restoreBaselineOnFinish = !targetHidden && !hasExplicitTransparent && targetHighlight === 0;
+
+      // 从隐藏恢复显现时立即打开 visible 并从 0 淡入（不触发 X 光闪烁）
       if (!targetHidden && !obj.visible) {
         obj.visible = true;
-        this.setOpacity(obj, 0);
+        this.setOpacityInternal(obj, 0, allowXray);
       }
 
       this.transitions.set(obj, {
@@ -478,6 +493,8 @@ export class EffectManager {
         fromHighlight: curHighlight,
         toHighlight: targetHighlight,
         targetHidden,
+        allowXray,
+        restoreBaselineOnFinish,
         elapsed: 0,
         duration: durationSec,
       });
@@ -507,12 +524,22 @@ export class EffectManager {
       const nextOpacity = tr.fromOpacity + (tr.toOpacity - tr.fromOpacity) * e;
       const nextHighlight = tr.fromHighlight + (tr.toHighlight - tr.fromHighlight) * e;
 
-      this.setOpacity(obj, nextOpacity);
+      this.setOpacityInternal(obj, nextOpacity, tr.allowXray);
       this.applyHighlightWeight(obj, nextHighlight);
 
       if (rawT >= 1) {
         if (tr.targetHidden) {
           obj.visible = false;
+        } else if (tr.restoreBaselineOnFinish) {
+          const snapshots = this.snapshots.get(obj) ?? [];
+          for (const state of snapshots) {
+            const material = state.material;
+            const transparentChanged = material.transparent !== state.transparent;
+            material.opacity = state.opacity;
+            material.transparent = state.transparent;
+            material.depthWrite = state.depthWrite;
+            if (transparentChanged) material.needsUpdate = true;
+          }
         }
         this.transitions.delete(obj);
       }

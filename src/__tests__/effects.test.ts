@@ -122,4 +122,46 @@ describe('EffectManager X 光透视渲染模式', () => {
     effects.tick(0.3);
     expect((mesh.material as THREE.MeshStandardMaterial).opacity).toBeCloseTo(1, 3);
   });
+
+  it('★ 差量 apply 不改变原本天然半透明 GLB 材质（如玻璃/水体）的原始透明度', () => {
+    const root = new THREE.Group();
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: '#aaddff',
+      opacity: 0.4,
+      transparent: true,
+      depthWrite: false,
+    });
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glassMat);
+    glass.name = 'window_c__01';
+    root.add(glass);
+
+    const reg = registerModel(root, 'showcase', '玻璃测试');
+    const fx = new EffectManager();
+    fx.attach(reg);
+
+    fx.apply({ highlight: [], transparent: [], hidden: [] }, { durationMs: 500 });
+    fx.tick(0.6);
+
+    const mat = glass.material as THREE.MeshStandardMaterial;
+    expect(mat.opacity).toBeCloseTo(0.4, 3);
+    expect(mat.transparent).toBe(true);
+    expect(mat.depthWrite).toBe(false);
+  });
+
+  it('★ 隐藏/显现淡入淡出过程中不闪烁挂载 X 光透视轮廓层', () => {
+    const { mesh, effects } = buildFixture();
+    const id = 'demohall@1/column_e__01';
+
+    effects.apply({ highlight: [], transparent: [], hidden: [id] }, { durationMs: 500 });
+    // 经过 opacity ≈ 0.25 区间时，不得临时生成 xrayOverlay
+    effects.tick(0.35);
+    expect(mesh.children.filter((c) => c.userData.xrayOverlay === true)).toHaveLength(0);
+    effects.tick(0.2);
+    expect(mesh.visible).toBe(false);
+
+    // 重新显现淡入经过 0.25 时同样不得生成 xrayOverlay
+    effects.apply({ highlight: [], transparent: [], hidden: [] }, { durationMs: 500 });
+    effects.tick(0.2);
+    expect(mesh.children.filter((c) => c.userData.xrayOverlay === true)).toHaveLength(0);
+  });
 });
