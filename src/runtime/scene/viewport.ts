@@ -495,6 +495,9 @@ export class Viewport {
 
     this.applyPresetPositions();
     this.rebuildEnvironment(preset, this.keyLight.position.clone().normalize());
+    if (this.bloomPass) {
+      this.bloomPass.enabled = preset !== 'studio';
+    }
   }
 
   private applyPresetPositions(): void {
@@ -551,8 +554,9 @@ export class Viewport {
           if (!box.isEmpty()) gtao.setSceneClipBox(box);
         }
 
-        // 极克制暖调日光柔晕：仅柔化高光与金顶/琉璃反光，不让白墙发糊
-        const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.16, 0.45, 0.94);
+        // 极克制 HDR 暖调日光柔晕（仅在晴日/黄昏户外预设启用，棚拍保持纯粹锐利无泛光）
+        const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.14, 0.42, 1.06);
+        bloom.enabled = this.lightPreset !== 'studio';
         const output = new OutputPass();
 
         composer.addPass(gtao);
