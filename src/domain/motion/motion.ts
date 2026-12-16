@@ -125,6 +125,19 @@ export function poseAtMotion(
     };
   }
 
+  if (motion.kind === MotionKind.Crane) {
+    const deg = motion.degrees ?? 10;
+    const radians = ((deg * Math.PI) / 180) * clamped;
+    const orbited = orbitAroundPivot(step.camera, pivot, radians);
+    const lift = (motion.elevationDelta ?? 2.4) * clamped;
+    const position: Vec3 = [orbited.position[0], orbited.position[1] + lift, orbited.position[2]];
+    return {
+      position,
+      quaternion: quatLookAt(v3sub(pivot, position), [0, 1, 0]),
+      fovY: step.camera.fovY,
+    };
+  }
+
   return step.camera;
 }
 

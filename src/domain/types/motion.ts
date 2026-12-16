@@ -23,6 +23,8 @@ export const MotionKind = {
   Dolly: 'dolly',
   /** 漂移：小角度柔和侧移视差，营造纪录片呼吸感 */
   Drift: 'drift',
+  /** 缓升揭示：缓慢升高相机并微绕枢轴，展现建筑立面与整体格局 */
+  Crane: 'crane',
 } as const;
 export type MotionKind = (typeof MotionKind)[keyof typeof MotionKind];
 
@@ -30,6 +32,7 @@ export const MOTION_KIND_LABELS: Record<MotionKind, string> = {
   orbit: '环绕',
   dolly: '推拉',
   drift: '侧移视差',
+  crane: '缓升揭示',
 };
 
 export interface CameraMotion {
@@ -46,6 +49,8 @@ export interface CameraMotion {
   pivot: Vec3 | null;
   /** 仅 `dolly` 使用的距离缩放比（`< 1` 推近特写，`> 1` 拉远揭示，默认 0.84）。 */
   zoomRatio?: number;
+  /** 仅 `crane` 使用的相机高度变化量（米，正数为缓升揭示，默认 2.4）。 */
+  elevationDelta?: number;
 }
 
 /** 运镜的用户可读描述，如「环绕一周（360°）」。 */
@@ -58,6 +63,10 @@ export function describeMotion(motion: CameraMotion): string {
     const deg = Math.round(motion.degrees || 16);
     return `柔和侧移视差（${deg}°）`;
   }
+  if (motion.kind === MotionKind.Crane) {
+    const lift = motion.elevationDelta ?? 2.4;
+    return lift >= 0 ? `缓升揭示全貌（+${lift.toFixed(1)}m）` : `缓降贴近细部（${lift.toFixed(1)}m）`;
+  }
   const deg = Math.round(motion.degrees);
   if (Math.abs(deg) === 360) return '环绕一周（360°）';
   if (Math.abs(deg) === 180) return '环绕半周（180°）';
@@ -67,7 +76,7 @@ export function describeMotion(motion: CameraMotion): string {
 }
 
 /** 预设：UI 下拉框的选项。 */
-export const MOTION_PRESETS: Array<{ kind: MotionKind; degrees: number; zoomRatio?: number; label: string }> = [
+export const MOTION_PRESETS: Array<{ kind: MotionKind; degrees: number; zoomRatio?: number; elevationDelta?: number; label: string }> = [
   { kind: 'orbit', degrees: 360, label: '全景环绕一周 · 360°' },
   { kind: 'orbit', degrees: 180, label: '环绕半周 · 180°' },
   { kind: 'orbit', degrees: 90, label: '向右环绕 90°' },
@@ -75,6 +84,7 @@ export const MOTION_PRESETS: Array<{ kind: MotionKind; degrees: number; zoomRati
   { kind: 'dolly', degrees: 0, zoomRatio: 0.84, label: '缓慢推近特写 · Dolly In' },
   { kind: 'dolly', degrees: 0, zoomRatio: 1.22, label: '拉远揭示全局 · Dolly Out' },
   { kind: 'drift', degrees: 16, label: '柔和侧移视差 · Drift 16°' },
+  { kind: 'crane', degrees: 10, elevationDelta: 2.4, label: '缓升揭示全貌 · Crane Rise' },
 ];
 
 /** 构造一个环绕运镜。 */
@@ -90,4 +100,9 @@ export function dollyMotion(zoomRatio = 0.84, pivot: Vec3 | null = null): Camera
 /** 构造一个柔和侧移视差运镜。 */
 export function driftMotion(degrees = 16, pivot: Vec3 | null = null): CameraMotion {
   return { kind: MotionKind.Drift, degrees, pivot };
+}
+
+/** 构造一个宣传片缓升揭示运镜。 */
+export function craneMotion(elevationDelta = 2.4, degrees = 10, pivot: Vec3 | null = null): CameraMotion {
+  return { kind: MotionKind.Crane, degrees, pivot, elevationDelta };
 }

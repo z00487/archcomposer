@@ -20,7 +20,7 @@ import type { PlaybackStore, CameraStore, StoryboardStore } from '../stores/stor
 import type { EffectManager } from '../../runtime/effects/effects.ts';
 import type { Viewport } from '../../runtime/scene/viewport.ts';
 import type { StoryboardStep } from '../../domain/types/storyboard.ts';
-import type { Pose } from '../../domain/types/geometry.ts';
+import type { Pose, Vec3 } from '../../domain/types/geometry.ts';
 import type { SceneSummary } from '../../domain/types/solver.ts';
 import { poseAtMotion, resolveMotionPivot } from '../../domain/motion/motion.ts';
 import { clonePose, lerp, orbitAroundPivot, poseDistance, quatSlerp } from '../../core/math.ts';
@@ -71,13 +71,47 @@ function interpolatePose(a: Pose, b: Pose, t: number): Pose {
 }
 
 /**
- * 防穿模弧线插值：长距离转场时略微抬升相机弧线（sin(tπ)），避免直线穿过屋檐或墙体。
+ * 防穿模球面/弧线插值：
+ *  - 当提供 `pivot` 且水平绕建筑跨度大于 35° 时，沿极坐标弧线扫过立面而非直线穿过建筑；
+ *  - 同时叠加柔和的 Y 轴弧线抬升，避免穿模屋檐或墙体。
  */
-function interpolatePoseArc(a: Pose, b: Pose, t: number): Pose {
+function interpolatePoseArc(a: Pose, b: Pose, t: number, pivot?: Vec3): Pose {
   const base = interpolatePose(a, b, t);
   const dist = poseDistance(a, b);
-  if (dist <= 1.5) return base;
-  const lift = Math.sin(t * Math.PI) * Math.min(2.2, dist * 0.14);
+  if (dist <= 1.2) return base;
+
+  const lift = Math.sin(t * Math.PI) * Math.min(2.0, dist * 0.12);
+
+  if (pivot) {
+    const ax = a.position[0] - pivot[0];
+    const az = a.position[2] - pivot[2];
+    const bx = b.position[0] - pivot[0];
+    const bz = b.position[2] - pivot[2];
+    const rA = Math.hypot(ax, az);
+    const rB = Math.hypot(bx, bz);
+    if (rA > 0.5 && rB > 0.5) {
+      const angA = Math.atan2(ax, az);
+      const angB = Math.atan2(bx, bz);
+      let delta = angB - angA;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+
+      if (Math.abs(delta) > (35 * Math.PI) / 180) {
+        const ang = angA + delta * t;
+        const r = lerp(rA, rB, t);
+        return {
+          position: [
+            pivot[0] + Math.sin(ang) * r,
+            lerp(a.position[1], b.position[1], t) + lift,
+            pivot[2] + Math.cos(ang) * r,
+          ],
+          quaternion: base.quaternion,
+          fovY: base.fovY,
+        };
+      }
+    }
+  }
+
   return {
     ...base,
     position: [base.position[0], base.position[1] + lift, base.position[2]],
@@ -123,25 +157,24 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       return;
     }
 
-    // ★ 顺序很重要：**先**采样当前透明度，**再**施加特效。
-    //   若反过来，采样到的就是「目标透明度」，补间会变成原地不动（看着像没生效）。
-    const fromOpacity = new Map<string, number>();
-    if (deps.effects.model) {
-      for (const c of deps.effects.model.components) {
-        fromOpacity.set(c.id, readOpacity(c.object));
-      }
-    }
+    const duration = Math.max(step.durationMs, 1);
+    const start = performance.now();
+    const sceneSummary = deps.scene?.() ?? null;
+    const dist = poseDistance(from, to);
 
-    // 瞬时切换的部分：高亮与隐藏不做渐变（§6.3）
-    deps.effects.apply({
-      highlight: step.effects.highlight,
-      hidden: step.effects.hidden,
-      // 透明度参与补间，这里先设成起点值，逐帧更新
-      transparent: step.effects.transparent.map((t) => ({
-        id: t.id,
-        opacity: fromOpacity.get(t.id) ?? 1,
-      })),
-    });
+    // ★ 宣传片两段式舒缓节奏：
+    //   Phase 1 (0 .. transMs)：防穿模球面弧线从容入镜 + 差量淡入淡出；
+    //   Phase 2 (transMs .. duration)：到达目标机位后驻留讲解 + 运镜（或柔和呼吸微运镜）。
+    const transMs =
+      step.transition === 'cut'
+        ? Math.min(180, duration * 0.15)
+        : dist < 0.05
+          ? 0
+          : Math.min(Math.max(1100, Math.min(2200, dist * 165)), duration * 0.45);
+
+    // 差量平滑施加构件特效（高亮/隐藏/半透明统一淡入淡出，无 restoreAll 硬切跳闪）
+    const effectFadeMs = step.transition === 'cut' ? 220 : Math.max(450, Math.min(800, transMs || 550));
+    deps.effects.apply(step.effects, { durationMs: effectFadeMs });
 
     deps.playback.set((s) => ({ ...s, narration: step.narration || step.title }));
 
@@ -149,29 +182,22 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
     // 只在播放路径做，**不写回 step**（纪律 1）。
     const firstTargetId = step.target.form === 'single' ? step.target.component.id : step.target.from.id;
     const targetComponent = deps.effects.model?.byId.get(firstTargetId);
+    const fallbackPivot: Vec3 = targetComponent
+      ? [
+          (targetComponent.aabb.min[0] + targetComponent.aabb.max[0]) / 2,
+          (targetComponent.aabb.min[1] + targetComponent.aabb.max[1]) / 2,
+          (targetComponent.aabb.min[2] + targetComponent.aabb.max[2]) / 2,
+        ]
+      : sceneSummary
+        ? [
+            (sceneSummary.boundsMin[0] + sceneSummary.boundsMax[0]) / 2,
+            (sceneSummary.boundsMin[1] + sceneSummary.boundsMax[1]) / 2,
+            (sceneSummary.boundsMin[2] + sceneSummary.boundsMax[2]) / 2,
+          ]
+        : [0, 0, 0];
     if (targetComponent) {
-      const [min, max] = [targetComponent.aabb.min, targetComponent.aabb.max];
-      deps.viewport.setTarget([
-        (min[0] + max[0]) / 2,
-        (min[1] + max[1]) / 2,
-        (min[2] + max[2]) / 2,
-      ]);
+      deps.viewport.setTarget(fallbackPivot);
     }
-
-    const duration = Math.max(step.durationMs, 1);
-    const start = performance.now();
-    const sceneSummary = deps.scene?.() ?? null;
-    const dist = poseDistance(from, to);
-
-    // ★ 两段式电影节奏：
-    //   Phase 1 (0 .. transMs)：防穿模弧线平滑入镜 + 透明度渐变；
-    //   Phase 2 (transMs .. duration)：到达目标机位后驻留讲解 + 运镜（或柔和呼吸微运镜）。
-    const transMs =
-      step.transition === 'cut'
-        ? Math.min(140, duration * 0.15)
-        : dist < 0.05
-          ? 0
-          : Math.min(Math.max(750, Math.min(1400, dist * 140)), duration * 0.38);
 
     const stepsList = deps.storyboard.get().storyboard.steps;
     const stepIdx = stepsList.findIndex((s) => s.id === step.id);
@@ -179,14 +205,6 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
 
     // 同步触发创作者语音讲解
     deps.narrator?.speak(step.narration || step.title);
-
-    const fallbackPivot: [number, number, number] = targetComponent
-      ? [
-          (targetComponent.aabb.min[0] + targetComponent.aabb.max[0]) / 2,
-          (targetComponent.aabb.min[1] + targetComponent.aabb.max[1]) / 2,
-          (targetComponent.aabb.min[2] + targetComponent.aabb.max[2]) / 2,
-        ]
-      : [0, 0, 0];
 
     const idleBreathing = deps.cinematicIdle !== false;
     let settledPose: Pose = to;
@@ -203,19 +221,8 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
 
       if (transMs > 0 && elapsed < transMs) {
         const transE = ease(elapsed / transMs);
-        deps.viewport.setPose(interpolatePoseArc(from, to, transE));
-        for (const entry of step.effects.transparent) {
-          const component = deps.effects.model?.byId.get(entry.id);
-          if (!component) continue;
-          const startOpacity = fromOpacity.get(entry.id) ?? 1;
-          deps.effects.setOpacity(component.object, lerp(startOpacity, entry.opacity, transE));
-        }
+        deps.viewport.setPose(interpolatePoseArc(from, to, transE, fallbackPivot));
       } else {
-        // 确保透明过渡在到达 Phase 2 时已经到位
-        for (const entry of step.effects.transparent) {
-          const component = deps.effects.model?.byId.get(entry.id);
-          if (component) deps.effects.setOpacity(component.object, entry.opacity);
-        }
         const dwellSpan = Math.max(1, duration - transMs);
         const dwellT = Math.min(1, Math.max(0, (elapsed - transMs) / dwellSpan));
         const dwellE = ease(dwellT);
@@ -227,7 +234,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
             deps.viewport.setPose(m);
           }
         } else if (idleBreathing && step.transition !== 'cut') {
-          const drifted = orbitAroundPivot(to, fallbackPivot, ((5 * Math.PI) / 180) * dwellE);
+          const drifted = orbitAroundPivot(to, fallbackPivot, ((4 * Math.PI) / 180) * dwellE);
           settledPose = drifted;
           deps.viewport.setPose(drifted);
         } else {
@@ -277,6 +284,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
   function stepTo(index: number): void {
     const sb = deps.storyboard.get().storyboard;
     if (index >= sb.steps.length) {
+      deps.viewport.setExternalCameraControl?.(false);
       deps.playback.set((s) => ({ ...s, playing: false, index: -1, blockedReason: null, narration: '' }));
       return;
     }
@@ -285,6 +293,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
     deps.playback.set((s) => ({ ...s, index }));
 
     if (step.solve === 'none' || step.camera === null) {
+      deps.viewport.setExternalCameraControl?.(false);
       deps.playback.set((s) => ({
         ...s,
         playing: false,
@@ -294,6 +303,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
     }
 
     if (step.solve === 'failed') {
+      deps.viewport.setExternalCameraControl?.(false);
       deps.playback.set((s) => ({
         ...s,
         playing: false,
@@ -331,6 +341,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
         : (pausedIndex !== null && pausedIndex < sb.steps.length ? pausedIndex : 0);
       pausedIndex = null;
       cancelLoop();
+      deps.viewport.setExternalCameraControl?.(true);
       // ★ 纪律 1：播放不改数据。这里从前一步的机位出发，但不写回 step.camera
       deps.playback.set((s) => ({ ...s, playing: true, index: startIndex, blockedReason: null }));
       stepTo(startIndex);
@@ -340,6 +351,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       const cur = deps.playback.get().index;
       pausedIndex = cur >= 0 ? cur : null;
       cancelLoop();
+      deps.viewport.setExternalCameraControl?.(false);
       deps.narrator?.cancel();
       deps.playback.set((s) => ({ ...s, playing: false }));
     },
@@ -347,6 +359,7 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
     stop(): void {
       pausedIndex = null;
       cancelLoop();
+      deps.viewport.setExternalCameraControl?.(false);
       deps.narrator?.cancel();
       deps.effects.restoreAll();
       deps.onProgress?.(0, -1, 0);
@@ -359,9 +372,26 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       if (!step || !step.camera) return;
       pausedIndex = null;
       cancelLoop();
+      deps.viewport.setExternalCameraControl?.(false);
       deps.narrator?.cancel();
-      deps.effects.apply(step.effects);
-      deps.viewport.setPose(step.camera);
+      deps.effects.apply(step.effects, { durationMs: 420 });
+
+      const firstTargetId = step.target.form === 'single' ? step.target.component.id : step.target.from.id;
+      const targetComp = deps.effects.model?.byId.get(firstTargetId);
+      const targetPos: Vec3 = targetComp
+        ? [
+            (targetComp.aabb.min[0] + targetComp.aabb.max[0]) / 2,
+            (targetComp.aabb.min[1] + targetComp.aabb.max[1]) / 2,
+            (targetComp.aabb.min[2] + targetComp.aabb.max[2]) / 2,
+          ]
+        : [0, 1.5, 0];
+
+      if (deps.viewport.flyTo) {
+        deps.viewport.flyTo(step.camera, targetPos, 650);
+      } else {
+        deps.viewport.setPose(step.camera);
+        deps.viewport.setTarget(targetPos);
+      }
       deps.storyboard.set((s) => ({ ...s, activeStepId: step.id }));
       deps.camera.set((s) => ({ ...s, pose: clonePose(step.camera!) }));
     },
@@ -370,20 +400,6 @@ export function createPlaybackController(deps: PlaybackDeps): PlaybackController
       return deps.playback.get().playing;
     },
   };
-}
-
-/** 结构类型：只为读一个 opacity，避免本文件依赖 three 的运行时类型。 */
-interface MeshLike {
-  material?: { opacity?: number } | Array<{ opacity?: number }>;
-}
-
-/** 读一个对象当前的不透明度（取第一个材质）。 */
-function readOpacity(object: unknown): number {
-  const mesh = object as MeshLike;
-  const material = mesh?.material;
-  if (!material) return 1;
-  if (Array.isArray(material)) return material[0]?.opacity ?? 1;
-  return material.opacity ?? 1;
 }
 
 /** 供 UI 显示：总时长。 */
@@ -399,4 +415,4 @@ export function formatDuration(ms: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export { interpolatePose, ease };
+export { interpolatePose, interpolatePoseArc, ease };

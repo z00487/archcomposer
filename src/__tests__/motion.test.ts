@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { orbitAroundPivot, v3distance, quatLookAt } from '../core/math.ts';
 import { poseAtMotion, resolveMotionPivot, describeStepMotion } from '../domain/motion/motion.ts';
-import { orbitMotion, dollyMotion, driftMotion, describeMotion, MOTION_PRESETS, MotionKind } from '../domain/types/motion.ts';
+import { orbitMotion, dollyMotion, driftMotion, craneMotion, describeMotion, MOTION_PRESETS, MotionKind } from '../domain/types/motion.ts';
 import { createStep } from '../domain/types/storyboard.ts';
 import type { StoryboardStep } from '../domain/types/storyboard.ts';
 import type { Pose } from '../domain/types/geometry.ts';
@@ -238,6 +238,20 @@ describe('运镜的描述与预设', () => {
     const r1 = poseAtMotion(driftStep, scene, 1)!;
     expect(v3distance(r0.position, r1.position)).toBeGreaterThan(0.5);
   });
+
+  it('★ crane 缓升揭示运镜：随 t 升高相机高度并始终注视枢轴', () => {
+    const step: StoryboardStep = {
+      ...createStep(singleTarget('hall@1/column_c__01'), '缓升揭示'),
+      camera: southPose(),
+      motion: craneMotion(3.0, 12),
+    };
+    const scene = testScene();
+    const c0 = poseAtMotion(step, scene, 0)!;
+    const c1 = poseAtMotion(step, scene, 1)!;
+    expect(c1.position[1] - c0.position[1]).toBeCloseTo(3.0, 4);
+    expect(describeMotion(craneMotion(3.0, 12))).toContain('缓升');
+    expect(MOTION_PRESETS.some((p) => p.kind === MotionKind.Crane)).toBe(true);
+  });
 });
 
 describe('播放控制器（暂停续播与停止恢复）', () => {
@@ -293,6 +307,63 @@ describe('播放控制器（暂停续播与停止恢复）', () => {
       ctrl.stop();
       expect(playback.get().index).toBe(-1);
       expect(restored).toBe(1);
+    } finally {
+      globalThis.requestAnimationFrame = origRaf;
+      globalThis.cancelAnimationFrame = origCancel;
+    }
+  });
+
+  it('★ 播放开始时锁定外部相机控制，暂停或停止时立即释放', async () => {
+    const { createPlaybackController } = await import('../app/playback/playback.ts');
+    const { createPlaybackStore, createCameraStore, createStoryboardStore } = await import('../app/stores/stores.ts');
+    const { createStoryboard } = await import('../domain/types/storyboard.ts');
+    const { addStep } = await import('../domain/storyboard/storyboard.ts');
+
+    const playback = createPlaybackStore();
+    const camera = createCameraStore();
+    const storyboard = createStoryboardStore();
+
+    let board = createStoryboard('t');
+    board = addStep(board, { ...createStep(singleTarget('hall@1/column_c__01'), '第一步'), camera: southPose() });
+    board = {
+      ...board,
+      steps: board.steps.map((s) => ({ ...s, solve: 'solved' as const })),
+    };
+    storyboard.set((st) => ({ ...st, storyboard: board }));
+
+    const lockCalls: boolean[] = [];
+    const origRaf = globalThis.requestAnimationFrame;
+    const origCancel = globalThis.cancelAnimationFrame;
+    globalThis.requestAnimationFrame = (() => 1) as typeof requestAnimationFrame;
+    globalThis.cancelAnimationFrame = (() => {}) as typeof cancelAnimationFrame;
+
+    try {
+      const ctrl = createPlaybackController({
+        playback,
+        camera,
+        storyboard,
+        effects: {
+          model: null,
+          apply: () => {},
+          restoreAll: () => {},
+          setOpacity: () => {},
+        } as never,
+        viewport: {
+          getPose: () => southPose(),
+          setPose: () => {},
+          setTarget: () => {},
+          setExternalCameraControl: (active: boolean) => { lockCalls.push(active); },
+        } as never,
+      });
+
+      ctrl.play(0);
+      expect(lockCalls[lockCalls.length - 1]).toBe(true);
+      ctrl.pause();
+      expect(lockCalls[lockCalls.length - 1]).toBe(false);
+      ctrl.play();
+      expect(lockCalls[lockCalls.length - 1]).toBe(true);
+      ctrl.stop();
+      expect(lockCalls[lockCalls.length - 1]).toBe(false);
     } finally {
       globalThis.requestAnimationFrame = origRaf;
       globalThis.cancelAnimationFrame = origCancel;
