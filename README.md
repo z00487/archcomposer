@@ -105,7 +105,7 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 右侧工作区共四个页签：**编创台 / 分镜 / 构件 / 场景库**。首屏默认加载 **微缩东京街区木构角楼（`littlest-tokyo.glb`）** 实景模型，也可在 **场景库** 页签随时切换以下三类建筑来源：
 
 1. **8 座世界实景建筑 `.glb`（`public/showcase/` + 本地 Draco 解码器 `public/draco/`）**
-   包含：`德沃纳博伊宣礼寺建筑群`、`微缩东京街区木构角楼`（默认首屏）、`北京天坛建筑群`、`北京故宫紫禁城宫殿群`、`巴黎圣母院主座教堂`、`巴塞罗那圣家堂`、`罗马斗兽场`、`阿格拉泰姬陵建筑群`。加载后自动经过 `src/runtime/model/semantic-mapper.ts`（`applyShowcaseSemantics`）映射为符合命名规范的节点 ID 与中文建筑标签，全量无命名告警。
+   包含：`德沃纳博伊宣礼寺`、`微缩东京街区木构角楼`（默认首屏）、`德国新天鹅堡`、`伦敦圣保罗大教堂`、`巴黎圣母院主座教堂`、`巴塞罗那圣家堂`、`罗马斗兽场`、`阿格拉泰姬陵`。加载后自动经过 `src/runtime/model/semantic-mapper.ts`（`applyShowcaseSemantics`）映射为符合命名规范的节点 ID 与中文建筑标签，全量无命名告警。
 2. **7 个程序化内置形制（`BUILTIN_MODELS`，`public/models/*.json`）**
 
 | 形制             | 构件  | 说明                                                               |
@@ -247,7 +247,7 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `npm run check` / `check:layering` / `verify:output` | 单独跑验证链里的某一步（调试时用）                                |
 | `npm run smoke:naming` / `smoke:model` / `smoke:pavilion` | 命名规范 / 厅堂生成器 / 楼阁生成器的冒烟断言                    |
 
-**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 487 项测试。
+**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 490 项测试。
 只想快速确认代码没坏时，`npm run check`（类型，约 10 秒）或 `npm run test` 就够。
 
 ---
@@ -265,9 +265,9 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | ⑤ 冒烟    | `smoke:naming` + `smoke:model` + `smoke:pavilion` | 37 + 38 + 77 项手写断言                                |
 | ⑥ 生成器自检 | `smoke:generate`               | 知识表、离线生成、确定性、LLM 输出校验、降级路径、提示词                   |
 | ⑦ 文档走查  | `walkthrough`                  | 路径 B 的五步在真实模型上跑通（含「意图逐字段未变」的断言）                   |
-| ⑧ 测试    | `vitest run`                   | **487 项单元测试**（20 个文件，Vitest 实际报告值）                  |
+| ⑧ 测试    | `vitest run`                   | **490 项单元测试**（20 个文件，Vitest 实际报告值）                  |
 
-当前状态：**全绿通过**。`npm run build` 生产构建约 460 ms，主包 `1,000.94 kB`（`280.07 kB gzip`），随附本地 Draco WASM/JS 解码资产。
+当前状态：**全绿通过**。`npm run build` 生产构建约 500 ms，主包 `1,002.21 kB`（`280.59 kB gzip`），随附本地 Draco WASM/JS 解码资产。
 
 ### 测试分布
 
@@ -283,16 +283,16 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `io.test.ts`              | 22  | 存取往返、运镜字段兼容、畸形目标与高版本拒读（A-1/A-3）        |
 | `import.test.ts`          | 39  | **外部模型导入**（预检 / 归一化 / 命名报告）           |
 | `framing.test.ts`         | 14  | **取景与落地**                             |
-| `showcase-models.test.ts` | 7   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射        |
+| `showcase-models.test.ts` | 8   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射        |
 | `redirect.test.ts`        | 19  | 意图保持重定向                               |
-| `generate.test.ts`        | 43  | **生成端的接缝**、语气/规划对齐、自动转场与收束步            |
+| `generate.test.ts`        | 44  | **生成端的接缝**、语气/规划对齐、超时配置与提示词上限          |
 | `retrieval.test.ts`       | 9   | 本地知识库语料覆盖与确定性 BM25 检索（RAG）            |
 | `llm-editor.test.ts`      | 5   | Structured Tool Calling 编排解析、ID 白名单校验与规则回退 |
 | `solver.test.ts`          | 35  | 采样求解器（含遮挡射线、关系采样与边界条件）                |
 | `landmarks.test.ts`       | 7   | 五座东西方地标形制生成与语义校验                      |
 | `commands.test.ts`        | 42  | 命令层（唯一写入口、撤销/重做历史栈与一步新增重解）            |
 | `effects.test.ts`         | 2   | X 光透视渲染叠加层与状态恢复                       |
-| `ui.test.ts`              | 44  | L5 界面（`happy-dom`）                    |
+| `ui.test.ts`              | 45  | L5 界面（`happy-dom`）                    |
 
 `generate.test.ts` 刻意补的是**接缝**而不是单元，文件头注释写明了理由：
 `smoke:generate` 已经把「生成器本身」测透了，但真正会出事的地方在**接缝处**——
@@ -361,12 +361,12 @@ archcomposer/
 │  ├─ app/             L4 应用：命令层（唯一写入口）、Store 装配、播放、存取、
 │  │                   LLM 客户端与设置（llm/）、生成编排（generate/）
 │  ├─ ui/              L5 界面：面板（编创台/分镜/构件/场景库/设置）、时间轴、意图对话框
-│  └─ __tests__/       487 项测试（20 个文件）
+│  └─ __tests__/       490 项测试（20 个文件）
 ├─ scripts/            生成器（emit-landmarks.ts 等）、分层守卫、交付物自检、BuildingNet 服务与基准、
 │                      E1 对照实验（eval-redirect-baseline.ts）、文档走查、生成器自检、LLM 代理（llm-proxy.mjs）
 ├─ experiments/        E1 跨目标重定向基线对照实验产出（e1-redirect-{demohall,pavilion}.{json,md}）
 └─ public/
-   ├─ showcase/        8 座世界实景建筑 .glb（东京街区 / 宣礼寺 / 天坛 / 故宫 / 圣母院 / 圣家堂 / 斗兽场 / 泰姬陵）
+   ├─ showcase/        8 座世界实景建筑 .glb（东京街区 / 宣礼寺 / 新天鹅堡 / 圣保罗 / 圣母院 / 圣家堂 / 斗兽场 / 泰姬陵）
    ├─ draco/           本地 Three.js Draco 解码器（WASM/JS）
    ├─ models/          7 个程序化形制几何与语义文件（palace/rotunda/tower/pantheon/cathedral/demohall/pavilion）
    └─ examples/        入口厅堂讲解.storyboard.json（内置示例分镜）

@@ -9,14 +9,14 @@
 export type ShowcaseModelId =
   | 'devonaboy-mosque'
   | 'littlest-tokyo'
-  | 'temple-of-heaven'
-  | 'forbidden-city'
+  | 'neuschwanstein'
+  | 'st-pauls'
   | 'notre-dame'
   | 'sagrada-familia'
   | 'colosseum'
   | 'taj-mahal';
 
-export type ShowcaseModelGroup = 'featured' | 'eastern' | 'world';
+export type ShowcaseModelGroup = 'featured' | 'monument' | 'world';
 
 export interface ShowcaseModel {
   id: ShowcaseModelId;
@@ -57,27 +57,27 @@ export const SHOWCASE_MODELS: readonly ShowcaseModel[] = [
     groundOffset: 0.02,
   },
   {
-    id: 'temple-of-heaven',
-    group: 'eastern',
-    badge: '园区总览 · 素模体块',
-    file: 'showcase/temple-of-heaven.glb',
-    prefix: 'showcase_temple_of_heaven',
-    title: '北京天坛公园轴线总览（测绘素模）',
-    blurb: '以测绘体块展示祈年殿、皇穹宇、丹陛桥与圜丘坛完整南北轴线布局；如需高细节琉璃瓦檐与汉白玉栏杆近景，推荐切换内置「天坛祈年殿式（rotunda）」或上传外部精细 GLB。',
-    credit: 'OfflinedLandmarks3D (Q125445) · CC BY 4.0',
-    targetMaxDimension: 22,
+    id: 'neuschwanstein',
+    group: 'monument',
+    badge: '华丽单体 · 浪漫城堡',
+    file: 'showcase/neuschwanstein.glb',
+    prefix: 'showcase_neuschwanstein',
+    title: '德国新天鹅堡（巴伐利亚王宫单体）',
+    blurb: '矗立阿尔卑斯岩崖之上的浪漫主义单体城堡，完整呈现高耸主宫殿（Palas）、细长塔楼群、方形瞭望塔、红砖门楼与鎏金尖顶。',
+    credit: 'OfflinedLandmarks3D (Q4152) · CC BY 4.0',
+    targetMaxDimension: 18,
     groundOffset: 0.02,
   },
   {
-    id: 'forbidden-city',
-    group: 'eastern',
-    badge: '园区总览 · 素模体块',
-    file: 'showcase/forbidden-city.glb',
-    prefix: 'showcase_forbidden_city',
-    title: '北京故宫紫禁城轴线总览（测绘素模）',
-    blurb: '以城市尺度素模体块呈现午门、太和殿、三大殿及城垣中轴格局；如需近景朱柱斗拱、和玺彩画与重檐庑殿瓦垄质感，推荐切换内置「太和殿式（palace）」或上传外部精细 GLB。',
-    credit: 'OfflinedLandmarks3D (Q80290) · CC BY 4.0',
-    targetMaxDimension: 22,
+    id: 'st-pauls',
+    group: 'monument',
+    badge: '华丽单体 · 巴洛克穹顶',
+    file: 'showcase/st-pauls.glb',
+    prefix: 'showcase_st_pauls',
+    title: '伦敦圣保罗大教堂（巴洛克巨穹单体）',
+    blurb: '克里斯托弗·雷恩设计的巴洛克单体大教堂，拥有双层科林斯柱廊鼓座巨型穹顶、鎏金顶球十字、双钟楼西立面与半圆柱廊门厅。',
+    credit: 'OfflinedLandmarks3D (Q173882) · CC BY 4.0',
+    targetMaxDimension: 18,
     groundOffset: 0.02,
   },
   {

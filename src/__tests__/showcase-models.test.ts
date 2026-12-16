@@ -228,4 +228,41 @@ describe('实景与大模型求解稳定性增强', () => {
     expect(res.ok).toBe(true);
     expect(res.camera).not.toBeNull();
   });
+
+  it('已移除天坛与故宫建筑群，替换为新天鹅堡与圣保罗大教堂华丽单体且语义映射零告警', () => {
+    expect(showcaseById('temple-of-heaven')).toBeNull();
+    expect(showcaseById('forbidden-city')).toBeNull();
+    expect(showcaseById('neuschwanstein')?.title).toContain('新天鹅堡');
+    expect(showcaseById('st-pauls')?.title).toContain('圣保罗大教堂');
+
+    const castleGroup = new THREE.Group();
+    castleGroup.add(
+      fakeMesh('palas', [8, 12, 10], [0, 6, 0]),
+      fakeMesh('square_tower', [3, 14, 3], [5, 7, 2]),
+      fakeMesh('gatehouse', [5, 6, 4], [-6, 3, 0]),
+      fakeMesh('gilding', [2, 2, 2], [0, 13, 0]),
+      fakeMesh('rock', [16, 4, 14], [0, 2, 0]),
+    );
+    applyShowcaseSemantics(castleGroup, 'neuschwanstein');
+    const cReg = registerModel(castleGroup, 'showcase_neuschwanstein', '德国新天鹅堡');
+    expect(cReg.nameReport.warnings).toEqual([]);
+    expect(cReg.nameReport.duplicates).toEqual([]);
+    expect(cReg.components.every((c) => c.semantics.kind !== 'unknown')).toBe(true);
+    expect(cReg.components.map((c) => c.displayName)).toContain('新天鹅堡主宫殿（Palas）与高耸尖塔');
+
+    const cathedralGroup = new THREE.Group();
+    cathedralGroup.add(
+      fakeMesh('dome', [6, 10, 6], [0, 12, 0]),
+      fakeMesh('west_front', [8, 9, 4], [0, 4.5, 6]),
+      fakeMesh('porches', [4, 6, 4], [5, 3, 0]),
+      fakeMesh('roofs', [10, 3, 12], [0, 7, 0]),
+      fakeMesh('body', [12, 7, 16], [0, 3.5, 0]),
+    );
+    applyShowcaseSemantics(cathedralGroup, 'st-pauls');
+    const sReg = registerModel(cathedralGroup, 'showcase_st_pauls', '伦敦圣保罗大教堂');
+    expect(sReg.nameReport.warnings).toEqual([]);
+    expect(sReg.nameReport.duplicates).toEqual([]);
+    expect(sReg.components.every((c) => c.semantics.kind !== 'unknown')).toBe(true);
+    expect(sReg.components.map((c) => c.displayName)).toContain('巴洛克三层巨型穹顶与鎏金十字宝顶');
+  });
 });

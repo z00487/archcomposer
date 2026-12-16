@@ -22,27 +22,27 @@ interface SpecMapping {
 }
 
 const EXACT_SHOWCASE_MAPS: Partial<Record<ShowcaseModelId, Record<string, SpecMapping>>> = {
-  'forbidden-city': {
-    palace_buildings: { kind: ComponentKind.Roof, locators: ['c', 'upper'], label: '三大殿与黄琉璃屋顶群' },
-    walls_gates_halls: { kind: ComponentKind.Door, locators: ['c', 'front'], label: '午门、宫墙与角楼群' },
-    terraces: { kind: ComponentKind.Platform, locators: [], label: '三层汉白玉须弥座御台基' },
-    water: { kind: ComponentKind.Steps, locators: ['front'], label: '内金水河与护城河水系' },
-    trees: { kind: ComponentKind.Railing, locators: ['c', 'mid', '1'], label: '御花园古柏林木' },
-    ground: { kind: ComponentKind.Plinth, locators: [], label: '紫禁城石砌御道与广场' },
-    seat_plinth: { kind: ComponentKind.Plinth, locators: [], label: '紫禁城石基平台' },
-    seat_floor: { kind: ComponentKind.Platform, locators: [], label: '宫城周边地面基准' },
+  neuschwanstein: {
+    palas: { kind: ComponentKind.Roof, locators: ['c', 'upper'], label: '新天鹅堡主宫殿（Palas）与高耸尖塔' },
+    gilding: { kind: ComponentKind.Finial, locators: [], label: '屋脊鎏金装饰与塔尖风向标' },
+    square_tower: { kind: ComponentKind.Upturn, locators: ['ne'], label: '东侧方形雉堞瞭望主塔' },
+    knights_house: { kind: ComponentKind.Gable, locators: ['e'], label: '北翼骑士楼与拱窗立面' },
+    kemenate: { kind: ComponentKind.Gable, locators: ['w'], label: '南翼女眷楼与侧翼塔楼' },
+    gatehouse: { kind: ComponentKind.Door, locators: ['c', 'front'], label: '红砖对称拱门主门楼' },
+    courtyards: { kind: ComponentKind.Platform, locators: [], label: '城堡上下阶梯内庭院' },
+    rock: { kind: ComponentKind.Plinth, locators: [], label: '阿尔卑斯山岩崖壁台基' },
+    seat_floor: { kind: ComponentKind.Platform, locators: [], label: '周边山脊场地基准' },
     seat_skirt: { kind: ComponentKind.Bracket, locators: [], label: '地形台缘护坡（外围基座）' },
   },
-  'temple-of-heaven': {
-    hall_altars_vault: { kind: ComponentKind.Roof, locators: ['c', 'upper'], label: '祈年殿与皇穹宇蓝色琉璃穹顶' },
-    gates_halls: { kind: ComponentKind.Door, locators: ['c', 'front'], label: '祈年门、皇乾殿与斋宫组群' },
-    lingxing_gates: { kind: ComponentKind.Column, locators: ['c'], label: '棂星门汉白玉牌坊群' },
-    walls: { kind: ComponentKind.Gable, locators: ['e'], label: '内外坛朱红砖墙' },
-    courts_bridge: { kind: ComponentKind.Steps, locators: ['front'], label: '丹陛桥、圜丘石坛与御道' },
-    cypresses: { kind: ComponentKind.Railing, locators: ['c', 'mid', '1'], label: '天坛古柏林木带' },
-    water: { kind: ComponentKind.Plinth, locators: [], label: '外坛环水渠' },
-    seat_plinth: { kind: ComponentKind.Plinth, locators: [], label: '天坛白石坛座' },
-    seat_floor: { kind: ComponentKind.Platform, locators: [], label: '天坛草坪广场基准' },
+  'st-pauls': {
+    dome: { kind: ComponentKind.Finial, locators: [], label: '巴洛克三层巨型穹顶与鎏金十字宝顶' },
+    west_front: { kind: ComponentKind.Door, locators: ['c', 'front'], label: '双钟楼西立面与双层科林斯门廊' },
+    porches: { kind: ComponentKind.Column, locators: ['c'], label: '南北耳堂半圆形柱廊门厅' },
+    roofs: { kind: ComponentKind.Roof, locators: ['c', 'upper'], label: '拉丁十字中殿铅皮坡屋顶' },
+    body: { kind: ComponentKind.Gable, locators: ['e'], label: '波特兰石主体墙身与壁柱拱窗' },
+    churchyard: { kind: ComponentKind.Steps, locators: ['front'], label: '大教堂前阶梯与周边庭院步道' },
+    seat_plinth: { kind: ComponentKind.Plinth, locators: [], label: '圣保罗大教堂石砌台基' },
+    seat_floor: { kind: ComponentKind.Platform, locators: [], label: '大教堂周边广场基准' },
     seat_skirt: { kind: ComponentKind.Bracket, locators: [], label: '地形台缘护坡（外围基座）' },
   },
   'notre-dame': {

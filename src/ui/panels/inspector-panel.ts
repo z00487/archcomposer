@@ -202,7 +202,7 @@ export function createInspectorPanel(deps: InspectorDeps): InspectorPanel {
   const showcaseButtons = new Map<ShowcaseModelId, HTMLButtonElement>();
   const showcaseGroups: Array<{ key: ShowcaseModelGroup; label: string }> = [
     { key: 'featured', label: '精细实景典藏（手工 / PBR 高精 GLB）' },
-    { key: 'eastern', label: '东方古建实测（高精 GLB）' },
+    { key: 'monument', label: '华丽单体名胜（实测 GLB）' },
     { key: 'world', label: '世界名胜地标实测（高精 GLB）' },
   ];
   for (const group of showcaseGroups) {
