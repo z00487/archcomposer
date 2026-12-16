@@ -228,6 +228,17 @@ function normalizeMotion(value: unknown): Storyboard['steps'][number]['motion'] 
         : 16;
     return { kind: 'drift', degrees, pivot };
   }
+  if (m.kind === 'crane') {
+    const degrees =
+      typeof m.degrees === 'number' && Number.isFinite(m.degrees)
+        ? m.degrees
+        : 10;
+    const elevationDelta =
+      typeof m.elevationDelta === 'number' && Number.isFinite(m.elevationDelta)
+        ? m.elevationDelta
+        : 2.4;
+    return { kind: 'crane', degrees, elevationDelta, pivot };
+  }
   return null;
 }
 

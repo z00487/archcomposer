@@ -246,6 +246,30 @@ describe('★ 错误处理：宁可明确报错，也不静默产出错位数据
     const result = parseStoryboard(bad);
     expect(result.storyboard!.steps[0].solve).toBe('none');
   });
+
+  it('★ 保留 crane 缓升揭示运镜（elevationDelta / degrees / pivot）', () => {
+    const raw = JSON.stringify({
+      id: 'x',
+      title: '宣传片',
+      schemaVersion: 1,
+      steps: [
+        {
+          id: 'a',
+          title: '开篇缓升',
+          target: singleTarget('showcase_littlest_tokyo@1/roof_c_upper__01'),
+          motion: { kind: 'crane', degrees: 12, elevationDelta: 2.8, pivot: [0, 3, 0] },
+        },
+      ],
+    });
+    const result = parseStoryboard(raw);
+    expect(result.ok).toBe(true);
+    expect(result.storyboard!.steps[0].motion).toEqual({
+      kind: 'crane',
+      degrees: 12,
+      elevationDelta: 2.8,
+      pivot: [0, 3, 0],
+    });
+  });
 });
 
 describe('迁移器 (core/serialize)', () => {

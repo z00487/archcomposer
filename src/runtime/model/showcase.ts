@@ -29,6 +29,8 @@ export interface ShowcaseModel {
   credit: string;
   targetMaxDimension: number;
   groundOffset: number;
+  /** 可选配套宣传片示例分镜文件名（位于 `public/examples/`） */
+  promoStoryboard?: string;
 }
 
 export const SHOWCASE_MODELS: readonly ShowcaseModel[] = [
@@ -43,6 +45,7 @@ export const SHOWCASE_MODELS: readonly ShowcaseModel[] = [
     credit: 'Bilol Makhmudov Monuments · CC BY-SA 4.0',
     targetMaxDimension: 19,
     groundOffset: 0.02,
+    promoStoryboard: '德沃纳博伊宣礼寺宣传片.storyboard.json',
   },
   {
     id: 'littlest-tokyo',
@@ -55,6 +58,7 @@ export const SHOWCASE_MODELS: readonly ShowcaseModel[] = [
     credit: 'Glenatron / Three.js Examples · CC BY 4.0',
     targetMaxDimension: 17,
     groundOffset: 0.02,
+    promoStoryboard: '微缩东京街区宣传片.storyboard.json',
   },
   {
     id: 'neuschwanstein',

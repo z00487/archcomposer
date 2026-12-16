@@ -506,13 +506,15 @@ const inspectorDeps: Parameters<typeof createInspectorPanel>[0] = {
     });
   },
   onLoadExample: () => {
-    void loadExampleStoryboard().then((result) => {
+    const activeShowcase = currentShowcaseId ? showcaseById(currentShowcaseId) : null;
+    const exampleName = activeShowcase?.promoStoryboard ?? '入口厅堂讲解.storyboard.json';
+    void loadExampleStoryboard(exampleName).then((result) => {
       if (!result.ok || !result.storyboard) {
         toast(`示例分镜载入失败：${result.errors[0] ?? '未知原因'}`, 'err');
         return;
       }
       adoptStoryboard(result.storyboard);
-      toast('已载入示例分镜', 'ok');
+      toast(`已载入分镜「${result.storyboard.title}」`, 'ok');
     });
   },
   saveInfo: () => {
@@ -1097,6 +1099,16 @@ function loadShowcaseModel(id: ShowcaseModelId): void {
         item.groundOffset,
       );
       toast(`已载入「${item.title}」（${componentCount} 个构件，用时 ${Math.round(performance.now() - startedAt)} ms）`, 'ok');
+
+      if (item.promoStoryboard) {
+        void loadExampleStoryboard(item.promoStoryboard).then((res) => {
+          if (token !== showcaseLoadToken) return;
+          if (res.ok && res.storyboard) {
+            adoptStoryboard(res.storyboard);
+            toast(`已自动导入配套宣传片分镜「${res.storyboard.title}」（${res.storyboard.steps.length} 个镜头），按空格即可播放`, 'ok');
+          }
+        });
+      }
     },
     (event) => {
       if (token !== showcaseLoadToken || !event.lengthComputable) return;

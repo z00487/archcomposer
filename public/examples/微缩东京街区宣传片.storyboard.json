@@ -1,0 +1,483 @@
+{
+  "id": "sb_001",
+  "title": "微缩东京街区 · 匠心角楼宣传片",
+  "steps": [
+    {
+      "id": "step_002",
+      "title": "序幕 · 晨光中的微缩东京街角",
+      "narration": "柔和日光铺满石材展台，镜头缓缓抬升，一座满载昭和烟火气的微缩东京木构角楼在眼前徐徐展开。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_littlest_tokyo@1/platform__01",
+          "semantics": {
+            "kind": "platform",
+            "part": "",
+            "label": "街区柏油路面与人行道缘"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_1",
+        "kind": "SHOW_OVERVIEW",
+        "predicates": [
+          {
+            "measure": "elevationRatio",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.45
+            },
+            "weight": 1
+          },
+          {
+            "measure": "visible",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          12.3944526963343,
+          12.852424406504209,
+          17.05950060536972
+        ],
+        "quaternion": [
+          -0.16514923091291264,
+          0.3043223318729781,
+          0.05366023794132167,
+          0.9366078308002487
+        ],
+        "fovY": 0.7853981633974483
+      },
+      "motion": {
+        "kind": "crane",
+        "degrees": 12,
+        "pivot": [
+          0,
+          5.444992027908404,
+          8.881784197001252e-16
+        ],
+        "elevationDelta": 2.8
+      },
+      "effects": {
+        "highlight": [],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "宣传片定制电影机位"
+    },
+    {
+      "id": "step_003",
+      "title": "街景 · 有轨电车与转角铁轨",
+      "narration": "视线轻落街角地面，复古有轨电车与蜿蜒铁轨紧贴柏油路缘，勾勒出微缩街区生动流淌的时间感。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_littlest_tokyo@1/steps_front__02",
+          "semantics": {
+            "kind": "steps",
+            "part": "front",
+            "label": "街角有轨电车与铁轨构件"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_2",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          11.292008792773848,
+          4.765227249296651,
+          -21.395284015576237
+        ],
+        "quaternion": [
+          -0.014618060720413531,
+          0.9780281145871473,
+          0.07348995395802854,
+          0.19454188763639294
+        ],
+        "fovY": 0.5235987755982988
+      },
+      "motion": {
+        "kind": "dolly",
+        "degrees": 0,
+        "pivot": null,
+        "zoomRatio": 0.84
+      },
+      "effects": {
+        "highlight": [
+          "showcase_littlest_tokyo@1/steps_front__02"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "已求解（保真度 NaN%）"
+    },
+    {
+      "id": "step_004",
+      "title": "立面 · 彩绘和风商铺与木构框架",
+      "narration": "横移审视多层木构商铺立面，手绘木板、传统格栅与温暖的店招文字在立体光影下纤毫毕现。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_littlest_tokyo@1/column_e__01",
+          "semantics": {
+            "kind": "column",
+            "part": "e",
+            "label": "街角木构立柱与框架外墙"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_3",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          15.894190905515162,
+          21.40095600436052,
+          38.262220476179216
+        ],
+        "quaternion": [
+          -0.17076269855021922,
+          0.19211061757279094,
+          0.033966812628763006,
+          0.9658052945803778
+        ],
+        "fovY": 0.5235987755982988
+      },
+      "motion": {
+        "kind": "drift",
+        "degrees": 16,
+        "pivot": null
+      },
+      "effects": {
+        "highlight": [
+          "showcase_littlest_tokyo@1/column_e__01"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "已求解（保真度 NaN%）"
+    },
+    {
+      "id": "step_005",
+      "title": "烟火 · 遮阳棚招牌与檐角细节",
+      "narration": "柔和推近二层彩绘遮阳棚、招牌与阳台绿植，错落有致的出挑构件让这座小小角楼充满日常呼吸感。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_littlest_tokyo@1/upturn_sw__01",
+          "semantics": {
+            "kind": "upturn",
+            "part": "sw",
+            "label": "边缘描线与檐口轮廓"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_4",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          15.901028770242498,
+          21.402486553048348,
+          38.35636897443343
+        ],
+        "quaternion": [
+          -0.17076269855021928,
+          0.19211061757279094,
+          0.03396681262876301,
+          0.9658052945803778
+        ],
+        "fovY": 0.5235987755982988
+      },
+      "motion": {
+        "kind": "dolly",
+        "degrees": 0,
+        "pivot": null,
+        "zoomRatio": 0.85
+      },
+      "effects": {
+        "highlight": [
+          "showcase_littlest_tokyo@1/upturn_sw__01"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 5500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "已求解（保真度 NaN%）"
+    },
+    {
+      "id": "step_006",
+      "title": "屋宇 · 阁楼坡顶与招财猫巧思",
+      "narration": "镜头沿屋檐缓步升起，定格在顶层红瓦坡顶与憨态可掬的招财猫雕塑上，点亮整座街区的匠心灵魂。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_littlest_tokyo@1/roof_c_upper__01",
+          "semantics": {
+            "kind": "roof",
+            "part": "c-upper",
+            "label": "顶层金属屋檐与管道设施"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_5",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          0.9915422083999585,
+          10.625684222676778,
+          0.866192603461378
+        ],
+        "quaternion": [
+          -0.17410813759359584,
+          0,
+          0,
+          0.9847265389049336
+        ],
+        "fovY": 0.5235987755982988
+      },
+      "motion": {
+        "kind": "crane",
+        "degrees": -10,
+        "pivot": null,
+        "elevationDelta": 1.6
+      },
+      "effects": {
+        "highlight": [
+          "showcase_littlest_tokyo@1/roof_c_upper__01"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "已求解（保真度 NaN%）"
+    },
+    {
+      "id": "step_007",
+      "title": "终章 · 微缩角楼全景巡礼",
+      "narration": "最后由舒缓的半周环绕收束全局，从街角路缘到层叠屋檐，完整领略微缩建筑艺术的精致与温度。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_littlest_tokyo@1/platform__01",
+          "semantics": {
+            "kind": "platform",
+            "part": "",
+            "label": "街区柏油路面与人行道缘"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_6",
+        "kind": "SHOW_OVERVIEW",
+        "predicates": [
+          {
+            "measure": "elevationRatio",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.45
+            },
+            "weight": 1
+          },
+          {
+            "measure": "visible",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          -10.930816019391312,
+          15.23811020908553,
+          17.492962306426968
+        ],
+        "quaternion": [
+          -0.21623683200169658,
+          -0.2685727882446405,
+          -0.06200491380758901,
+          0.936624620946985
+        ],
+        "fovY": 0.7853981633974483
+      },
+      "motion": {
+        "kind": "orbit",
+        "degrees": 165,
+        "pivot": [
+          0,
+          5.444992027908404,
+          8.881784197001252e-16
+        ]
+      },
+      "effects": {
+        "highlight": [],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 7500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "宣传片定制电影机位"
+    }
+  ],
+  "schemaVersion": 1,
+  "meta": {
+    "author": "ArchComposer Studio",
+    "description": "面向演示的 6 镜头宣传片：从晨光缓升全景切入，依次细赏有轨电车、和风商铺立面、彩色遮阳棚招牌与屋顶招财猫，最后以半周巡礼收束。",
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T11:58:57.986Z"
+  },
+  "modelRef": {
+    "name": "微缩东京街区木构角楼（Three.js 典藏） · 实景 GLB",
+    "componentCount": 71,
+    "modelPrefix": "showcase_littlest_tokyo"
+  }
+}
+

@@ -1,0 +1,489 @@
+{
+  "id": "sb_001",
+  "title": "德沃纳博伊宣礼寺 · 光影建筑宣传片",
+  "steps": [
+    {
+      "id": "step_002",
+      "title": "序幕 · 安集延圣寺全貌",
+      "narration": "暖阳洒落中亚大地，德沃纳博伊宣礼寺静立于开阔石坪之上，对称的伊万立面与双塔天际线尽显庄严秩序。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/plinth__01",
+          "semantics": {
+            "kind": "plinth",
+            "part": "",
+            "label": "花岗岩台阶与勒脚台基"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_1",
+        "kind": "SHOW_OVERVIEW",
+        "predicates": [
+          {
+            "measure": "elevationRatio",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.45
+            },
+            "weight": 1
+          },
+          {
+            "measure": "visible",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          13.338147292173467,
+          10.019440716912799,
+          19.77461656765027
+        ],
+        "quaternion": [
+          -0.14959902291450594,
+          0.28877212387457146,
+          0.04573701122120167,
+          0.9445310575203685
+        ],
+        "fovY": 0.7853981633974483
+      },
+      "motion": {
+        "kind": "crane",
+        "degrees": 12,
+        "pivot": [
+          0,
+          2.269294497989118,
+          0
+        ],
+        "elevationDelta": 3.2
+      },
+      "effects": {
+        "highlight": [],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "宣传片定制电影机位"
+    },
+    {
+      "id": "step_003",
+      "title": "礼序 · 庭院广场与石砌台基",
+      "narration": "步入寺前矩形石砖广场，厚重的花岗岩勒脚与台阶托起整座建筑群，奠定沉稳克制的空间仪式感。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/plinth__01",
+          "semantics": {
+            "kind": "plinth",
+            "part": "",
+            "label": "花岗岩台阶与勒脚台基"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_2",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          -7.391165061683731,
+          10.240922805879727,
+          18.29377547560325
+        ],
+        "quaternion": [
+          -0.18730329670795604,
+          -0.18730329670795604,
+          -0.03640807271660631,
+          0.9635919272833937
+        ],
+        "fovY": 0.7853981633974483
+      },
+      "motion": {
+        "kind": "drift",
+        "degrees": 14,
+        "pivot": [
+          0,
+          2.269294497989118,
+          0
+        ]
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/plinth__01"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 5500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "宣传片定制电影机位"
+    },
+    {
+      "id": "step_004",
+      "title": "门庭 · 雕花木质主入口拱门",
+      "narration": "镜头缓步推近中轴主入口，精雕木质拱门深藏于高耸伊万券洞之中，在明暗交错里勾勒出细腻的中亚木构工艺。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/door_c_front__01",
+          "semantics": {
+            "kind": "door",
+            "part": "c-front",
+            "label": "雕花木质主入口拱门"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_3",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          8.710952524319756,
+          -0.29000000000000004,
+          -8.773296229020227
+        ],
+        "quaternion": [
+          0.004217156366394182,
+          0.9238234330586912,
+          -0.010181116094396874,
+          0.382660195210983
+        ],
+        "fovY": 0.5235987755982988
+      },
+      "motion": {
+        "kind": "dolly",
+        "degrees": 0,
+        "pivot": null,
+        "zoomRatio": 0.82
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/door_c_front__01"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "已求解（保真度 NaN%）"
+    },
+    {
+      "id": "step_005",
+      "title": "雕饰 · 伊万砖雕与石膏线脚",
+      "narration": "暖调砖砌外墙与白色石膏浮雕线脚相映成趣，斜射日光在几何凹槽与券楣间拉出层次分明的立体阴影。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/gable_e__01",
+          "semantics": {
+            "kind": "gable",
+            "part": "e",
+            "label": "伊万砖雕拱券外墙立面"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_4",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          7.289834405174519,
+          9.566583521937165,
+          17.619404470081303
+        ],
+        "quaternion": [
+          -0.17076269855021922,
+          0.19211061757279094,
+          0.033966812628763,
+          0.9658052945803778
+        ],
+        "fovY": 0.5235987755982988
+      },
+      "motion": {
+        "kind": "drift",
+        "degrees": -16,
+        "pivot": null
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/gable_e__01"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6000,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "已求解（保真度 NaN%）"
+    },
+    {
+      "id": "step_006",
+      "title": "穹顶 · 钴蓝琉璃主屋面",
+      "narration": "视线向上攀升，深邃的钴蓝琉璃大穹顶在晴空下泛起温润光泽，成为整座宣礼寺最具辨识度的视觉冠冕。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/roof_c_upper__02",
+          "semantics": {
+            "kind": "roof",
+            "part": "c-upper",
+            "label": "钴蓝琉璃主屋面与大穹顶"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_5",
+        "kind": "EMPHASIZE",
+        "predicates": [
+          {
+            "measure": "screenCoverage",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.12
+            },
+            "weight": 1
+          },
+          {
+            "measure": "unoccluded",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          10.823873100140128,
+          11.834337217398467,
+          10.82387310014013
+        ],
+        "quaternion": [
+          -0.25465571143485644,
+          0.3678589252027631,
+          0.1054818494120868,
+          0.8880900062645009
+        ],
+        "fovY": 0.7853981633974483
+      },
+      "motion": {
+        "kind": "orbit",
+        "degrees": 75,
+        "pivot": [
+          0,
+          2.269294497989118,
+          0
+        ]
+      },
+      "effects": {
+        "highlight": [
+          "showcase_devonaboy_mosque@1/roof_c_upper__02"
+        ],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 6500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "宣传片定制电影机位"
+    },
+    {
+      "id": "step_007",
+      "title": "终章 · 宣礼塔冠与全景礼赞",
+      "narration": "随着镜头自塔尖舒展环绕半周，砖雕、拱券、庭院与双塔融为一体，定格这座中亚建筑典藏的永恒气度。",
+      "target": {
+        "form": "single",
+        "component": {
+          "id": "showcase_devonaboy_mosque@1/finial__01",
+          "semantics": {
+            "kind": "finial",
+            "part": "",
+            "label": "宣礼塔冠与琉璃小穹顶"
+          }
+        }
+      },
+      "intent": {
+        "id": "intent_6",
+        "kind": "SHOW_OVERVIEW",
+        "predicates": [
+          {
+            "measure": "elevationRatio",
+            "subjects": [],
+            "test": {
+              "op": ">=",
+              "value": 0.45
+            },
+            "weight": 1
+          },
+          {
+            "measure": "visible",
+            "subjects": [],
+            "test": {
+              "op": "==",
+              "value": 1
+            },
+            "weight": 1
+          }
+        ],
+        "provenance": {
+          "source": "manual",
+          "confidence": 1,
+          "rationale": "宣传片分镜编排",
+          "confirmedByUser": true
+        }
+      },
+      "camera": {
+        "position": [
+          -14.881102599991406,
+          14.578838874235174,
+          17.7346074853028
+        ],
+        "quaternion": [
+          -0.22733222010154672,
+          -0.3318606833692002,
+          -0.08274216140661582,
+          0.9117797339616576
+        ],
+        "fovY": 0.7853981633974483
+      },
+      "motion": {
+        "kind": "orbit",
+        "degrees": 160,
+        "pivot": [
+          0,
+          2.269294497989118,
+          0
+        ]
+      },
+      "effects": {
+        "highlight": [],
+        "transparent": [],
+        "hidden": []
+      },
+      "durationMs": 7500,
+      "transition": "smooth",
+      "solve": "solved",
+      "solveNote": "宣传片定制电影机位"
+    }
+  ],
+  "schemaVersion": 1,
+  "meta": {
+    "author": "ArchComposer Studio",
+    "description": "面向演示的 6 镜头建筑宣传片：以缓升总览开篇，循序走过石砖庭院、雕花木门、伊万砖雕、钴蓝琉璃大穹顶与宣礼塔冠。",
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T11:58:57.980Z"
+  },
+  "modelRef": {
+    "name": "德沃纳博伊宣礼寺建筑群（安集延实测） · 实景 GLB",
+    "componentCount": 69,
+    "modelPrefix": "showcase_devonaboy_mosque"
+  }
+}
+

@@ -23,6 +23,7 @@
     "demo:redirect": "node --experimental-strip-types scripts/demo-redirect.ts",
     "eval:redirect": "node --experimental-strip-types scripts/eval-redirect-baseline.ts",
     "gen:example": "node --experimental-strip-types scripts/emit-example.ts",
+    "gen:promos": "node --experimental-strip-types scripts/emit-showcase-promos.ts",
     "walkthrough": "node --experimental-strip-types scripts/walkthrough.ts",
     "test:buildingnet": "node --experimental-strip-types scripts/test-buildingnet.ts",
     "llm:proxy": "node scripts/llm-proxy.mjs",
