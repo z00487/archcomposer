@@ -72,4 +72,54 @@ describe('EffectManager X 光透视渲染模式', () => {
     expect(mesh.children.filter((c) => c.userData.xrayOverlay)).toHaveLength(0);
     expect((mesh.material as THREE.MeshStandardMaterial).opacity).toBe(1);
   });
+
+  it('★ X 光透视叠加层开启 polygonOffset 防止与原网格共面闪烁', () => {
+    const { mesh, effects } = buildFixture();
+    effects.setOpacity(mesh, 0.2);
+    const overlays = mesh.children.filter((c) => c.userData.xrayOverlay === true);
+    const shell = overlays.find((c) => (c as THREE.Mesh).isMesh) as THREE.Mesh;
+    const edges = overlays.find((c) => (c as THREE.LineSegments).isLineSegments) as THREE.LineSegments;
+    expect((shell.material as THREE.Material).polygonOffset).toBe(true);
+    expect((edges.material as THREE.Material).polygonOffset).toBe(true);
+  });
+
+  it('★ 高亮叠加暖金微呼吸 Fresnel 壳体（保留原始纹理低强度自发光），不干扰拾取与 capture()', () => {
+    const { mesh, effects } = buildFixture();
+    effects.setHighlight(mesh, true);
+    const hlOverlays = mesh.children.filter((c) => c.userData.highlightOverlay === true);
+    expect(hlOverlays.length).toBe(1);
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    expect(mat.emissiveIntensity).toBeLessThanOrEqual(0.25);
+
+    const hits: THREE.Intersection[] = [];
+    hlOverlays[0].raycast(new THREE.Raycaster(), hits);
+    expect(hits).toEqual([]);
+
+    effects.tick(0.5);
+    expect(effects.capture().highlight).toEqual(['demohall@1/column_e__01']);
+
+    effects.setHighlight(mesh, false);
+    expect(mesh.children.filter((c) => c.userData.highlightOverlay === true)).toHaveLength(0);
+  });
+
+  it('★ 差量平滑 apply(effects, { durationMs }) 不硬切，隐藏构件淡出到 0 后才置 visible = false', () => {
+    const { mesh, effects } = buildFixture();
+    const id = 'demohall@1/column_e__01';
+    effects.apply({ highlight: [], transparent: [], hidden: [id] }, { durationMs: 500 });
+
+    effects.tick(0.25);
+    expect(mesh.visible).toBe(true);
+    expect((mesh.material as THREE.MeshStandardMaterial).opacity).toBeLessThan(1);
+    expect((mesh.material as THREE.MeshStandardMaterial).opacity).toBeGreaterThan(0);
+
+    effects.tick(0.3);
+    expect(mesh.visible).toBe(false);
+
+    effects.apply({ highlight: [], transparent: [], hidden: [] }, { durationMs: 500 });
+    effects.tick(0.25);
+    expect(mesh.visible).toBe(true);
+    expect((mesh.material as THREE.MeshStandardMaterial).opacity).toBeGreaterThan(0);
+    effects.tick(0.3);
+    expect((mesh.material as THREE.MeshStandardMaterial).opacity).toBeCloseTo(1, 3);
+  });
 });

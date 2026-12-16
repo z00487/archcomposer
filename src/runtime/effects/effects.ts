@@ -1,16 +1,12 @@
 /**
- * L2 运行时 · M3 视觉效果（高亮 / 透明 / 隐藏）
+ * L2 运行时 · M3 视觉效果（柔和电影级暖金高亮 / 温润透视轮廓 / 差量平滑过渡）
  *
- * 依据：《项目概要设计文档》§4.1 的 M3、§7.3 的「搬运而非重写」策略
- * （原 `main.ts` 里的 `rememberState` / `setHighlight` / `restoreObject` 移到这里）。
- *
- * **核心设计：材质状态快照。** 每个构件的材质状态（颜色、自发光、透明度、
- * 是否透明、是否写深度）在首次触碰前被记下来，之后任何特效都能被完整撤销，
- * 回到模型出厂状态。
- *
- * **为什么必须 clone 材质**：GLTF/程序化模型里多个构件常常**共享同一个材质实例**，
- * 若直接改材质属性，改一个构件会连带改掉所有共享它的构件——这是「调透明一根柱子，
- * 结果所有柱子都透明了」这类 bug 的根源。
+ * **核心设计：材质状态快照 + 差量帧驱动补间。**
+ *  - 每个构件的材质状态在首次触碰前被记录，随时可无损复原；
+ *  - 高亮改用「暖金微呼吸 Fresnel 边缘光壳 + 克制低强度提亮」，保留实景 GLB 原始材质纹理；
+ *  - 遮挡半透明采用温润素白/浅金磨砂透视轮廓，且与高亮壳体统一启用负 `polygonOffset` 防共面闪烁；
+ *  - 分镜步骤切换支持 `apply(effects, { durationMs })` 差量淡入淡出（由 `tick(dt)` 驱动），
+ *    消除 `restoreAll()` 硬切跳闪。
  */
 import * as THREE from 'three';
 import type { ComponentId } from '../../domain/types/component.ts';
@@ -28,13 +24,19 @@ interface MaterialSnapshot {
   depthWrite: boolean;
 }
 
-/** 高亮色与强度，集中在一处便于调。 */
-export const HIGHLIGHT_COLOR = '#ff8a24';
-export const HIGHLIGHT_INTENSITY = 0.85;
-export const XRAY_COLOR = '#48d1ff';
+export interface ApplyEffectsOptions {
+  /** 过渡时长（毫秒）。0 或省略表示立即生效；> 0 时走差量平滑淡入淡出。 */
+  durationMs?: number;
+}
+
+/** 暖金高亮色与克制提亮强度（保留建筑原始纹理细节）。 */
+export const HIGHLIGHT_COLOR = '#f5b855';
+export const HIGHLIGHT_INTENSITY = 0.16;
+/** 温润素白/浅金透视轮廓色（融入温暖写实宣传片氛围）。 */
+export const XRAY_COLOR = '#f3ead8';
 const XRAY_OPACITY_THRESHOLD = 0.5;
 
-const XRAY_VERTEX_SHADER = /* glsl */ `
+const FRESNEL_VERTEX_SHADER = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vViewPos;
   void main() {
@@ -51,8 +53,21 @@ const XRAY_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vViewPos;
   void main() {
-    float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vViewPos))), 2.0);
-    float alpha = clamp(rim * 0.78 * uStrength, 0.0, 0.85);
+    float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vViewPos))), 2.2);
+    float alpha = clamp(rim * 0.62 * uStrength, 0.0, 0.72);
+    gl_FragColor = vec4(uColor, alpha);
+  }
+`;
+
+const HIGHLIGHT_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uStrength;
+  uniform float uPulse;
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  void main() {
+    float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vViewPos))), 2.4);
+    float alpha = clamp(rim * 0.72 * uStrength * uPulse, 0.0, 0.78);
     gl_FragColor = vec4(uColor, alpha);
   }
 `;
@@ -62,21 +77,45 @@ const SHARED_FRESNEL_MATERIAL = new THREE.ShaderMaterial({
     uColor: { value: new THREE.Color(XRAY_COLOR) },
     uStrength: { value: 1.0 },
   },
-  vertexShader: XRAY_VERTEX_SHADER,
+  vertexShader: FRESNEL_VERTEX_SHADER,
   fragmentShader: XRAY_FRAGMENT_SHADER,
   transparent: true,
   depthWrite: false,
   side: THREE.DoubleSide,
   blending: THREE.AdditiveBlending,
+  polygonOffset: true,
+  polygonOffsetFactor: -1,
+  polygonOffsetUnits: -1,
 });
-SHARED_FRESNEL_MATERIAL.customProgramCacheKey = () => 'archcomposer-xray-fresnel-v1';
+SHARED_FRESNEL_MATERIAL.customProgramCacheKey = () => 'archcomposer-xray-fresnel-v2';
 
 const SHARED_EDGE_MATERIAL = new THREE.LineBasicMaterial({
   color: XRAY_COLOR,
   transparent: true,
-  opacity: 0.55,
+  opacity: 0.42,
   depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -1,
+  polygonOffsetUnits: -1,
 });
+
+const SHARED_HIGHLIGHT_MATERIAL = new THREE.ShaderMaterial({
+  uniforms: {
+    uColor: { value: new THREE.Color(HIGHLIGHT_COLOR) },
+    uStrength: { value: 1.0 },
+    uPulse: { value: 1.0 },
+  },
+  vertexShader: FRESNEL_VERTEX_SHADER,
+  fragmentShader: HIGHLIGHT_FRAGMENT_SHADER,
+  transparent: true,
+  depthWrite: false,
+  side: THREE.FrontSide,
+  blending: THREE.AdditiveBlending,
+  polygonOffset: true,
+  polygonOffsetFactor: -1,
+  polygonOffsetUnits: -1,
+});
+SHARED_HIGHLIGHT_MATERIAL.customProgramCacheKey = () => 'archcomposer-highlight-fresnel-v1';
 
 interface XrayOverlayItem {
   parent: THREE.Object3D;
@@ -86,12 +125,33 @@ interface XrayOverlayItem {
   fresnelMaterial: THREE.ShaderMaterial;
 }
 
+interface HighlightOverlayItem {
+  parent: THREE.Object3D;
+  shell: THREE.Mesh;
+  fresnelMaterial: THREE.ShaderMaterial;
+}
+
+interface ComponentTransition {
+  fromOpacity: number;
+  toOpacity: number;
+  fromHighlight: number;
+  toHighlight: number;
+  targetHidden: boolean;
+  elapsed: number;
+  duration: number;
+}
+
 const NOOP_RAYCAST = () => {};
+
+function smootherstep(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
 
 function collectTargetMeshes(object: THREE.Object3D): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   object.traverse((node) => {
-    if (node.userData?.xrayOverlay) return;
+    if (node.userData?.xrayOverlay || node.userData?.highlightOverlay) return;
     const mesh = node as THREE.Mesh;
     if (mesh.isMesh && mesh.geometry) meshes.push(mesh);
   });
@@ -104,34 +164,23 @@ export function materialsOf(object: THREE.Object3D): THREE.Material[] {
   return Array.isArray(mesh.material) ? mesh.material : [mesh.material];
 }
 
-/**
- * 特效管理器：以**构件 ID** 为键施加视觉状态，而不是以 THREE 对象为键。
- *
- * **为什么用 ID 而不是对象引用**：因为 `VisualEffects`（领域层）里存的就是 ID
- * （约束 C-4：纯数据、可 JSON 序列化）。分镜文件里不可能存 THREE 对象，
- * 所以施放特效时必须先做一次「ID → 对象」的解析。这个解析放在这里，
- * 让上层（L4）完全不用碰 three。
- */
 export class EffectManager {
   private readonly snapshots = new WeakMap<THREE.Object3D, MaterialSnapshot[]>();
   private readonly xrayOverlays = new WeakMap<THREE.Object3D, XrayOverlayItem[]>();
+  private readonly highlightOverlays = new WeakMap<THREE.Object3D, HighlightOverlayItem[]>();
+  private readonly highlightWeights = new WeakMap<THREE.Object3D, number>();
+  private readonly activeHighlightObjects = new Set<THREE.Object3D>();
+  private readonly transitions = new Map<THREE.Object3D, ComponentTransition>();
+
   private xrayMode = true;
-  /**
-   * 当前被高亮的对象。
-   *
-   * ⚠️ **不能用 WeakSet**：`WeakSet` 没有 `clear()`，而切换模型或重放分镜时必须
-   * 能整体清空。用普通 `Set` 会持有对象引用，所以这里靠 `attach()` 时重建来避免
-   * 泄漏——模型切换本来就不频繁。
-   */
   private highlighted = new Set<THREE.Object3D>();
   private registry: ModelRegistry | null = null;
+  private pulseTime = 0;
 
-  /** 是否启用 X 光透视轮廓叠加（当透明度 < 0.5 时叠加 Fresnel 边光 + 轮廓线）。 */
   isXrayMode(): boolean {
     return this.xrayMode;
   }
 
-  /** 切换 X 光透视模式，并即时同步当前所有透明构件的叠加层。 */
   setXrayMode(enabled: boolean): void {
     if (this.xrayMode === enabled) return;
     this.xrayMode = enabled;
@@ -148,22 +197,21 @@ export class EffectManager {
     }
   }
 
-  /** 切换模型时调用：换掉注册表并清空特效。 */
   attach(registry: ModelRegistry | null): void {
     this.registry = registry;
     this.highlighted = new Set();
+    this.activeHighlightObjects.clear();
+    this.transitions.clear();
   }
 
   get model(): ModelRegistry | null {
     return this.registry;
   }
 
-  /** 首次触碰某对象前记录其材质状态。可重复调用，只记一次。 */
   remember(object: THREE.Object3D): void {
     if (this.snapshots.has(object)) return;
     const mesh = object as THREE.Mesh;
     if (mesh.isMesh && mesh.material) {
-      // clone：避免改动影响共享同一材质实例的其它构件
       mesh.material = Array.isArray(mesh.material)
         ? mesh.material.map((m) => m.clone())
         : mesh.material.clone();
@@ -190,39 +238,101 @@ export class EffectManager {
   }
 
   setHighlight(object: THREE.Object3D, enabled: boolean): void {
-    this.remember(object);
-    for (const material of materialsOf(object)) {
-      const m = material as THREE.MeshStandardMaterial;
-      if (enabled && m.emissive) {
-        m.emissive.set(HIGHLIGHT_COLOR);
-        m.emissiveIntensity = HIGHLIGHT_INTENSITY;
-      } else if (m.emissive) {
-        const snapshot = this.snapshots.get(object)?.find((s) => s.material === material);
-        m.emissive.copy(snapshot?.emissive ?? new THREE.Color(0));
-        m.emissiveIntensity = snapshot?.emissiveIntensity ?? 1;
-      }
-    }
+    this.transitions.delete(object);
     if (enabled) this.highlighted.add(object);
     else this.highlighted.delete(object);
+    this.applyHighlightWeight(object, enabled ? 1 : 0);
+  }
+
+  private applyHighlightWeight(object: THREE.Object3D, weight: number): void {
+    const w = Math.max(0, Math.min(1, weight));
+    this.remember(object);
+    this.highlightWeights.set(object, w);
+
+    const hlColor = new THREE.Color(HIGHLIGHT_COLOR);
+    for (const material of materialsOf(object)) {
+      const m = material as THREE.MeshStandardMaterial;
+      if (!m.emissive) continue;
+      const snapshot = this.snapshots.get(object)?.find((s) => s.material === material);
+      const baseColor = snapshot?.emissive ?? new THREE.Color(0);
+      const baseIntensity = snapshot?.emissiveIntensity ?? 1;
+
+      if (w > 1e-3) {
+        m.emissive.copy(baseColor).lerp(hlColor, w);
+        m.emissiveIntensity = baseIntensity * (1 - w) + HIGHLIGHT_INTENSITY * w;
+      } else {
+        m.emissive.copy(baseColor);
+        m.emissiveIntensity = baseIntensity;
+      }
+    }
+
+    this.syncHighlightOverlay(object, w);
+  }
+
+  private syncHighlightOverlay(object: THREE.Object3D, weight: number): void {
+    if (weight <= 1e-3) {
+      this.clearHighlightOverlay(object);
+      return;
+    }
+    const pulse = this.currentPulse();
+    let items = this.highlightOverlays.get(object);
+    if (!items) {
+      items = [];
+      for (const mesh of collectTargetMeshes(object)) {
+        const fresnelMaterial = SHARED_HIGHLIGHT_MATERIAL.clone();
+        fresnelMaterial.uniforms.uStrength.value = weight;
+        fresnelMaterial.uniforms.uPulse.value = pulse;
+
+        const shell = new THREE.Mesh(mesh.geometry, fresnelMaterial);
+        shell.userData.highlightOverlay = true;
+        shell.raycast = NOOP_RAYCAST;
+        shell.renderOrder = 2;
+
+        mesh.add(shell);
+        items.push({ parent: mesh, shell, fresnelMaterial });
+      }
+      this.highlightOverlays.set(object, items);
+      this.activeHighlightObjects.add(object);
+    } else {
+      for (const item of items) {
+        item.fresnelMaterial.uniforms.uStrength.value = weight;
+        item.fresnelMaterial.uniforms.uPulse.value = pulse;
+      }
+    }
+  }
+
+  private clearHighlightOverlay(object: THREE.Object3D): void {
+    const items = this.highlightOverlays.get(object);
+    if (!items) return;
+    for (const item of items) {
+      item.parent.remove(item.shell);
+      item.fresnelMaterial.dispose();
+    }
+    this.highlightOverlays.delete(object);
+    this.activeHighlightObjects.delete(object);
+  }
+
+  private currentPulse(): number {
+    // 约 3.0 秒周期的柔和呼吸律动
+    return 0.78 + 0.22 * Math.sin(this.pulseTime * 2.1);
   }
 
   setOpacity(object: THREE.Object3D, opacity: number): void {
+    const clamped = Math.max(0, Math.min(1, opacity));
     this.remember(object);
     for (const material of materialsOf(object)) {
-      const nextTransparent = opacity < 1;
+      const nextTransparent = clamped < 1;
       const transparentChanged = material.transparent !== nextTransparent;
       material.transparent = nextTransparent;
-      material.opacity = opacity;
-      // depthWrite 必须跟着走：半透明还写深度会导致自身的背面被裁掉，出现「空洞」
-      material.depthWrite = opacity >= 1;
-      // 仅在 transparent 开关翻转时才需重新编译着色器程序
+      material.opacity = clamped;
+      material.depthWrite = clamped >= 1;
       if (transparentChanged) material.needsUpdate = true;
     }
-    this.syncXrayOverlay(object, opacity);
+    this.syncXrayOverlay(object, clamped);
   }
 
   private syncXrayOverlay(object: THREE.Object3D, opacity: number): void {
-    if (!this.xrayMode || opacity >= XRAY_OPACITY_THRESHOLD) {
+    if (!this.xrayMode || opacity >= XRAY_OPACITY_THRESHOLD || opacity <= 1e-3) {
       this.clearXrayOverlay(object);
       return;
     }
@@ -270,12 +380,15 @@ export class EffectManager {
   }
 
   setVisible(object: THREE.Object3D, visible: boolean): void {
+    this.transitions.delete(object);
     object.visible = visible;
   }
 
-  /** 恢复单个构件的出厂状态。 */
   restore(object: THREE.Object3D): void {
+    this.transitions.delete(object);
     this.clearXrayOverlay(object);
+    this.clearHighlightOverlay(object);
+    this.highlightWeights.set(object, 0);
     const snapshots = this.snapshots.get(object) ?? [];
     for (const state of snapshots) {
       const material = state.material as THREE.MeshStandardMaterial;
@@ -294,45 +407,118 @@ export class EffectManager {
     this.highlighted.delete(object);
   }
 
-  /** 恢复全部构件（切换模型、退出分镜播放时调用）。 */
   restoreAll(): void {
+    this.transitions.clear();
     if (!this.registry) return;
     for (const c of this.registry.components) this.restore(c.object);
   }
 
   /**
    * 施加一组 `VisualEffects`。
-   *
-   * **实现方式是「先全部复原，再施加」**，而不是「算出与上一组效果的差集」。
-   * 理由：差分实现要维护「上一组效果」的状态，任何一处漏掉更新就会留下
-   * 「幽灵高亮」；而全量复位在这个体量（86 个构件）下只需几毫秒，
-   * 换来的是**幂等性**——同一组特效施加两次的结果必然相同。
+   * - `durationMs` 为 0 或省略时同步立即生效（幂等兼容单测与即时切换）；
+   * - `durationMs > 0` 时做差量平滑过渡（不调用 `restoreAll()` 硬切），由 `tick(dt)` 逐帧推进。
    */
-  apply(effects: VisualEffects): void {
+  apply(effects: VisualEffects, options?: ApplyEffectsOptions): void {
     if (!this.registry) return;
-    this.restoreAll();
+    const durationMs = options?.durationMs ?? 0;
 
-    for (const id of effects.highlight) {
-      const entry = this.byId(id);
-      if (entry) this.setHighlight(entry.object, true);
+    if (durationMs <= 0) {
+      this.restoreAll();
+      for (const id of effects.highlight) {
+        const entry = this.byId(id);
+        if (entry) this.setHighlight(entry.object, true);
+      }
+      for (const t of effects.transparent) {
+        const entry = this.byId(t.id);
+        if (entry) this.setOpacity(entry.object, t.opacity);
+      }
+      for (const id of effects.hidden) {
+        const entry = this.byId(id);
+        if (entry) this.setVisible(entry.object, false);
+      }
+      return;
     }
-    for (const t of effects.transparent) {
-      const entry = this.byId(t.id);
-      if (entry) this.setOpacity(entry.object, t.opacity);
-    }
-    for (const id of effects.hidden) {
-      const entry = this.byId(id);
-      if (entry) this.setVisible(entry.object, false);
+
+    const highlightSet = new Set(effects.highlight);
+    const hiddenSet = new Set(effects.hidden);
+    const transparentMap = new Map(effects.transparent.map((t) => [t.id, t.opacity]));
+    const durationSec = durationMs / 1000;
+
+    for (const c of this.registry.components) {
+      const obj = c.object;
+      const targetHidden = hiddenSet.has(c.id);
+      const targetHighlight = highlightSet.has(c.id) ? 1 : 0;
+      const targetOpacity = targetHidden ? 0 : (transparentMap.get(c.id) ?? 1);
+
+      const curMat = materialsOf(obj)[0];
+      const curOpacity = !obj.visible ? 0 : (curMat ? curMat.opacity : 1);
+      const curHighlight = this.highlightWeights.get(obj) ?? (this.highlighted.has(obj) ? 1 : 0);
+
+      if (targetHighlight > 0) this.highlighted.add(obj);
+      else this.highlighted.delete(obj);
+
+      // 若状态已与目标一致且可见性也一致，跳过无谓补间
+      const opacitySame = Math.abs(curOpacity - targetOpacity) < 1e-3;
+      const highlightSame = Math.abs(curHighlight - targetHighlight) < 1e-3;
+      const visSame = obj.visible === !targetHidden;
+      if (opacitySame && highlightSame && visSame) {
+        this.transitions.delete(obj);
+        continue;
+      }
+
+      // 从隐藏恢复显现时立即打开 visible 并从 0 淡入
+      if (!targetHidden && !obj.visible) {
+        obj.visible = true;
+        this.setOpacity(obj, 0);
+      }
+
+      this.transitions.set(obj, {
+        fromOpacity: curOpacity,
+        toOpacity: targetOpacity,
+        fromHighlight: curHighlight,
+        toHighlight: targetHighlight,
+        targetHidden,
+        elapsed: 0,
+        duration: durationSec,
+      });
     }
   }
 
-  /**
-   * 从当前场景状态**反向导出**一组 `VisualEffects`。
-   *
-   * 用途：示范录制（M5）与保存分镜。这里只能读出「高亮、透明、隐藏」三类可表达
-   * 的状态；像「材质颜色被就地改过」这类不在 `VisualEffects` 里的变化会被忽略，
-   * 这是有意的——分镜只记录可复现的语义状态。
-   */
+  /** 主渲染循环逐帧驱动：更新高亮呼吸律动与差量平滑淡入淡出。 */
+  tick(dtSeconds: number): void {
+    const dt = Number.isFinite(dtSeconds) && dtSeconds > 0 ? dtSeconds : 0;
+    this.pulseTime += dt;
+
+    const pulse = this.currentPulse();
+    for (const obj of this.activeHighlightObjects) {
+      const items = this.highlightOverlays.get(obj);
+      if (!items) continue;
+      for (const item of items) {
+        item.fresnelMaterial.uniforms.uPulse.value = pulse;
+      }
+    }
+
+    if (this.transitions.size === 0) return;
+    for (const [obj, tr] of this.transitions) {
+      tr.elapsed += dt;
+      const rawT = Math.min(1, tr.elapsed / Math.max(tr.duration, 1e-4));
+      const e = smootherstep(rawT);
+
+      const nextOpacity = tr.fromOpacity + (tr.toOpacity - tr.fromOpacity) * e;
+      const nextHighlight = tr.fromHighlight + (tr.toHighlight - tr.fromHighlight) * e;
+
+      this.setOpacity(obj, nextOpacity);
+      this.applyHighlightWeight(obj, nextHighlight);
+
+      if (rawT >= 1) {
+        if (tr.targetHidden) {
+          obj.visible = false;
+        }
+        this.transitions.delete(obj);
+      }
+    }
+  }
+
   capture(): VisualEffects {
     const effects: VisualEffects = { highlight: [], transparent: [], hidden: [] };
     if (!this.registry) return effects;
@@ -340,7 +526,7 @@ export class EffectManager {
       if (!c.object.visible) effects.hidden.push(c.id);
       if (this.highlighted.has(c.object)) effects.highlight.push(c.id);
       const material = materialsOf(c.object)[0];
-      if (material && material.opacity < 1) {
+      if (material && material.opacity < 1 && c.object.visible) {
         effects.transparent.push({ id: c.id, opacity: Number(material.opacity.toFixed(3)) });
       }
     }
