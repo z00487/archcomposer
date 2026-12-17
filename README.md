@@ -239,6 +239,7 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `npm run llm:proxy`                                  | 单独起 LLM 代理进程（默认端口 8787）                          |
 | `npm run gen:model` / `gen:pavilion` / `gen:landmarks` | 重新生成厅堂 / 楼阁 / 五座东西方地标模型资产（确定性）              |
 | `npm run gen:example`                                | 重新生成内置示例分镜                                       |
+| `npm run gen:promos`                                 | 为前两座精细实景典藏（德沃纳博伊宣礼寺、微缩东京）生成配套宣传片分镜（确定性） |
 | `npm run demo:redirect`                              | **端到端演示**：在真实 86 构件模型上跑六组重定向，打印 A（意图重解）与 B1（参数复制）保真度表格 |
 | `npm run eval:redirect`                              | **E1 基线对照实验**：全量自动枚举可替换构件 × 4 类意图，对比 A / B1 / B2 并输出 JSON/MD 报告 |
 | `npm run test:buildingnet`                           | **BuildingNet 数据集基准**：在 7 个本地建筑模型上批量测试导入与求解     |
@@ -247,7 +248,7 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | `npm run check` / `check:layering` / `verify:output` | 单独跑验证链里的某一步（调试时用）                                |
 | `npm run smoke:naming` / `smoke:model` / `smoke:pavilion` | 命名规范 / 厅堂生成器 / 楼阁生成器的冒烟断言                    |
 
-**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 490 项测试。
+**注意 `npm run verify` 包含全量生成与测试**：完整验证链内含 **7 个程序化形制**的再生成与 506 项测试。
 只想快速确认代码没坏时，`npm run check`（类型，约 10 秒）或 `npm run test` 就够。
 
 ---
@@ -265,34 +266,36 @@ LLM_UPSTREAM=https://api.moonshot.cn/v1/chat/completions LLM_API_KEY=sk-... LLM_
 | ⑤ 冒烟    | `smoke:naming` + `smoke:model` + `smoke:pavilion` | 37 + 38 + 77 项手写断言                                |
 | ⑥ 生成器自检 | `smoke:generate`               | 知识表、离线生成、确定性、LLM 输出校验、降级路径、提示词                   |
 | ⑦ 文档走查  | `walkthrough`                  | 路径 B 的五步在真实模型上跑通（含「意图逐字段未变」的断言）                   |
-| ⑧ 测试    | `vitest run`                   | **490 项单元测试**（20 个文件，Vitest 实际报告值）                  |
+| ⑧ 测试    | `vitest run`                   | **506 项单元测试**（22 个文件，Vitest 实际报告值）                  |
 
-当前状态：**全绿通过**。`npm run build` 生产构建约 500 ms，主包 `1,002.21 kB`（`280.59 kB gzip`），随附本地 Draco WASM/JS 解码资产。
+当前状态：**全绿通过**。`npm run build` 生产构建约 900 ms，主包 `1,017.74 kB`（`284.18 kB gzip`），随附本地 Draco WASM/JS 解码资产。
 
 ### 测试分布
 
-| 文件                        | 项数  | 覆盖                                    |
-| ------------------------- | --- | ------------------------------------- |
-| `motion.test.ts`          | 23  | 运镜（orbit / dolly / drift）             |
-| `predicates.test.ts`      | 22  | 谓词求值                                  |
-| `pavilion-naming.test.ts` | 38  | 楼阁词表与命名规则                             |
-| `language.test.ts`        | 45  | 指令解析、小数时长、方位限定（A-2/A-4）与反馈归因         |
-| `builtin-models.test.ts`  | 18  | 内置形制清单（L2）、资产路径、按钮种数与装配顺序             |
-| `storyboard.test.ts`      | 29  | 分镜完整性与不变量                             |
-| `analyze.test.ts`         | 24  | 示范意图推断                                |
-| `io.test.ts`              | 22  | 存取往返、运镜字段兼容、畸形目标与高版本拒读（A-1/A-3）        |
-| `import.test.ts`          | 39  | **外部模型导入**（预检 / 归一化 / 命名报告）           |
-| `framing.test.ts`         | 14  | **取景与落地**                             |
-| `showcase-models.test.ts` | 8   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射        |
-| `redirect.test.ts`        | 19  | 意图保持重定向                               |
-| `generate.test.ts`        | 44  | **生成端的接缝**、语气/规划对齐、超时配置与提示词上限          |
-| `retrieval.test.ts`       | 9   | 本地知识库语料覆盖与确定性 BM25 检索（RAG）            |
-| `llm-editor.test.ts`      | 5   | Structured Tool Calling 编排解析、ID 白名单校验与规则回退 |
-| `solver.test.ts`          | 35  | 采样求解器（含遮挡射线、关系采样与边界条件）                |
-| `landmarks.test.ts`       | 7   | 五座东西方地标形制生成与语义校验                      |
-| `commands.test.ts`        | 42  | 命令层（唯一写入口、撤销/重做历史栈与一步新增重解）            |
-| `effects.test.ts`         | 2   | X 光透视渲染叠加层与状态恢复                       |
-| `ui.test.ts`              | 45  | L5 界面（`happy-dom`）                    |
+| 文件                         | 项数  | 覆盖                                          |
+| -------------------------- | --- | ------------------------------------------- |
+| `motion.test.ts`           | 25  | 运镜（orbit / dolly / drift / crane）与播放控制权锁   |
+| `predicates.test.ts`       | 22  | 谓词求值                                        |
+| `pavilion-naming.test.ts`  | 38  | 楼阁词表与命名规则                                   |
+| `language.test.ts`         | 45  | 指令解析、小数时长、方位限定（A-2/A-4）与反馈归因               |
+| `builtin-models.test.ts`   | 18  | 内置形制清单（L2）、资产路径、按钮种数与装配顺序                   |
+| `storyboard.test.ts`       | 29  | 分镜完整性与不变量                                   |
+| `analyze.test.ts`          | 24  | 示范意图推断                                      |
+| `io.test.ts`               | 23  | 存取往返、运镜字段兼容（含 crane）、畸形目标与高版本拒读（A-1/A-3）    |
+| `import.test.ts`           | 39  | **外部模型导入**（预检 / 归一化 / 命名报告）                 |
+| `framing.test.ts`          | 16  | **取景、落地 `groundOffset` 与 `near/far` 防闪烁**  |
+| `environment.test.ts`      | 3   | 单层实心石材地面、负 `polygonOffset` 接触阴影与远景主题         |
+| `material-calibrate.test.ts` | 3 | 实景 GLB 各向异性过滤、IBL 强度校准与 `alphaTest` 防闪烁    |
+| `showcase-models.test.ts`  | 8   | 8 个实景 `.glb` 资产清单、Draco 依赖与语义映射              |
+| `redirect.test.ts`         | 19  | 意图保持重定向                                     |
+| `generate.test.ts`         | 44  | **生成端的接缝**、语气/规划对齐、超时配置与提示词上限                |
+| `retrieval.test.ts`        | 9   | 本地知识库语料覆盖与确定性 BM25 检索（RAG）                  |
+| `llm-editor.test.ts`       | 5   | Structured Tool Calling 编排解析、ID 白名单校验与规则回退 |
+| `solver.test.ts`           | 35  | 采样求解器（含遮挡射线、关系采样与边界条件）                      |
+| `landmarks.test.ts`        | 7   | 五座东西方地标形制生成与语义校验                            |
+| `commands.test.ts`         | 42  | 命令层（唯一写入口、撤销/重做历史栈与一步新增重解）                  |
+| `effects.test.ts`          | 7   | 暖金呼吸高亮、防闪烁 X 光透视叠加层、差量淡入淡出与天然半透明材质保护        |
+| `ui.test.ts`               | 45  | L5 界面（`happy-dom`）                          |
 
 `generate.test.ts` 刻意补的是**接缝**而不是单元，文件头注释写明了理由：
 `smoke:generate` 已经把「生成器本身」测透了，但真正会出事的地方在**接缝处**——
@@ -353,23 +356,24 @@ cd archcomposer/dist && python3 -m http.server 8080
 archcomposer/
 ├─ src/
 │  ├─ core/            L1 基础设施：向量/四元数/投影、ID、Store、稳定序列化（零依赖）
-│  ├─ runtime/         L2 运行时：**唯一碰 three 的地方**；实景 GLB/地标形制清单（showcase.ts / builtin.ts）、
-│  │                   语义映射（semantic-mapper.ts）、BuildingNet 与 OBJ 加载、拾取、特效、示范录制
+│  ├─ runtime/         L2 运行时：**唯一碰 three 的地方**；大气环境与天光 PMREM（scene/environment.ts）、
+│  │                   实景 GLB 材质校准（model/material-calibrate.ts）、地标形制清单（showcase.ts / builtin.ts）、
+│  │                   语义映射（semantic-mapper.ts）、BuildingNet 与 OBJ 加载、拾取、平滑特效、示范录制
 │  ├─ domain/          L3 领域：命名与语义、意图谓词、求解器（solver/ + spatial.ts）、保真度、
 │  │                   程序化形制生成（generate-*.ts / landmark-parts.ts）、生成器（generator/）、
 │  │                   语言（language/：指令解析 + 反馈归因）、运镜（motion/）（**不 import three**）
 │  ├─ app/             L4 应用：命令层（唯一写入口）、Store 装配、播放、存取、
 │  │                   LLM 客户端与设置（llm/）、生成编排（generate/）
 │  ├─ ui/              L5 界面：面板（编创台/分镜/构件/场景库/设置）、时间轴、意图对话框
-│  └─ __tests__/       490 项测试（20 个文件）
-├─ scripts/            生成器（emit-landmarks.ts 等）、分层守卫、交付物自检、BuildingNet 服务与基准、
-│                      E1 对照实验（eval-redirect-baseline.ts）、文档走查、生成器自检、LLM 代理（llm-proxy.mjs）
+│  └─ __tests__/       506 项测试（22 个文件）
+├─ scripts/            生成器（emit-landmarks.ts / emit-showcase-promos.ts 等）、分层守卫、交付物自检、
+│                      BuildingNet 服务与基准、E1 对照实验（eval-redirect-baseline.ts）、文档走查、生成器自检、LLM 代理
 ├─ experiments/        E1 跨目标重定向基线对照实验产出（e1-redirect-{demohall,pavilion}.{json,md}）
 └─ public/
    ├─ showcase/        8 座世界实景建筑 .glb（东京街区 / 宣礼寺 / 新天鹅堡 / 圣保罗 / 圣母院 / 圣家堂 / 斗兽场 / 泰姬陵）
    ├─ draco/           本地 Three.js Draco 解码器（WASM/JS）
    ├─ models/          7 个程序化形制几何与语义文件（palace/rotunda/tower/pantheon/cathedral/demohall/pavilion）
-   └─ examples/        入口厅堂讲解.storyboard.json（内置示例分镜）
+   └─ examples/        入口厅堂讲解 / 德沃纳博伊宣礼寺宣传片 / 微缩东京街区宣传片（`.storyboard.json`）
 ```
 
 **依赖方向是单向的**：`L5 → L4 → L3 → L2 → L1`。这条规则不是靠自觉，而是由
@@ -637,3 +641,26 @@ chip 知道自己是哪个构件、模型组知道自己的几何、结果槽知
 5. **推理模型超时适配与单体实景模型替换（`llm-proxy.mjs`、`settings-panel.ts`、`showcase.ts`、`semantic-mapper.ts`）**：
    - 针对推理模型（如 `DeepSeek`）生成耗时较长的问题，将前后端与代理默认超时提升至 **150 秒**（支持在设置面板 `#set-timeout` 配置 10~300 秒并透传代理），将生成/编辑构件清单分别精简为均衡抽样 50 / 56 项，并为剥离原生 `tools` 的网关补充纯 JSON `toolCalls` 回退约定。
    - 移除原建筑群体块 `temple-of-heaven.glb` 与 `forbidden-city.glb`，替换为两座华丽单体实测建筑 **德国新天鹅堡（`neuschwanstein.glb`）** 与 **伦敦圣保罗大教堂（`st-pauls.glb`）**，并在 `semantic-mapper.ts` 补齐精确中文语义映射。
+
+---
+
+## 阶段六（Stage 6）视觉交互、光影渲染与答辩级宣传片专项升级记录
+
+面向答辩演示的「建筑宣传片」质感需求，围绕**写实光影材质、大气地平线背景、高视角底座防闪烁、柔和构件展示、顺滑镜头语言及实景导览宣传片**完成了系统级升级（设计文档见 `docs/superpowers/specs/2026-12-16-visual-interaction-upgrade-design.md`）：
+
+1. **天光同步 PMREM、GLB 材质校准与轻量电影后处理（`environment.ts`、`viewport.ts`、`material-calibrate.ts`）**：
+   - 晴日与黄昏预设由当前天穹与暖地面反弹实时烘焙 **PMREM 环境反射贴图**（切换预设时自动释放旧 RenderTarget），棚拍模式采用校准后的 `RoomEnvironment`。
+   - 新增 `calibrateModelMaterials()`：对所有实景与外部导入 GLB 统一开启最高 8× 各向异性过滤、校准 `envMapIntensity`，并将 `alphaTest > 0` 的镂空材质规范为 `transparent: false, depthWrite: true`，防止斜视角模糊与透明排序闪烁。
+   - 默认开启轻量电影后处理管线（`RenderPass` → `GTAOPass` → 户外克制 `UnrealBloomPass` → `OutputPass`，支持工具栏「AO」一键开关与异常自动降级）；`棚拍` 模式自动关闭 Bloom 并压低柔光箱强度，画面锐利无泛白。
+2. **大气自然地平线背景与高视角底座防闪烁四重根治（`framing.ts`、`environment.ts`、`viewport.ts`、`main.ts`）**：
+   - 去掉原低多边形几何树与重叠的多层透明地面圆片，重构为**单层不透明石材展示台**（`transparent: false, depthWrite: true`），通过 `onBeforeCompile` 着色器实现内圈花岗岩石板铺装向暖调大地与地平线雾色的无缝过渡，搭配物理散射感柔云天穹与两层底部雾化远山轮廓。
+   - 四重机制彻底消除高视角 GLB 底座 Z-fighting：① `seatForFraming()` 保留实景模型的 `groundOffset` 且幂等；② 单层实心写深度地面；③ 接触阴影下沉至 `groundY + 0.003` 并启用负 `polygonOffset`；④ 相机 `near / far` 比值从 `100000:1` 收紧至 `3500:1`。
+3. **柔和电影级构件展示引擎（`effects.ts`）**：
+   - 替换原有的纯橘色大块自发光，改为**暖金微呼吸 Fresnel 边缘光壳 + 克制低强度提亮**，完整保留实景 GLB 砖雕、木构与彩绘纹理；X 光透视升级为温润素白/浅金轮廓，并为高亮壳体与 X 光线框统一开启负 `polygonOffset` 防共面闪烁。
+   - 新增差量平滑施加接口 `apply(effects, { durationMs })` 与每帧 `tick(dt)` 驱动（消除步骤切换 `restoreAll()` 硬切），自动保护 GLB 原生半透明材质（如玻璃/水体）并在隐藏/显现淡入淡出期间抑制 X 光误闪。
+4. **宣传片镜头语言与交互平滑过渡（`motion.ts`、`playback.ts`、`viewport.ts`、`io.ts`）**：
+   - 领域层新增 `crane`（缓升揭示）运镜原语并同步支持 `.storyboard.json` 存取往返；视口新增平滑 `flyTo()`（南/东/北/西/顶预设视角、重置与单步预览全线丝滑飞镜），播放期间锁定外部相机控制防止与 `OrbitControls` 抢帧，用户一旦拖拽/滚轮立即自动暂停播放并将控制权交还鼠标。
+   - 优化播放平滑衔接：取消低空游客步行与大殿内部转场时的垂直弧线弹跳，拉长转场窗口至 `1.6s–3.0s`，驻留运镜改用柔和余弦缓动消除“急刹再起步”顿挫。
+5. **答辩旗舰宣传片程序化生成与自动导入（`emit-showcase-promos.ts`、`showcase.ts`、`semantic-mapper.ts`、`public/examples/`）**：
+   - 新增 `npm run gen:promos`，直接解析 GLB JSON 节点与包围盒并复用真实归一化与语义映射管线，为前两座精细实景典藏生成配套分镜并配置**加载模型时自动导入**（`德沃纳博伊宣礼寺宣传片.storyboard.json` 与 `微缩东京街区宣传片.storyboard.json`）。
+   - 重点打磨 **《安集延 · 德沃纳博伊宣礼寺建筑导览宣传片》（11 镜 · 约 1 分 42 秒）**：补全 69 个构件的精细中文建筑语义，以真实人眼高度（`y ≈ 0.14–0.42`）沿游客游览主线串联广场入庭、伊万拱门、潘贾拉花窗、双塔穹顶、实心入殿漫游（柱墩吉里赫纹饰/鎏金柱头/水晶吊灯/彩绘穹窿/米哈拉布穆卡纳斯蜂窝拱与宣讲台）及“方→八角→圆”局部透视力学揭秘，全部关键镜头均经浏览器实拍核验无穿模、零报错。
